@@ -5,17 +5,6 @@ what the Plugin Hub shows.
 
 ## Unreleased
 
-- Fixed: the first progress save on an account with no RuneLite RS profile no longer reloads the new, empty
-  profile, which sent subscribers "unknown" progress for a tick.
-- Fixed: the members star no longer replaces the item icon of a recipe's first material or a gathering row's
-  first product; it is drawn after the name.
-- Fixed: a recipe row's cost and profit line opens the recipe when clicked, also when GE prices arrive after
-  the row is built.
-- Tools: a rejected refresh no longer stamps the cache with today's retrieval time.
-- Notices: `tools/shop-rules.json` and `tools/coverage-report.md` are listed as Wiki-derived; retrieval times
-  are given in UTC only.
-- Docs: wording cleanup in the data tools and shop rules; the snapshot format example shows schema 2.
-
 ## 0.1.0 (in progress)
 
 First release.
@@ -63,3 +52,13 @@ First release.
   last 10 pages opened, and Back from the first page returns there. Option: **Remember recent lookups**. Kept per
   RuneLite profile; the config panel's Reset leaves them.
 - `shopAccess` is sent again only when what shops sell the account changes, not on every level-up.
+- Fixed: the first progress save on an account with no RuneLite RS profile no longer reloads the new, empty
+  profile, which sent subscribers "unknown" progress for a tick.
+- Fixed: the members star no longer replaces the item icon of a recipe's first material or a gathering row's
+  first product; it is drawn after the name.
+- Fixed: a recipe row's cost and profit line opens the recipe when clicked, also when GE prices arrive after
+  the row is built.
+- Tools: a rejected refresh no longer stamps the cache with today's retrieval time.
+- Notices: `tools/shop-rules.json` and `tools/coverage-report.md` are listed as Wiki-derived; retrieval times
+  are given in UTC only.
+- Docs: wording cleanup in the data tools and shop rules; the snapshot format example shows schema 2.
