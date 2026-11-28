@@ -18,13 +18,23 @@ Every item and NPC name on a page opens its own page, the arrows beside the sear
 
 - **Item pages:** the GE price (RuneLite's own), value, high alch, weight, buy limit, examine text and equipment
   bonuses.
+- **Uses** at the top of each item page: where it's worn and how it ranks in that slot on its strongest bonus, how
+  many recipes use it as an ingredient or tool (by skill; click to open them), gathering methods that use it up,
+  shops that take it as currency, and whether high alching beats selling on the GE. All of it comes from the
+  bundled Wiki data and RuneLite's prices.
 - **Shops** that sell the item in any currency, with price, stock, region and location, the price your account
   pays (quest and diary discounts included), and what you still need where you can't buy yet. Sort by price or
   by travel time, and show one region at a time.
 - **Recipes** both ways: what makes the item (**Made by**) and what it's used in (**Used in**), with each material
-  shown as a clickable icon.
-- **Dropped by**, with quantity and rarity, and **Gathering**: fishing spots, hunter creatures, rocks, trees and
-  thieving targets, with the method, level, XP and bait.
+  shown as a clickable icon, what one make costs and earns at GE prices before GE tax (profit or loss, and gp per
+  XP; turn off with **Show recipe profit**), and the levels your account still needs. **Only levels I have** hides
+  the rest (real levels; boosts and quests aren't counted).
+- **Dropped by**, with quantity, rarity and the kills (or tries, for non-combat drops) for a 50% and 90% chance of
+  the drop at that row's rate (hover for 99% and the average), and **Gathering**: fishing spots, hunter creatures,
+  rocks, trees and thieving targets, with the method, level, XP, bait and the levels your account still needs.
+- **Bookmarks and recent lookups:** bookmark any item or NPC with the ribbon in its header. The start page (Back
+  from the first page) lists your bookmarks and the last 10 pages you opened, kept across restarts and data
+  updates (turn recents off with **Remember recent lookups**).
 - **NPC pages:** combat stats for each version (levels, aggressive and defensive bonuses, max hit, attack speed,
   weakness, Slayer level and XP, immunities), **Locations** with spawn counts, **Drops** by drop table, and the
   shop the NPC runs.

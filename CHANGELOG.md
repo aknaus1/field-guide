@@ -35,3 +35,20 @@ First release.
 - Other plugins can ask what shops sell the account (`fieldguide` / `shopAccess`, answered in their own namespace
   and again whenever it changes); Best Gear Setup's **No GE** uses it.
 - Changelog: changes go under **Unreleased** until they merge; each version is marked in progress or released.
+- **Uses:** item pages open with what the item is for: the slot it's worn in and how it ranks there on its best
+  bonus, the recipes it's an ingredient or tool in (by skill), gathering methods that use it up, shops that take it
+  as currency, and high alch against the GE price.
+- **Recipe profit:** Made by and Used in rows show what one make costs and earns at GE prices, before GE tax
+  ("Cost 9,300 · Profit +2,700 · 31 gp/xp"), and name the parts with no GE price. Turn off with **Show recipe
+  profit**.
+- **Level checks:** recipe and gathering rows say which levels the account still needs ("Needs 72 Herblore
+  (boostable)"), and recipe lists can show **Only levels I have** (real levels; boosts and quests aren't counted).
+  A level-up rebuilds the open page only if it checks that skill. Every real level is now read and kept per
+  account; a level that isn't known is never shown as missing.
+- **Drop odds:** drop rows show the kills (tries, for thieving, chests and other non-combat drops) for a 50% and
+  90% chance of at least one at that row's rate; the tooltip adds 99% and the average drops. "~" marks approximate
+  rates.
+- **Bookmarks and recent lookups:** a ribbon on each page header bookmarks it; the start page lists bookmarks and the
+  last 10 pages opened, and Back from the first page returns there. Option: **Remember recent lookups**. Kept per
+  RuneLite profile; the config panel's Reset leaves them.
+- `shopAccess` is sent again only when what shops sell the account changes, not on every level-up.

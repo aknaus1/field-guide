@@ -25,6 +25,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -65,6 +66,12 @@ final class Pages
 
 		int rowsPerPage();
 
+		/** The bookmarked and recent pages, once the snapshot has loaded; null where none are kept. */
+		default Bookmarks bookmarks()
+		{
+			return null;
+		}
+
 		/** Calls back on the EDT with the item's Grand Exchange price as RuneLite knows it, or 0 when it has none. */
 		void gePrice(int itemId, LongConsumer price);
 
@@ -73,6 +80,12 @@ final class Pages
 
 		/** Asks Best Gear Setup to open on this monster; {@code level} 0 when unknown. */
 		void bestSetup(int npcId, String name, int level);
+
+		/** Whether recipe rows show what a make costs and earns at GE prices. */
+		default boolean recipeProfit()
+		{
+			return true;
+		}
 	}
 
 	static final String WIKI = "https://oldschool.runescape.wiki/w/";
@@ -86,10 +99,15 @@ final class Pages
 	private final Routing.Router router;
 	private final Consumer<Ref> open;
 	private final Context context;
+	private final ItemUses uses;
 	/** The sections of the page being built, and which one is open. */
 	private Section.Group group = new Section.Group(-1);
 	/** The last page asked for: built again for the same visit, it keeps its open section. */
 	private Ref shown;
+	/** GE prices by game id that recipe rows got on this page, so rows built again fill at once. */
+	private final Map<Integer, Long> gePrices = new HashMap<>();
+	/** The skills (as {@link Access#skillKey}) whose levels the shown page has checked, so other level-ups leave it be. */
+	private final Set<String> checked = new HashSet<>();
 
 	Pages(GuideData data, ItemManager itemManager, Routing.Router router, Consumer<Ref> open, Context context)
 	{
@@ -98,6 +116,7 @@ final class Pages
 		this.router = router;
 		this.open = open;
 		this.context = context;
+		uses = new ItemUses(data);
 	}
 
 	/** A page with its top section open; the same visit built again (a setting changed) keeps its open section. */
@@ -105,7 +124,25 @@ final class Pages
 	{
 		group = new Section.Group(ref == shown ? group.open() : Section.Group.TOP);
 		shown = ref;
+		gePrices.clear();
+		checked.clear();
 		return arrange(ref.npc ? npc(ref.index) : item(ref.index));
+	}
+
+	/** Whether the shown page checked the level of any of these skills (as {@link Access#skillKey}). */
+	boolean checked(Set<String> skills)
+	{
+		return !Collections.disjoint(checked, skills);
+	}
+
+	/** {@link Access#levelsShort}, noting the skills checked. */
+	private String[] levelsShort(Object[][] rows, Access access)
+	{
+		for (Object[] row : rows == null ? new Object[0][] : rows)
+		{
+			checked.add(Access.skillKey((String) row[0]));
+		}
+		return access.levelsShort(rows);
 	}
 
 	/**
@@ -209,6 +246,13 @@ final class Pages
 				price.setToolTipText(p > 0 ? "Grand Exchange guide price" : "No Grand Exchange price known");
 			});
 		}
+		// Built before Used in, which its recipe lines open.
+		List<Section<?>> usedIn = new ArrayList<>();
+		JComponent summary = uses(item, index, usedIn);
+		if (summary != null)
+		{
+			page.add(summary);
+		}
 		if (item.equipment != null)
 		{
 			page.add(fixed("Equipment bonuses", () -> equipment(item.equipment)));
@@ -216,9 +260,66 @@ final class Pages
 		page.add(shops(index));
 		page.add(gathering(data.itemGathering[index], true));
 		page.add(recipes("Made by", data.itemMadeBy[index], -1, "No recipe makes this"));
-		page.add(recipes("Used in", data.itemUsedIn[index], index, "Not used in any recipe"));
+		usedIn.add(recipes("Used in", data.itemUsedIn[index], index, "Not used in any recipe"));
+		page.add(usedIn.get(0));
 		page.add(droppedBy(index));
 		return page;
+	}
+
+	/**
+	 * What the item is for (see {@link ItemUses}), one line each, always open; null when nothing is known. A high
+	 * alch line joins other uses only, and for a tradeable item fills in once RuneLite gives the prices.
+	 */
+	private JComponent uses(Item item, int index, List<Section<?>> usedIn)
+	{
+		JPanel lines = Ui.list(1);
+		for (ItemUses.Use use : uses.of(index))
+		{
+			JLabel text = useLabel(use);
+			Ui.Row row = Ui.row(null, text, null);
+			lines.add(use.usedIn ? row.click(() -> usedIn.get(0).bringUp()) : row);
+		}
+		if (lines.getComponentCount() > 0 && ItemUses.alchs(item) && ItemUses.priced(item))
+		{
+			JLabel text = useLabel(new ItemUses.Use("High alch", ": …", "Waiting for RuneLite's prices", false));
+			lines.add(Ui.row(null, text, null));
+			int rune = uses.natureRune();
+			// The item's GE price and the nature rune's: 0 when RuneLite has none, -1 until it answers.
+			long[] prices = {-1, rune < 0 ? 0 : -1};
+			Runnable fill = () ->
+			{
+				if (prices[0] >= 0 && prices[1] >= 0)
+				{
+					ItemUses.Use use = ItemUses.value(item.highAlch, prices[0], prices[1], true);
+					text.setText(useLabel(use).getText());
+					text.setToolTipText(use.tip);
+				}
+			};
+			context.gePrice(item.iconId(), p ->
+			{
+				prices[0] = Math.max(0, p);
+				fill.run();
+			});
+			if (rune >= 0)
+			{
+				context.gePrice(data.items[rune].iconId(), p ->
+				{
+					prices[1] = Math.max(0, p);
+					fill.run();
+				});
+			}
+		}
+		return lines.getComponentCount() == 0 ? null : fixed("Uses", () -> lines);
+	}
+
+	/** A use line, its lead word in white, wrapping to the row's width. */
+	private static JLabel useLabel(ItemUses.Use use)
+	{
+		// A level range stays on one line.
+		JLabel label = Ui.wrapped("<font color='#ffffff'>" + Ui.esc(use.lead) + "</font>"
+			+ Ui.esc(use.text).replaceAll("(\\d+–\\d+)", "<nobr>$1</nobr>"), Ui.DIM, Ui.INNER - 10);
+		label.setToolTipText(use.tip);
+		return label;
 	}
 
 	private JComponent equipment(Equipment eq)
@@ -301,6 +402,7 @@ final class Pages
 		for (int s : data.itemStock[item])
 		{
 			Stock stock = data.stock[s];
+			checks(stock);
 			Set<String> seen = new HashSet<>();
 			for (Place place : data.shops[stock.shop].places)
 			{
@@ -412,6 +514,7 @@ final class Pages
 	 */
 	private JLabel price(Stock stock)
 	{
+		checks(stock);
 		Access.Offer offer = context.access().offer(data, stock);
 		String name = Access.currencyName(data, stock, offer);
 		boolean icon = offer.currency >= 0 && data.items[offer.currency].iconId() >= 0;
@@ -423,6 +526,19 @@ final class Pages
 			label.setToolTipText(Ui.num(offer.price) + " " + name);
 		}
 		return label;
+	}
+
+	/** Notes the skills a stock row's requirements check. */
+	private void checks(Stock stock)
+	{
+		for (int req : data.shops[stock.shop].req)
+		{
+			Access.skills(data, req, checked);
+		}
+		for (int[] offer : stock.offers)
+		{
+			Access.skills(data, offer[2], checked);
+		}
 	}
 
 	/**
@@ -472,12 +588,25 @@ final class Pages
 	}
 
 	/** Recipes that make the page's item ({@code usedIn} below 0) or use the item {@code usedIn}. */
-	private JComponent recipes(String kind, int[] rows, int usedIn, String empty)
+	private Section<Integer> recipes(String kind, int[] rows, int usedIn, String empty)
 	{
 		List<Integer> list = Arrays.stream(rows).boxed().collect(Collectors.toList());
-		return this.<Integer>section(kind, () -> list, r -> recipeRow(data.recipes[r], usedIn), empty)
+		// Only offered when it hides some rows and keeps some; a level not known keeps its row.
+		Access access = context.access();
+		List<Integer> can = list.stream().filter(r -> levelsShort(data.recipes[r].skillRows, access) == null)
+			.collect(Collectors.toList());
+		JComboBox<String> only = can.isEmpty() || can.size() == list.size() ? null
+			: Ui.combo("Hide the recipes that need a higher real level than this account has (boosts and quests"
+			+ " aren't counted)", "All recipes", "Only levels I have");
+		Section<Integer> section = this.<Integer>section(kind, () -> only != null && only.getSelectedIndex() == 1
+			? can : list, r -> recipeRow(data.recipes[r], usedIn), empty)
 			.filter(r -> recipeText(data.recipes[r]), usedIn >= 0, "Filter recipes")
-			.refill();
+			.controls(only);
+		if (only != null)
+		{
+			only.addActionListener(e -> section.firstPage());
+		}
+		return section.refill();
 	}
 
 	private String recipeText(Recipe recipe)
@@ -541,20 +670,11 @@ final class Pages
 		{
 			facts.add(recipe.ticks + " ticks");
 		}
-		JLabel line = null;
-		for (String fact : facts)
+		joinFacts(center, facts, null, usedIn < 0 ? Ui.TEXT : Ui.DIM, width - (usedIn < 0 ? 13 : 0));
+		JLabel needs = levelNeeds(recipe.skillRows, width);
+		if (needs != null)
 		{
-			JLabel joined = line == null ? null : Ui.label(line.getText() + DOT + fact, line.getForeground(), true);
-			if (joined != null && joined.getPreferredSize().width <= width - (usedIn < 0 ? 13 : 0))
-			{
-				center.remove(line);
-				line = joined;
-			}
-			else
-			{
-				line = Ui.label(fact, usedIn < 0 && line == null ? Ui.TEXT : Ui.DIM, true);
-			}
-			center.add(line);
+			center.add(needs);
 		}
 		List<JLabel> parts = new ArrayList<>();
 		for (double[] material : recipe.materials)
@@ -578,6 +698,10 @@ final class Pages
 		{
 			center.add(Ui.flow(parts, width));
 		}
+		if (context.recipeProfit())
+		{
+			center.add(prices(recipe, width));
+		}
 		if (usedIn < 0 && center.getComponent(0) instanceof JLabel)
 		{
 			star((JLabel) center.getComponent(0), recipe.members);
@@ -595,8 +719,130 @@ final class Pages
 	{
 		double level = ((Number) skill[1]).doubleValue();
 		double xp = ((Number) skill[2]).doubleValue();
-		return skill[0] + " " + (level < 0 ? "?" : Ui.qty(level)) + DOT + (xp < 0 ? "?" : Ui.qty(xp)) + " xp"
-			+ (((Number) skill[3]).intValue() == 1 ? " (boostable)" : "");
+		return Access.title((String) skill[0]) + " " + (level < 0 ? "?" : Ui.qty(level)) + DOT
+			+ (xp < 0 ? "?" : Ui.qty(xp)) + " xp" + (((Number) skill[3]).intValue() == 1 ? " (boostable)" : "");
+	}
+
+	/**
+	 * Facts joined by dots onto as few lines as fit {@code width}, added to {@code into}: the first line in
+	 * {@code first}, the rest dim. A fact with a colour in {@code colors} shows in it; one too long for a line wraps.
+	 */
+	private static void joinFacts(JPanel into, Iterable<String> facts, Map<String, Color> colors, Color first,
+		int width)
+	{
+		List<String> line = new ArrayList<>();
+		JLabel label = null;
+		for (String fact : facts)
+		{
+			line.add(fact);
+			JLabel joined = factLine(line, colors, label == null ? first : label.getForeground(), width);
+			if (label != null && joined.getPreferredSize().width > width)
+			{
+				line = new ArrayList<>(List.of(fact));
+				joined = factLine(line, colors, Ui.DIM, width);
+			}
+			else if (label != null)
+			{
+				into.remove(label);
+			}
+			label = joined;
+			into.add(label);
+		}
+	}
+
+	private static JLabel factLine(List<String> facts, Map<String, Color> colors, Color color, int width)
+	{
+		StringBuilder html = new StringBuilder();
+		boolean coloured = false;
+		for (String fact : facts)
+		{
+			Color own = colors == null ? null : colors.get(fact);
+			coloured |= own != null;
+			html.append(html.length() > 0 ? DOT : "").append(own == null ? Ui.esc(fact)
+				: "<font color='" + String.format("#%06x", own.getRGB() & 0xFFFFFF) + "'>" + Ui.esc(fact) + "</font>");
+		}
+		JLabel label = Ui.label(coloured ? "<html>" + html + "</html>" : String.join(DOT, facts), color, true);
+		return facts.size() == 1 && label.getPreferredSize().width > width ? Ui.wrapped(html.toString(), color, width)
+			: label;
+	}
+
+	/**
+	 * The levels a recipe or gathering row asks that the account is known not to have ("Needs 72 Herblore"), in the
+	 * shop rows' style; null when it has them all or they aren't known.
+	 */
+	private JLabel levelNeeds(Object[][] skillRows, int width)
+	{
+		String[] needs = levelsShort(skillRows, context.access());
+		if (needs == null)
+		{
+			return null;
+		}
+		JLabel label = Ui.label("Needs " + needs[0], Ui.ACCENT, true);
+		label.setToolTipText("Needs " + needs[0] + "; this account has " + needs[1]);
+		return Ui.cap(label, width);
+	}
+
+	/**
+	 * A recipe's cost and profit per make at GE prices, filled in once every material's and the output's price has
+	 * answered.
+	 */
+	private JComponent prices(Recipe recipe, int width)
+	{
+		JPanel lines = Ui.list(2);
+		lines.add(Ui.label("GE prices ...", Ui.MUTED, true));
+		Map<Integer, Long> known = new HashMap<>();
+		Set<Integer> asked = new LinkedHashSet<>();
+		for (double[] material : recipe.materials)
+		{
+			asked.add((int) material[0]);
+		}
+		asked.add(recipe.outputItem());
+		asked.removeIf(i -> !Margin.priceable(data.items[i]));
+		Runnable fill = () ->
+		{
+			Margin margin = Margin.of(data, recipe, i -> known.getOrDefault(i, 0L));
+			Map<String, Color> facts = margin.facts();
+			lines.removeAll();
+			joinFacts(lines, facts.keySet(), facts, Ui.DIM, width);
+			String tip = "One make at Grand Exchange guide prices, before GE tax; tools aren't used up"
+				+ (margin.unpriced.isEmpty() ? "" : ". No price: " + String.join(", ", margin.unpriced));
+			for (Component line : lines.getComponents())
+			{
+				((JLabel) line).setToolTipText(tip);
+			}
+			lines.revalidate();
+			lines.repaint();
+		};
+		if (asked.isEmpty())
+		{
+			fill.run();
+		}
+		for (int item : asked)
+		{
+			int id = data.items[item].iconId();
+			LongConsumer answer = p ->
+			{
+				if (p > 0)
+				{
+					// Not a missing price: RuneLite's may not have loaded yet, so rows built again ask again.
+					gePrices.put(id, p);
+				}
+				known.put(item, p);
+				if (known.size() == asked.size())
+				{
+					fill.run();
+				}
+			};
+			if (gePrices.containsKey(id))
+			{
+				answer.accept(gePrices.get(id));
+			}
+			else
+			{
+				context.gePrice(id, answer);
+			}
+		}
+		return lines;
 	}
 
 	// Gathering
@@ -663,6 +909,11 @@ final class Pages
 			: trips.computeIfAbsent(g, k -> new Trip(points, null));
 		center.add(Ui.line(Ui.wrapped(Ui.esc(String.join(DOT, facts)), center.getComponentCount() == 0 ? Ui.TEXT
 			: Ui.DIM, width - (points.isEmpty() ? 0 : 40)), points.isEmpty() ? null : route(points, trip)));
+		JLabel needs = levelNeeds(g.skillRows, width);
+		if (needs != null)
+		{
+			center.add(needs);
+		}
 		if (g.materials != null && g.materials.length > 0)
 		{
 			List<JLabel> parts = new ArrayList<>();
@@ -775,11 +1026,28 @@ final class Pages
 		{
 			center.add(Ui.label(String.join(DOT, facts), Ui.DIM, true));
 		}
+		// The rate in kills (or tries); the tooltip, on both the line and the rate, has the fuller wording.
+		boolean rough = DropOdds.rough(drop);
+		String odds = DropOdds.applies(drop.rarity, drop.rolls)
+			? DropOdds.full(drop.rarity, drop.rolls, rough, DropOdds.killed(data.npcs[drop.npc], drop.notes)) : null;
 		JPanel east = Ui.list(2);
-		east.add(Ui.cap(Ui.right(Ui.label(((drop.flags & GuideData.APPROXIMATE) != 0 ? "~" : "") + drop.rarityText,
-			Ui.TEXT, true)), 76));
+		JLabel rarity = Ui.label(((drop.flags & GuideData.APPROXIMATE) != 0 ? "~" : "") + drop.rarityText, Ui.TEXT, true);
+		rarity.setToolTipText(odds);
+		east.add(Ui.cap(Ui.right(rarity), 76));
 		east.add(Ui.cap(Ui.right(Ui.label("× " + Ui.dropQty(drop.quantityLow, drop.quantityHigh), Ui.DIM, true)),
 			76));
+		if (odds != null)
+		{
+			String brief = DropOdds.brief(drop.rarity, drop.rolls, rough);
+			JLabel kills = Ui.label(brief, Ui.DIM, true);
+			// Beside the rarity column the two counts may not fit one line: then each gets its own.
+			if (kills.getPreferredSize().width > Ui.INNER - 14 - (showSource ? 0 : 40) - east.getPreferredSize().width)
+			{
+				kills = Ui.label("<html>" + brief.replace(DOT, "<br>") + "</html>", Ui.DIM, true);
+			}
+			kills.setToolTipText(odds);
+			center.add(kills);
+		}
 		return Ui.row(showSource ? null : Ui.itemIcon(itemManager, data.items[drop.item].iconId()), center, east)
 			.fade(fade(members)).click(() -> open.accept(showSource ? new Ref(true, drop.npc) : new Ref(false, drop.item)));
 	}
@@ -1271,12 +1539,28 @@ final class Pages
 		titles.add(title);
 		titles.add(Ui.label(subtitle, Ui.DIM, true));
 		top.add(titles, BorderLayout.CENTER);
+		// Stacked, so the bookmark button doesn't take the title's width.
+		JPanel buttons = new JPanel(new GridLayout(0, 1, 0, 2));
+		buttons.setOpaque(false);
 		if (wiki != null)
+		{
+			buttons.add(new Ui.Flat("Wiki", null, "Open this page on the OSRS Wiki in your browser",
+				() -> LinkBrowser.browse(wiki)));
+		}
+		Bookmarks marks = context.bookmarks();
+		if (marks != null)
+		{
+			// The page being built is the one page() was asked for.
+			Ref ref = shown;
+			JLabel[] chip = new JLabel[1];
+			chip[0] = new Ui.Flat(null, null, null, () -> bookmark(chip[0], marks.toggle(ref)));
+			buttons.add(bookmark(chip[0], marks.bookmarked(ref)));
+		}
+		if (buttons.getComponentCount() > 0)
 		{
 			JPanel east = new JPanel(new GridBagLayout());
 			east.setOpaque(false);
-			east.add(new Ui.Flat("Wiki", null, "Open this page on the OSRS Wiki in your browser",
-				() -> LinkBrowser.browse(wiki)));
+			east.add(buttons);
 			top.add(east, BorderLayout.EAST);
 		}
 		JPanel card = Ui.list(6);
@@ -1292,6 +1576,14 @@ final class Pages
 			card.add(Ui.pairs(facts.size() <= 4 ? 2 : 1, facts));
 		}
 		return Ui.card(card);
+	}
+
+	/** Shows on the header's bookmark button whether the page is bookmarked. */
+	private static JLabel bookmark(JLabel chip, boolean on)
+	{
+		chip.setIcon(on ? Ui.BOOKMARKED : Ui.BOOKMARK);
+		chip.setToolTipText(on ? "Bookmarked on the start page; click to take it off" : "Bookmark this page on the start page");
+		return chip;
 	}
 
 	/** The OSRS Wiki address of a page, with the version as the anchor when there is one. */

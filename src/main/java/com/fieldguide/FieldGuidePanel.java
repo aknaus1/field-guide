@@ -9,6 +9,7 @@ import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -113,9 +114,32 @@ final class FieldGuidePanel extends PluginPanel
 		}
 	}
 
-	/** Shows a page, dropping any forward history. */
+	/** As {@link #refresh()}; given the skills whose levels changed, only if the open page checked one of them. */
+	void refresh(Set<String> skills)
+	{
+		if (skills == null || pages != null && position >= 0 && pages.checked(skills))
+		{
+			refresh();
+		}
+	}
+
+	/** Builds the start page again if it is showing, after the bookmarks changed elsewhere. */
+	void refreshStart()
+	{
+		if (pages != null && position < 0 && search.getText().isEmpty())
+		{
+			show(start());
+		}
+	}
+
+	/** Shows a page, dropping any forward history, and puts it first among the recent ones. */
 	void open(Ref ref)
 	{
+		Bookmarks marks = context.bookmarks();
+		if (marks != null)
+		{
+			marks.visit(ref);
+		}
 		while (history.size() > position + 1)
 		{
 			history.remove(history.size() - 1);
@@ -129,10 +153,10 @@ final class FieldGuidePanel extends PluginPanel
 		return position;
 	}
 
-	/** Shows the page at {@code to} in the history, emptying the search box. */
+	/** Shows the page at {@code to} in the history (-1: the start page, back from the first), emptying the search box. */
 	private void go(int to)
 	{
-		if (to < 0 || to >= history.size() || pages == null)
+		if (to < -1 || to >= history.size() || pages == null)
 		{
 			return;
 		}
@@ -140,16 +164,16 @@ final class FieldGuidePanel extends PluginPanel
 		updateButtons();
 		// Travel times still on their way are for the page being replaced; the new page asks again.
 		router.forget();
-		page = pages.page(history.get(position));
+		page = to < 0 ? null : pages.page(history.get(position));
 		opening = true;
 		search.setText("");
 		opening = false;
-		show(page);
+		show(page != null ? page : start());
 	}
 
 	private void updateButtons()
 	{
-		back.setEnabled(position > 0);
+		back.setEnabled(position >= 0);
 		forward.setEnabled(position + 1 < history.size());
 	}
 
@@ -207,9 +231,10 @@ final class FieldGuidePanel extends PluginPanel
 		return Ui.row(icon, center, null).click(() -> open(hit));
 	}
 
-	/** The start page: what the panel does, and how old its data is. */
+	/** The start page: what the panel does and how old its data is, then the bookmarked and recent pages. */
 	private JComponent start()
 	{
+		JPanel start = Ui.list(4);
 		JPanel text = Ui.list(6);
 		JLabel title = Ui.label("Field Guide", Color.WHITE, false);
 		title.setFont(FontManager.getRunescapeBoldFont());
@@ -219,7 +244,32 @@ final class FieldGuidePanel extends PluginPanel
 		text.add(Ui.wrapped("Shops, recipes, drops, stats and locations from the OSRS Wiki"
 			+ (data.generated != null && data.generated.length() >= 10 ? ", as of " + data.generated.substring(0, 10) : "")
 			+ ".", Ui.DIM, Ui.WIDTH - 24));
-		return Ui.card(text);
+		start.add(Ui.card(text));
+		Bookmarks marks = context.bookmarks();
+		List<Ref> marked = marks == null ? List.of() : marks.bookmarks();
+		List<Ref> recent = marks == null ? List.of() : marks.recent();
+		if (!marked.isEmpty())
+		{
+			start.add(new Section<>("Bookmarks", null, context.rowsPerPage(), () -> marked, this::result, "")
+				.filter(this::label, false, "Filter bookmarks").refill());
+		}
+		if (!recent.isEmpty())
+		{
+			JLabel clear = Ui.link("Clear", Ui.DIM, true, () ->
+			{
+				marks.clearRecent();
+				show(start());
+			});
+			clear.setToolTipText("Forget these pages");
+			start.add(new Section<>("Recent", null, Bookmarks.MAX_RECENT, () -> recent, this::result, "")
+				.extra(Ui.line(Ui.label("The last pages you opened", Ui.DIM, true), clear)).refill());
+		}
+		return start;
+	}
+
+	private String label(Ref ref)
+	{
+		return ref.npc ? data.npcs[ref.index].label() : data.items[ref.index].label();
 	}
 
 	private static JComponent message(String text)

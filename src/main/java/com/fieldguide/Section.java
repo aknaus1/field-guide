@@ -145,6 +145,19 @@ final class Section<T> extends JPanel
 		return group != null && !collapsible;
 	}
 
+	/** Opens the section, unless it is open already, and scrolls it into view: for a link from elsewhere on the page. */
+	void bringUp()
+	{
+		if (collapsible && !group.isOpen(this))
+		{
+			group.toggle(this);
+		}
+		else
+		{
+			reveal();
+		}
+	}
+
 	/** For content that isn't a list of rows. */
 	Section<T> noCount()
 	{

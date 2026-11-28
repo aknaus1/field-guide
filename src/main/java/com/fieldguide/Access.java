@@ -10,6 +10,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -19,10 +20,10 @@ import net.runelite.api.QuestState;
 import net.runelite.api.Skill;
 
 /**
- * What the player has done that shops ask for (finished quests, real skill levels, claimed diary rewards) and what
- * that opens: whether a shop sells a row to them, and at which of its prices. A requirement is met, unmet, or
- * unknown: one the plugin can't check, or any while the account's progress hasn't been read yet. Unknown is never
- * treated as met. Immutable, so pages on the EDT and messages on the client thread share one.
+ * What the player has done (finished quests, real skill levels, claimed diary rewards) and what that opens: whether
+ * a shop sells a row to them, and at which of its prices, and which recipe and gathering levels they lack. A
+ * requirement is met, unmet, or unknown: one the plugin can't check, or any while the account's progress hasn't been
+ * read yet. Unknown is never treated as met. Immutable, so pages on the EDT and messages on the client thread share one.
  */
 final class Access
 {
@@ -52,12 +53,21 @@ final class Access
 		this.varbits = varbits;
 	}
 
-	/** Reads what the snapshot's requirements ask about. Client thread, logged in. */
+	/** Reads every real level, and the quests and diaries the snapshot's requirements ask about. Client thread, logged in. */
 	static Access read(Client client, GuideData data)
 	{
 		Set<String> quests = new TreeSet<>();
 		Map<String, Integer> skills = new TreeMap<>();
 		Set<Integer> varbits = new TreeSet<>();
+		for (Skill skill : Skill.values())
+		{
+			// Before the stats arrive a level reads 0: leave it unknown rather than short.
+			int level = client.getRealSkillLevel(skill);
+			if (level > 0)
+			{
+				skills.put(skill.name(), level);
+			}
+		}
 		for (Req req : data.reqs)
 		{
 			if ("quest".equals(req.kind))
@@ -66,14 +76,6 @@ final class Access
 				if (quest != null && quest.getState(client) == QuestState.FINISHED)
 				{
 					quests.add(req.quest);
-				}
-			}
-			else if ("skill".equals(req.kind))
-			{
-				Skill skill = skill(req.skill);
-				if (skill != null)
-				{
-					skills.put(req.skill, client.getRealSkillLevel(skill));
 				}
 			}
 			else if ("diary".equals(req.kind) && client.getVarbitValue(req.varbit) >= 1)
@@ -143,6 +145,42 @@ final class Access
 		Access other = (Access) o;
 		return known == other.known && quests.equals(other.quests) && skills.equals(other.skills)
 			&& varbits.equals(other.varbits);
+	}
+
+	/**
+	 * The skills whose level differs between two reads (read in only one of them included), in {@link #skillKey}
+	 * form; null when more than levels changed (quests, diaries, or whether the account is known).
+	 */
+	static Set<String> levelChanges(Access before, Access now)
+	{
+		if (before.known != now.known || !before.quests.equals(now.quests) || !before.varbits.equals(now.varbits))
+		{
+			return null;
+		}
+		Set<String> changed = new HashSet<>(before.skills.keySet());
+		changed.addAll(now.skills.keySet());
+		changed.removeIf(skill -> Objects.equals(before.skills.get(skill), now.skills.get(skill)));
+		return changed;
+	}
+
+	/** The key a skill's level is kept under ("HERBLORE"), from a recipe row's name ("Herblore", "cooking"). */
+	static String skillKey(String name)
+	{
+		return title(name).toUpperCase(Locale.ROOT);
+	}
+
+	/** Adds the skills a requirement (and every part of it) checks a level of. */
+	static void skills(GuideData data, int index, Set<String> into)
+	{
+		Req req = index < 0 ? null : data.reqs[index];
+		if (req != null && "skill".equals(req.kind))
+		{
+			into.add(req.skill);
+		}
+		for (int part : req == null || req.of == null ? new int[0] : req.of)
+		{
+			skills(data, part, into);
+		}
 	}
 
 	@Override
@@ -230,6 +268,29 @@ final class Access
 			}
 		}
 		return String.join(", ", parts);
+	}
+
+	/**
+	 * What [skill, level, xp, boostable] rows ask that the account's real levels are known not to reach, as a player
+	 * reads it ("72 Herblore (boostable), 60 Crafting"), and its levels in those skills ("Herblore 65, Crafting 41");
+	 * null when nothing is known to be short. A skill not read, or a level the Wiki doesn't give, never counts as short.
+	 */
+	String[] levelsShort(Object[][] rows)
+	{
+		List<String> needs = new ArrayList<>();
+		List<String> have = new ArrayList<>();
+		for (Object[] row : !known || rows == null ? new Object[0][] : rows)
+		{
+			String skill = title((String) row[0]);
+			Integer level = skills.get(skillKey(skill));
+			int needed = ((Number) row[1]).intValue();
+			if (level != null && needed > level)
+			{
+				needs.add(needed + " " + skill + (((Number) row[3]).intValue() == 1 ? " (boostable)" : ""));
+				have.add(skill + " " + level);
+			}
+		}
+		return needs.isEmpty() ? null : new String[]{String.join(", ", needs), String.join(", ", have)};
 	}
 
 	/** Whether a stock row sells to the player, and at which price. */
@@ -411,7 +472,8 @@ final class Access
 		return String.join(separator, texts);
 	}
 
-	private static String title(String constant)
+	/** "HERBLORE", "herblore" or "Herblore" as "Herblore". */
+	static String title(String constant)
 	{
 		String lower = constant.toLowerCase(Locale.ROOT).replace('_', ' ');
 		return Character.toUpperCase(lower.charAt(0)) + lower.substring(1);
@@ -430,15 +492,4 @@ final class Access
 		return null;
 	}
 
-	private static Skill skill(String name)
-	{
-		for (Skill skill : Skill.values())
-		{
-			if (skill.name().equals(name))
-			{
-				return skill;
-			}
-		}
-		return null;
-	}
 }
