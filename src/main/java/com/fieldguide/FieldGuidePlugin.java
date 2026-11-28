@@ -3,23 +3,32 @@ package com.fieldguide;
 import com.fieldguide.GuideData.Ref;
 import com.google.gson.Gson;
 import com.google.inject.Provides;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.function.Consumer;
 import java.util.function.LongConsumer;
 import javax.inject.Inject;
 import javax.swing.SwingUtilities;
 import lombok.extern.slf4j.Slf4j;
+import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.MenuAction;
 import net.runelite.api.MenuEntry;
 import net.runelite.api.NPC;
 import net.runelite.api.NPCComposition;
+import net.runelite.api.Skill;
+import net.runelite.api.events.ChatMessage;
 import net.runelite.api.events.GameStateChanged;
+import net.runelite.api.events.GameTick;
 import net.runelite.api.events.MenuEntryAdded;
+import net.runelite.api.events.StatChanged;
 import net.runelite.api.events.VarbitChanged;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.VarPlayerID;
@@ -31,6 +40,7 @@ import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.events.PluginMessage;
+import net.runelite.client.events.RuneScapeProfileChanged;
 import net.runelite.client.game.ItemManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
@@ -73,14 +83,31 @@ public class FieldGuidePlugin extends Plugin
 	@Inject
 	private PluginManager pluginManager;
 
+	@Inject
+	private ConfigManager configManager;
+
 	/** The namespace other plugins post page requests to; see {@link #lookup}. */
 	static final String NAMESPACE = "fieldguide";
+	/** The message another plugin sends (with "reply": its namespace) and gets back: see {@link Access#payload}. */
+	static final String SHOP_ACCESS = "shopAccess";
+	private static final String PROGRESS_KEY = "progress";
 	private static final String BEST_GEAR_SETUP = "Best Gear Setup";
 
 	private final Routing routing = new Routing();
 	private volatile GuideData data;
 	/** The account's membership, read on the client thread: null while logged out. Pages read it on the EDT. */
 	private volatile Boolean members;
+	/** What the account has done that shops ask for: read on the client thread, saved per account. */
+	private volatile Access access = Access.NONE;
+	/** Client thread: read progress at the next tick (login, a level, a finished quest or diary). */
+	private boolean readPending;
+	private int ticks;
+	/** Client thread: the real levels last read, so only a level change asks for a new read. */
+	private final Map<Skill, Integer> levels = new HashMap<>();
+	/** Client thread: the diary reward varbits the snapshot's requirements read. */
+	private Set<Integer> diaryVarbits = Collections.emptySet();
+	/** Namespaces of the plugins that asked for {@link Access#payload}; each gets it again when it changes. */
+	private final Set<String> subscribers = ConcurrentHashMap.newKeySet();
 
 	private FieldGuidePanel panel;
 	private NavigationButton navButton;
@@ -121,15 +148,43 @@ public class FieldGuidePlugin extends Plugin
 				else
 				{
 					shown.setData(loaded);
+					clientThread.invokeLater(() -> dataLoaded(loaded));
 				}
 			});
 		});
+		access = Access.load(configManager.getRSProfileConfiguration(FieldGuideConfig.GROUP, PROGRESS_KEY));
 		clientThread.invokeLater(this::updateMembers);
+	}
+
+	/** Client thread: shops can be answered now; read the account and tell other plugins. */
+	private void dataLoaded(GuideData loaded)
+	{
+		Set<Integer> varbits = new HashSet<>();
+		for (GuideData.Req req : loaded.reqs)
+		{
+			if ("diary".equals(req.kind))
+			{
+				varbits.add(req.varbit);
+			}
+		}
+		diaryVarbits = varbits;
+		readPending = true;
+		Map<String, Object> ready = new HashMap<>();
+		ready.put("version", 1);
+		eventBus.post(new PluginMessage(NAMESPACE, "ready", ready));
+		subscribers.forEach(this::publish);
 	}
 
 	@Override
 	protected void shutDown()
 	{
+		Map<String, Object> stopped = new HashMap<>();
+		stopped.put("version", 1);
+		stopped.put("stopped", true);
+		subscribers.forEach(ns -> eventBus.post(new PluginMessage(ns, SHOP_ACCESS, stopped)));
+		subscribers.clear();
+		access = Access.NONE;
+		levels.clear();
 		clientToolbar.removeNavigation(navButton);
 		navButton = null;
 		panel = null;
@@ -324,6 +379,10 @@ public class FieldGuidePlugin extends Plugin
 	public void onGameStateChanged(GameStateChanged event)
 	{
 		updateMembers();
+		if (event.getGameState() == GameState.LOGGED_IN)
+		{
+			readPending = true;
+		}
 	}
 
 	@Subscribe
@@ -332,6 +391,72 @@ public class FieldGuidePlugin extends Plugin
 		if (event.getVarpId() == VarPlayerID.ACCOUNT_CREDIT)
 		{
 			updateMembers();
+		}
+		if (event.getVarbitId() != -1 && diaryVarbits.contains(event.getVarbitId()))
+		{
+			readPending = true;
+		}
+	}
+
+	/** A real level change, not each experience drop, asks for a new read. */
+	@Subscribe
+	public void onStatChanged(StatChanged event)
+	{
+		Integer before = levels.put(event.getSkill(), event.getLevel());
+		if (before != null && before != event.getLevel())
+		{
+			readPending = true;
+		}
+	}
+
+	/** Quest and miniquest completion messages ("you've completed a quest"). */
+	@Subscribe
+	public void onChatMessage(ChatMessage event)
+	{
+		if (event.getType() == ChatMessageType.GAMEMESSAGE && event.getMessage().contains("completed"))
+		{
+			readPending = true;
+		}
+	}
+
+	/** Reads the account when asked, and once a minute in case a quest finished without a message. */
+	@Subscribe
+	public void onGameTick(GameTick event)
+	{
+		GuideData guide = data;
+		if (guide == null || client.getGameState() != GameState.LOGGED_IN || !readPending && ++ticks % 100 != 0)
+		{
+			return;
+		}
+		readPending = false;
+		Access now = Access.read(client, guide);
+		if (!now.equals(access))
+		{
+			access = now;
+			configManager.setRSProfileConfiguration(FieldGuideConfig.GROUP, PROGRESS_KEY, now.save());
+			refreshPanel();
+			subscribers.forEach(this::publish);
+		}
+	}
+
+	/** Logged out, another account's pages use what it had at its last login. */
+	@Subscribe
+	public void onRuneScapeProfileChanged(RuneScapeProfileChanged event)
+	{
+		access = Access.load(configManager.getRSProfileConfiguration(FieldGuideConfig.GROUP, PROGRESS_KEY));
+		levels.clear();
+		readPending = true;
+		refreshPanel();
+		subscribers.forEach(this::publish);
+	}
+
+	/** Sends what shops sell this account to one plugin, in its namespace. */
+	private void publish(String namespace)
+	{
+		GuideData guide = data;
+		if (guide != null)
+		{
+			eventBus.post(new PluginMessage(namespace, SHOP_ACCESS, access.payload(guide)));
 		}
 	}
 
@@ -381,6 +506,12 @@ public class FieldGuidePlugin extends Plugin
 		public Boolean members()
 		{
 			return members;
+		}
+
+		@Override
+		public Access access()
+		{
+			return access;
 		}
 
 		@Override
@@ -436,6 +567,16 @@ public class FieldGuidePlugin extends Plugin
 		if (NAMESPACE.equals(message.getNamespace()) && "lookup".equals(message.getName()))
 		{
 			lookup(message.getData());
+			return;
+		}
+		if (NAMESPACE.equals(message.getNamespace()) && SHOP_ACCESS.equals(message.getName()))
+		{
+			Object reply = message.getData() == null ? null : message.getData().get("reply");
+			if (reply instanceof String && !((String) reply).isEmpty() && !NAMESPACE.equals(reply))
+			{
+				subscribers.add((String) reply);
+				clientThread.invoke(() -> publish((String) reply));
+			}
 			return;
 		}
 		routing.onMessage(message);

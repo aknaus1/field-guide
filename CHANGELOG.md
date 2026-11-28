@@ -3,7 +3,9 @@
 Notable changes to Field Guide. Version numbers match `version=` in `runelite-plugin.properties`, which is
 what the Plugin Hub shows.
 
-## 0.1.0 (unreleased)
+## Unreleased
+
+## 0.1.0 (in progress)
 
 First release.
 
@@ -25,3 +27,11 @@ First release.
 - Sections open one at a time and show a page of rows at a time (**Page size**, 5 by default), with a filter
   box on longer lists.
 - All data is a bundled OSRS Wiki snapshot: the plugin makes no network requests.
+- **Shop access:** shop rows show the price your account pays and say what you still need ("Needs Lunar
+  Diplomacy"), the discount you get ("Discount: Lumbridge & Draynor elite diary") or what can't be checked. Your
+  quests, real levels and claimed diary rewards are read while logged in and kept per account, so pages stay right
+  while logged out. Requirements for 161 shops (every seller of an untradeable and every conditional price) are
+  curated from the Wiki in `tools/shop-rules.json`; a requirement it can't check is never assumed met.
+- Other plugins can ask what shops sell the account (`fieldguide` / `shopAccess`, answered in their own namespace
+  and again whenever it changes); Best Gear Setup's **No GE** uses it.
+- Changelog: changes go under **Unreleased** until they merge; each version is marked in progress or released.

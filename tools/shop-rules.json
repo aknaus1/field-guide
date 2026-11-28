@@ -1,0 +1,2980 @@
+{
+ "_comment": "Shop access and price requirements, curated from the OSRS Wiki (CC BY-NC-SA 3.0) on 2026-11-28. Each shop names the page and quote it comes from. See the requirement strings in tools/wiki_data.py.",
+ "shops": {
+  "Aaron's Archery Appendages.": {
+   "req": [
+    "skill:RANGED:40"
+   ],
+   "items": {
+    "Ranging cape": [
+     "skill:RANGED:99"
+    ],
+    "Ranging cape(t)": [
+     "skill:RANGED:99"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Aaron's_Archery_Appendages.",
+   "quote": "His shop is located in the Ranging Guild, so it can only be accessed by players with at least level 40 Ranged.",
+   "unsure": false,
+   "comment": "Capes need 99 Ranged (which covers the guild's 40). Trimmed cape listed with the same 99 rule per the task; the Wiki says the trimmed variant is given instead when the player has more than one 99."
+  },
+  "Agility Arena Store": {
+   "req": [],
+   "wiki": "https://oldschool.runescape.wiki/w/Agility_Arena_Store",
+   "quote": "Brimhaven vouchers for items and a recolour of the graceful outfit",
+   "unsure": false,
+   "comment": "Paid in Brimhaven vouchers (currency, not a requirement)."
+  },
+  "Ajjat": {
+   "req": [
+    "any:skill:ATTACK:99|skill:STRENGTH:99|unknown:combined Attack and Strength of 130"
+   ],
+   "items": {
+    "Attack cape": [
+     "any:skill:ATTACK:99|skill:STRENGTH:99|unknown:combined Attack and Strength of 130",
+     "skill:ATTACK:99"
+    ],
+    "Attack cape(t)": [
+     "any:skill:ATTACK:99|skill:STRENGTH:99|unknown:combined Attack and Strength of 130",
+     "skill:ATTACK:99"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Ajjat",
+   "quote": "sells the Attack cape to those who have reached 99 Attack",
+   "unsure": false,
+   "comment": "Seller is inside the Warriors' Guild; 99 Attack already meets the guild entry. Wiki says the trimmed cape needs another 99 as well; recorded the same as untrimmed as instructed.",
+   "sources": {
+    "Warriors' Guild entry": "https://oldschool.runescape.wiki/w/Warriors'_Guild"
+   }
+  },
+  "Ali the Kebab seller": {
+   "req": [],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Ali_the_Kebab_seller",
+   "quote": "gives red hot sauce for free if the player asks for it, if the player doesn't have it in their bank or inventory.",
+   "unsure": false,
+   "sources": {
+    "Red hot sauce": "https://oldschool.runescape.wiki/w/Red_hot_sauce"
+   },
+   "comment": "No quest gate stated on the NPC or item page; one bottle at a time."
+  },
+  "Ali the Snake Charmer": {
+   "req": [],
+   "wiki": "https://oldschool.runescape.wiki/w/Ali_the_Snake_Charmer",
+   "quote": "he will graciously give the player a snake charm and snake basket",
+   "unsure": false
+  },
+  "Ali's Discount Wares.": {
+   "req": [],
+   "wiki": "https://oldschool.runescape.wiki/w/Ali's_Discount_Wares.",
+   "quote": "Requires completion of The Feud and blackjack section of Rogue Trader.",
+   "unsure": false,
+   "sources": {
+    "(Elemental runes)": "https://oldschool.runescape.wiki/w/Rogue_Trader",
+    "(Catalytic runes)": "https://oldschool.runescape.wiki/w/Rogue_Trader",
+    "(desert gear)": "https://oldschool.runescape.wiki/w/Rogue_Trader",
+    "(menaphite gear)": "https://oldschool.runescape.wiki/w/Rogue_Trader"
+   },
+   "comment": "Rogue Trader is a miniquest with no Quest.java constant. The Rogue Trader page lists The Feud, Rune Mysteries and Icthlarin's Little Helper (started, for Sophanem) as its requirements without tying them to sections, so The Feud and Rune Mysteries are on every Rogue Trader note (the Ali's page itself names only The Feud for blackjacks); ILH-started is on the clothing notes, whose page section says it needs Sophanem. Only one of offensive/defensive blackjacks, and one of desert/menaphite gear, is stocked at a time. Basic stock needs nothing.",
+   "notes": {
+    "(general)": null,
+    "(Offensive blackjacks)": [
+     "quest:THE_FEUD",
+     "quest:RUNE_MYSTERIES",
+     "unknown:Rogue Trader blackjack section (offensive choice)"
+    ],
+    "(Defensive blackjacks)": [
+     "quest:THE_FEUD",
+     "quest:RUNE_MYSTERIES",
+     "unknown:Rogue Trader blackjack section (defensive choice)"
+    ],
+    "(Elemental runes)": [
+     "quest:THE_FEUD",
+     "quest:RUNE_MYSTERIES",
+     "unknown:Rogue Trader runes section"
+    ],
+    "(Catalytic runes)": [
+     "quest:THE_FEUD",
+     "quest:RUNE_MYSTERIES",
+     "unknown:Rogue Trader runes section"
+    ],
+    "(desert gear)": [
+     "quest:THE_FEUD",
+     "quest:RUNE_MYSTERIES",
+     "unknown:Icthlarin's Little Helper started (Sophanem access)",
+     "unknown:Rogue Trader clothing section (pelts given to Siamun)"
+    ],
+    "(menaphite gear)": [
+     "quest:THE_FEUD",
+     "quest:RUNE_MYSTERIES",
+     "unknown:Icthlarin's Little Helper started (Sophanem access)",
+     "unknown:Rogue Trader clothing section (dyes given to Siamun)"
+    ]
+   }
+  },
+  "Alliance Supplies": {
+   "req": [
+    "quest:WHILE_GUTHIX_SLEEPS"
+   ],
+   "items": {
+    "Leftovers": [
+     "quest:WHILE_GUTHIX_SLEEPS",
+     "unknown:poor contribution in the first three Fractured Archive fights"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Alliance_Supplies",
+   "quote": "a shop run by the quartermaster in The Fractured Archive",
+   "unsure": true,
+   "comment": "Shop is inside the Fractured Archive raid. The first run is the miniquest (needs While Guthix Sleeps to start); further runs need the miniquest finished, so quest:THE_FRACTURED_ARCHIVE may be the better gate. Leftovers are a per-run stock condition marked citation-needed on the shop page.",
+   "sources": {
+    "Leftovers": "https://oldschool.runescape.wiki/w/Leftovers",
+    "The Fractured Archive (miniquest)": "https://oldschool.runescape.wiki/w/The_Fractured_Archive_(miniquest)"
+   }
+  },
+  "Alry the Angler's Angling Accessories": {
+   "req": [],
+   "items": {
+    "Pearl barbarian rod": [
+     "unknown:Barbarian Training heavy-rod fishing part done with Otto (miniquest need not be finished)"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Alry_the_Angler's_Angling_Accessories",
+   "quote": "The pearl barbarian rod is only available after partial completion of the Barbarian Training miniquest.",
+   "unsure": false,
+   "sources": {
+    "Pearl barbarian rod": "https://oldschool.runescape.wiki/w/Pearl_barbarian_rod",
+    "With Barbarian Training": "https://oldschool.runescape.wiki/w/Pearl_barbarian_rod"
+   },
+   "comment": "Pearl barbarian rod page: purchasable \"if the relevant part of the Barbarian Training miniquest is completed with Otto Godblessed\". quest:BARBARIAN_TRAINING would be sufficient but over-strict. | Also curated separately: Only the barbarian fishing part (Otto Godblessed) is needed, so the full miniquest is one way of meeting it.",
+   "notes": {
+    "With Barbarian Training": [
+     "unknown:Barbarian Training heavy-rod fishing part done with Otto (miniquest need not be finished)"
+    ]
+   }
+  },
+  "Alwyn": {
+   "req": [
+    "quest:SONG_OF_THE_ELVES"
+   ],
+   "items": {
+    "Construct. cape": [
+     "skill:CONSTRUCTION:99"
+    ],
+    "Construct. cape(t)": [
+     "skill:CONSTRUCTION:99"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Alwyn",
+   "quote": "All methods of entering the city require completion of Song of the Elves",
+   "sources": {
+    "(Prifddinas access)": "https://oldschool.runescape.wiki/w/Prifddinas"
+   },
+   "unsure": false,
+   "comment": "Alwyn is in Prifddinas; his own page says he sells the cape to anyone with a level 99 in Construction."
+  },
+  "Ardougne Baker's Stall.": {
+   "req": [],
+   "wiki": "https://oldschool.runescape.wiki/w/Ardougne_Baker's_Stall.",
+   "quote": "The two bakers do not share the same stock.",
+   "unsure": false,
+   "notes": {
+    "(east)": null,
+    "(west)": null
+   }
+  },
+  "Aubury's Rune Shop.": {
+   "req": [],
+   "items": {
+    "Runecraft cape": [
+     "skill:RUNECRAFT:99"
+    ],
+    "Runecraft cape(t)": [
+     "skill:RUNECRAFT:99"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Aubury's_Rune_Shop.",
+   "quote": "If a player has 99 Runecraft, they will have access to a duplicate version of the shop",
+   "unsure": false
+  },
+  "Ava": {
+   "req": [],
+   "items": {
+    "Locator orb": [
+     "any:quest:DRAGON_SLAYER_II|unknown:Dragon Slayer II started"
+    ],
+    "Ava's attractor": [
+     "quest:ANIMAL_MAGNETISM"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Ava",
+   "quote": "During and after Dragon Slayer II, players can talk to Ava to receive locator orbs.",
+   "unsure": false,
+   "sources": {
+    "Ava's attractor": "https://oldschool.runescape.wiki/w/Ava's_attractor",
+    "Locator orb": "https://oldschool.runescape.wiki/w/Locator_orb"
+   },
+   "comment": "Ava's attractor is the Animal Magnetism reward; she returns lost devices for 999 coins."
+  },
+  "Baba Yaga's Magic Shop.": {
+   "req": [
+    "any:quest:LUNAR_DIPLOMACY|unknown:Lunar Isle reached partway through Lunar Diplomacy"
+   ],
+   "items": {
+    "Lunar signet": [
+     "any:quest:LUNAR_DIPLOMACY|unknown:Lunar Isle reached partway through Lunar Diplomacy",
+     "quest:LUNAR_DIPLOMACY"
+    ],
+    "Astral rune": [
+     "any:quest:LUNAR_DIPLOMACY|unknown:Lunar Isle reached partway through Lunar Diplomacy",
+     "quest:LUNAR_DIPLOMACY"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Baba_Yaga's_Magic_Shop.",
+   "quote": "Prior to completion of the Lunar Diplomacy quest, the shop does not sell astral runes or lunar signets",
+   "unsure": false,
+   "comment": "The shop has a separate \"During Lunar Diplomacy\" stock, so the shop itself only needs Lunar Isle access. Page: a Seal of Passage is needed to speak with her until the elite Fremennik Diary. Other sources: req https://oldschool.runescape.wiki/w/Lunar_Isle. | Also curated separately: Lunar Isle opens partway through Lunar Diplomacy (Seal of Passage; the elite Fremennik diary removes the need for it). Quest completion is the nearest checkable requirement; the Moonclan manual is sold during the quest too. Lunar signet is listed separately because it really needs the finished quest. | Review: the Seal of Passage is free from Brundt and only needs carrying, so it is not a requirement.",
+   "notes": {
+    "(post-quest)": [
+     "quest:LUNAR_DIPLOMACY"
+    ]
+   },
+   "sources": {
+    "Lunar signet": "https://oldschool.runescape.wiki/w/Lunar_signet",
+    "(Lunar Isle access)": "https://oldschool.runescape.wiki/w/Lunar_Isle"
+   }
+  },
+  "Baraek": {
+   "req": [],
+   "wiki": "https://oldschool.runescape.wiki/w/Baraek",
+   "quote": "If the player is wearing the Ring of Charos(a), he will pay 20 coins each for bear fur and fur",
+   "unsure": false,
+   "sources": {
+    "(Ring of Charos)": "https://oldschool.runescape.wiki/w/Ring_of_Charos"
+   },
+   "comment": "The ring only changes what Baraek pays the player for furs; his bear fur sale price (20) is the same. Ring of Charos page: unactivated ring from Creature of Fenkenstrain, activated near the start of Garden of Tranquillity, \"Finishing Garden of Tranquillity is NOT required\".",
+   "notes": {
+    "(Ring of Charos)": [
+     "quest:CREATURE_OF_FENKENSTRAIN",
+     "unknown:Ring of Charos(a) worn (activated early in Garden of Tranquillity; finishing it not needed)"
+    ]
+   }
+  },
+  "Bardur": {
+   "req": [
+    "unknown:The Fremennik Exiles in progress (one shield, during the quest only)"
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Bardur",
+   "quote": "During the Fremennik Exiles quest, players may purchase (or receive) one Fremennik shield from Bardur.",
+   "unsure": false,
+   "sources": {
+    "Fremennik shield": "https://oldschool.runescape.wiki/w/Fremennik_shield",
+    "(Ring of Charos)": "https://oldschool.runescape.wiki/w/Ring_of_Charos"
+   },
+   "comment": "The shield is sold only DURING The Fremennik Exiles, so quest:THE_FREMENNIK_EXILES (finished) would be wrong. Ring of Charos(a) makes it free (once). His shark trade-ins need The Fremennik Trials but are not shop stock. | Also curated separately: Wiki says the shield is sold during The Fremennik Exiles (single stock, no restock); neither the Bardur nor the Fremennik shield page says whether it is still sold after the quest.",
+   "notes": {
+    "(Fremennik Exiles)": [
+     "unknown:The Fremennik Exiles in progress (one shield, during the quest only)"
+    ],
+    "(Ring of Charos)": [
+     "quest:CREATURE_OF_FENKENSTRAIN",
+     "unknown:Ring of Charos(a) worn (activated early in Garden of Tranquillity; finishing it not needed)"
+    ]
+   },
+   "items": {}
+  },
+  "Battle Runes": {
+   "req": [],
+   "items": {
+    "Blood rune": [
+     "quest:ENTER_THE_ABYSS"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Battle_Runes",
+   "quote": "after completion the stock will increase and blood runes will be added.",
+   "unsure": false,
+   "notes": {
+    "(Enter the Abyss)": [
+     "quest:ENTER_THE_ABYSS"
+    ]
+   }
+  },
+  "Betty": {
+   "req": [
+    "quest:THE_HAND_IN_THE_SAND"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Betty",
+   "quote": "After the completion of The Hand in the Sand quest, players can buy more pink dye from Betty for 20 coins each.",
+   "unsure": false,
+   "sources": {
+    "Pink dye": "https://oldschool.runescape.wiki/w/Pink_dye"
+   },
+   "comment": "Betty's page and the Pink dye text say completion; the Pink dye infobox notes say partial completion."
+  },
+  "Bounty Hunter Store": {
+   "req": [],
+   "wiki": "https://oldschool.runescape.wiki/w/Bounty_Hunter_Store",
+   "quote": "Here, players can purchase items with their accumulated points obtained from playing Bounty Hunter.",
+   "unsure": false,
+   "comment": "Paid in Bounty Hunter points. Only on Bounty Hunter worlds (Daimon's Crater)."
+  },
+  "Brass Hand Harry": {
+   "req": [
+    "any:quest:PANDEMONIUM|unknown:Pandemonium progressed to the first island visit"
+   ],
+   "items": {
+    "Sailing cape": [
+     "any:quest:PANDEMONIUM|unknown:Pandemonium progressed to the first island visit",
+     "skill:SAILING:99"
+    ],
+    "Sailing cape(t)": [
+     "any:quest:PANDEMONIUM|unknown:Pandemonium progressed to the first island visit",
+     "skill:SAILING:99"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Brass_Hand_Harry",
+   "quote": "If a player has achieved 99 Sailing, they can purchase a Sailing cape",
+   "unsure": false,
+   "comment": "Harry is on The Pandemonium, which needs Pandemonium quest progress up to the first island visit (not completion).",
+   "sources": {
+    "The Pandemonium access": "https://oldschool.runescape.wiki/w/The_Pandemonium"
+   }
+  },
+  "Brother Jered": {
+   "req": [
+    "skill:PRAYER:31"
+   ],
+   "items": {
+    "Prayer cape": [
+     "skill:PRAYER:99"
+    ],
+    "Prayer cape(t)": [
+     "skill:PRAYER:99"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Brother_Jered",
+   "quote": "Since he is on the 1st floor, only those with a Prayer level of 31 can access him.",
+   "unsure": false,
+   "comment": "Capes need 99 Prayer (covers the 31 access). Trimmed cape listed with the same 99 rule per the task; the Wiki says the trimmed variant is given instead when the player has more than one 99."
+  },
+  "Cap'n Izzy No-Beard": {
+   "req": [],
+   "items": {
+    "Agility cape": [
+     "skill:AGILITY:99"
+    ],
+    "Agility cape(t)": [
+     "skill:AGILITY:99"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Cap'n_Izzy_No-Beard",
+   "quote": "players with level 99 Agility  may purchase an Agility cape from him for 99,000 coins",
+   "unsure": false
+  },
+  "Captain Harlan": {
+   "req": [],
+   "items": {
+    "Defence cape": [
+     "skill:DEFENCE:99"
+    ],
+    "Defence cape(t)": [
+     "skill:DEFENCE:99"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Captain_Harlan",
+   "quote": "If a player has achieved level 99 in Defence, they can purchase a Defence cape",
+   "unsure": false
+  },
+  "Cart conductor": {
+   "req": [
+    "any:quest:THE_GIANT_DWARF|unknown:The Giant Dwarf started"
+   ],
+   "items": {
+    "Minecart ticket (Keldagrim to White Wolf Mountain)": [
+     "any:quest:THE_GIANT_DWARF|unknown:The Giant Dwarf started",
+     "quest:FISHING_CONTEST"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Keldagrim_minecart_system",
+   "quote": "Players must have started The Giant Dwarf quest to use this travel method.",
+   "unsure": true,
+   "sources": {
+    "req": "https://oldschool.runescape.wiki/w/Keldagrim",
+    "Minecart ticket": "https://oldschool.runescape.wiki/w/Minecart_ticket",
+    "(Ring of Charos)": "https://oldschool.runescape.wiki/w/Ring_of_Charos",
+    "Minecart ticket (Keldagrim to White Wolf Mountain)": "https://oldschool.runescape.wiki/w/Keldagrim_minecart_system"
+   },
+   "comment": "The seller page has no rule text; rules come from the Keldagrim minecart system page (tickets halved with Ring of Charos(a)). Unsure only for the White Wolf Mountain ticket: the route \"requires Fishing Contest and The Giant Dwarf\" and trivia implies completion of The Giant Dwarf, while the intro says only started. Other sources: seller page https://oldschool.runescape.wiki/w/Cart_conductor. | Also curated separately: Both 'Minecart ticket' rows are the Ice Mountain and White Wolf Mountain tickets, indistinguishable by name. Wearing a Ring of Charos(a) (Garden of Tranquillity) halves the price. Riding those carts needs Fishing Contest per the Minecart ticket page.",
+   "notes": {
+    "(Ring of Charos)": [
+     "quest:CREATURE_OF_FENKENSTRAIN",
+     "unknown:Ring of Charos(a) worn (activated early in Garden of Tranquillity; finishing it not needed)"
+    ]
+   }
+  },
+  "Cart conductor (Dwarven Mine)": {
+   "req": [
+    "any:quest:THE_GIANT_DWARF|unknown:The Giant Dwarf started"
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Keldagrim_minecart_system",
+   "quote": "Players must have started The Giant Dwarf quest to use this travel method.",
+   "unsure": false,
+   "sources": {
+    "(minecart access)": "https://oldschool.runescape.wiki/w/Keldagrim_minecart_system",
+    "(Ring of Charos)": "https://oldschool.runescape.wiki/w/Ring_of_Charos"
+   },
+   "comment": "The seller page has no rule text; rules come from the Keldagrim minecart system and Ring of Charos pages (tickets halved while wearing Ring of Charos(a)). Other sources: seller page https://oldschool.runescape.wiki/w/Cart_conductor_(Dwarven_Mine). | Also curated separately: Only starting The Giant Dwarf is needed; completion is the nearest checkable requirement. The ticket is half price wearing a Ring of Charos(a).",
+   "notes": {
+    "(Ring of Charos)": [
+     "quest:CREATURE_OF_FENKENSTRAIN",
+     "unknown:Ring of Charos(a) worn (activated early in Garden of Tranquillity; finishing it not needed)"
+    ]
+   },
+   "items": {}
+  },
+  "Cart conductor (White Wolf Mountain)": {
+   "req": [
+    "quest:FISHING_CONTEST",
+    "any:quest:THE_GIANT_DWARF|unknown:The Giant Dwarf started"
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Keldagrim_minecart_system",
+   "quote": "Route 3: Keldagrim to White Wolf Mountain (East end of tunnel under the mountain; requires Fishing Contest and The Giant Dwarf)",
+   "unsure": true,
+   "sources": {
+    "Minecart ticket": "https://oldschool.runescape.wiki/w/Keldagrim_minecart_system",
+    "(Ring of Charos)": "https://oldschool.runescape.wiki/w/Ring_of_Charos"
+   },
+   "comment": "The minecart page says the route requires Fishing Contest and The Giant Dwarf without saying started or completed; trivia (\"Previously ... did not require completion of The Giant Dwarf\") suggests completion. If completion, use quest:THE_GIANT_DWARF. Other sources: seller page https://oldschool.runescape.wiki/w/Cart_conductor_(White_Wolf_Mountain). | Also curated separately: Shop page gives no requirement; taken from the route requirement on the Keldagrim minecart system page (quote is from that page).",
+   "notes": {
+    "(Ring of Charos)": [
+     "quest:CREATURE_OF_FENKENSTRAIN",
+     "unknown:Ring of Charos(a) worn (activated early in Garden of Tranquillity; finishing it not needed)"
+    ]
+   },
+   "items": {}
+  },
+  "Castle Wars Ticket Exchange": {
+   "req": [],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Castle_Wars_Ticket_Exchange",
+   "quote": "the store where players can purchase items with their accumulated Castle wars tickets and plaudits.",
+   "unsure": false,
+   "comment": "Paid in Castle Wars tickets only. Duplicate 'Decorative armour' and similar names are the colour/slot variants."
+  },
+  "Chest (The Blood Moon Rises)": {
+   "req": [
+    "unknown:only during The Blood Moon Rises, before the final fight"
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Chest_(The_Blood_Moon_Rises)",
+   "quote": "It can be searched just before the door that leads to the final fight to access the Useful Supplies shop",
+   "unsure": false,
+   "comment": "Quest-only supply chest in Castle Drakan; not reachable outside the quest."
+  },
+  "Civilian": {
+   "req": [
+    "any:quest:PLAGUE_CITY|unknown:West Ardougne reached partway through Plague City"
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Civilian",
+   "quote": "or 200 after completing the Easy Ardougne Diary.",
+   "unsure": false,
+   "sources": {
+    "(Ardougne Diary)": "https://oldschool.runescape.wiki/w/Ardougne_Diary"
+   },
+   "comment": "Prices are death runes paid TO the player for cats (100 each, 200 with the easy diary). West Ardougne page: \"first accessible to players during the Plague City quest\"; quest:PLAGUE_CITY would be sufficient but over-strict. Other sources: req https://oldschool.runescape.wiki/w/West_Ardougne.",
+   "notes": {
+    "(Ardougne Diary)": [
+     "diary:ARDOUGNE:EASY"
+    ]
+   }
+  },
+  "Culinaromancer's Chest": {
+   "req": [
+    "quest:RECIPE_FOR_DISASTER__ANOTHER_COOKS_QUEST"
+   ],
+   "items": {
+    "Bronze gloves": [
+     "quest:RECIPE_FOR_DISASTER__ANOTHER_COOKS_QUEST",
+     "count:1:quest:RECIPE_FOR_DISASTER__MOUNTAIN_DWARF,quest:RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE,quest:RECIPE_FOR_DISASTER__PIRATE_PETE,quest:RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE,quest:RECIPE_FOR_DISASTER__EVIL_DAVE,quest:RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE,quest:RECIPE_FOR_DISASTER__SIR_AMIK_VARZE,quest:RECIPE_FOR_DISASTER__KING_AWOWOGEI"
+    ],
+    "Iron gloves": [
+     "quest:RECIPE_FOR_DISASTER__ANOTHER_COOKS_QUEST",
+     "count:2:quest:RECIPE_FOR_DISASTER__MOUNTAIN_DWARF,quest:RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE,quest:RECIPE_FOR_DISASTER__PIRATE_PETE,quest:RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE,quest:RECIPE_FOR_DISASTER__EVIL_DAVE,quest:RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE,quest:RECIPE_FOR_DISASTER__SIR_AMIK_VARZE,quest:RECIPE_FOR_DISASTER__KING_AWOWOGEI"
+    ],
+    "Steel gloves": [
+     "quest:RECIPE_FOR_DISASTER__ANOTHER_COOKS_QUEST",
+     "count:3:quest:RECIPE_FOR_DISASTER__MOUNTAIN_DWARF,quest:RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE,quest:RECIPE_FOR_DISASTER__PIRATE_PETE,quest:RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE,quest:RECIPE_FOR_DISASTER__EVIL_DAVE,quest:RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE,quest:RECIPE_FOR_DISASTER__SIR_AMIK_VARZE,quest:RECIPE_FOR_DISASTER__KING_AWOWOGEI"
+    ],
+    "Black gloves": [
+     "quest:RECIPE_FOR_DISASTER__ANOTHER_COOKS_QUEST",
+     "count:4:quest:RECIPE_FOR_DISASTER__MOUNTAIN_DWARF,quest:RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE,quest:RECIPE_FOR_DISASTER__PIRATE_PETE,quest:RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE,quest:RECIPE_FOR_DISASTER__EVIL_DAVE,quest:RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE,quest:RECIPE_FOR_DISASTER__SIR_AMIK_VARZE,quest:RECIPE_FOR_DISASTER__KING_AWOWOGEI"
+    ],
+    "Mithril gloves": [
+     "quest:RECIPE_FOR_DISASTER__ANOTHER_COOKS_QUEST",
+     "count:5:quest:RECIPE_FOR_DISASTER__MOUNTAIN_DWARF,quest:RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE,quest:RECIPE_FOR_DISASTER__PIRATE_PETE,quest:RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE,quest:RECIPE_FOR_DISASTER__EVIL_DAVE,quest:RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE,quest:RECIPE_FOR_DISASTER__SIR_AMIK_VARZE,quest:RECIPE_FOR_DISASTER__KING_AWOWOGEI"
+    ],
+    "Adamant gloves": [
+     "quest:RECIPE_FOR_DISASTER__ANOTHER_COOKS_QUEST",
+     "count:6:quest:RECIPE_FOR_DISASTER__MOUNTAIN_DWARF,quest:RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE,quest:RECIPE_FOR_DISASTER__PIRATE_PETE,quest:RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE,quest:RECIPE_FOR_DISASTER__EVIL_DAVE,quest:RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE,quest:RECIPE_FOR_DISASTER__SIR_AMIK_VARZE,quest:RECIPE_FOR_DISASTER__KING_AWOWOGEI"
+    ],
+    "Rune gloves": [
+     "quest:RECIPE_FOR_DISASTER__ANOTHER_COOKS_QUEST",
+     "count:7:quest:RECIPE_FOR_DISASTER__MOUNTAIN_DWARF,quest:RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE,quest:RECIPE_FOR_DISASTER__PIRATE_PETE,quest:RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE,quest:RECIPE_FOR_DISASTER__EVIL_DAVE,quest:RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE,quest:RECIPE_FOR_DISASTER__SIR_AMIK_VARZE,quest:RECIPE_FOR_DISASTER__KING_AWOWOGEI"
+    ],
+    "Dragon gloves": [
+     "quest:RECIPE_FOR_DISASTER__ANOTHER_COOKS_QUEST",
+     "count:8:quest:RECIPE_FOR_DISASTER__MOUNTAIN_DWARF,quest:RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE,quest:RECIPE_FOR_DISASTER__PIRATE_PETE,quest:RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE,quest:RECIPE_FOR_DISASTER__EVIL_DAVE,quest:RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE,quest:RECIPE_FOR_DISASTER__SIR_AMIK_VARZE,quest:RECIPE_FOR_DISASTER__KING_AWOWOGEI"
+    ],
+    "Barrows gloves": [
+     "quest:RECIPE_FOR_DISASTER"
+    ],
+    "Egg whisk": [
+     "quest:RECIPE_FOR_DISASTER__ANOTHER_COOKS_QUEST",
+     "count:1:quest:RECIPE_FOR_DISASTER__MOUNTAIN_DWARF,quest:RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE,quest:RECIPE_FOR_DISASTER__PIRATE_PETE,quest:RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE,quest:RECIPE_FOR_DISASTER__EVIL_DAVE,quest:RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE,quest:RECIPE_FOR_DISASTER__SIR_AMIK_VARZE,quest:RECIPE_FOR_DISASTER__KING_AWOWOGEI"
+    ],
+    "Spork": [
+     "quest:RECIPE_FOR_DISASTER__ANOTHER_COOKS_QUEST",
+     "count:2:quest:RECIPE_FOR_DISASTER__MOUNTAIN_DWARF,quest:RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE,quest:RECIPE_FOR_DISASTER__PIRATE_PETE,quest:RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE,quest:RECIPE_FOR_DISASTER__EVIL_DAVE,quest:RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE,quest:RECIPE_FOR_DISASTER__SIR_AMIK_VARZE,quest:RECIPE_FOR_DISASTER__KING_AWOWOGEI"
+    ],
+    "Spatula": [
+     "quest:RECIPE_FOR_DISASTER__ANOTHER_COOKS_QUEST",
+     "count:3:quest:RECIPE_FOR_DISASTER__MOUNTAIN_DWARF,quest:RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE,quest:RECIPE_FOR_DISASTER__PIRATE_PETE,quest:RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE,quest:RECIPE_FOR_DISASTER__EVIL_DAVE,quest:RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE,quest:RECIPE_FOR_DISASTER__SIR_AMIK_VARZE,quest:RECIPE_FOR_DISASTER__KING_AWOWOGEI"
+    ],
+    "Frying pan": [
+     "quest:RECIPE_FOR_DISASTER__ANOTHER_COOKS_QUEST",
+     "count:4:quest:RECIPE_FOR_DISASTER__MOUNTAIN_DWARF,quest:RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE,quest:RECIPE_FOR_DISASTER__PIRATE_PETE,quest:RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE,quest:RECIPE_FOR_DISASTER__EVIL_DAVE,quest:RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE,quest:RECIPE_FOR_DISASTER__SIR_AMIK_VARZE,quest:RECIPE_FOR_DISASTER__KING_AWOWOGEI"
+    ],
+    "Skewer": [
+     "quest:RECIPE_FOR_DISASTER__ANOTHER_COOKS_QUEST",
+     "count:5:quest:RECIPE_FOR_DISASTER__MOUNTAIN_DWARF,quest:RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE,quest:RECIPE_FOR_DISASTER__PIRATE_PETE,quest:RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE,quest:RECIPE_FOR_DISASTER__EVIL_DAVE,quest:RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE,quest:RECIPE_FOR_DISASTER__SIR_AMIK_VARZE,quest:RECIPE_FOR_DISASTER__KING_AWOWOGEI"
+    ],
+    "Rolling pin": [
+     "quest:RECIPE_FOR_DISASTER__ANOTHER_COOKS_QUEST",
+     "count:6:quest:RECIPE_FOR_DISASTER__MOUNTAIN_DWARF,quest:RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE,quest:RECIPE_FOR_DISASTER__PIRATE_PETE,quest:RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE,quest:RECIPE_FOR_DISASTER__EVIL_DAVE,quest:RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE,quest:RECIPE_FOR_DISASTER__SIR_AMIK_VARZE,quest:RECIPE_FOR_DISASTER__KING_AWOWOGEI"
+    ],
+    "Kitchen knife": [
+     "quest:RECIPE_FOR_DISASTER__ANOTHER_COOKS_QUEST",
+     "count:7:quest:RECIPE_FOR_DISASTER__MOUNTAIN_DWARF,quest:RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE,quest:RECIPE_FOR_DISASTER__PIRATE_PETE,quest:RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE,quest:RECIPE_FOR_DISASTER__EVIL_DAVE,quest:RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE,quest:RECIPE_FOR_DISASTER__SIR_AMIK_VARZE,quest:RECIPE_FOR_DISASTER__KING_AWOWOGEI"
+    ],
+    "Meat tenderiser": [
+     "quest:RECIPE_FOR_DISASTER__ANOTHER_COOKS_QUEST",
+     "count:8:quest:RECIPE_FOR_DISASTER__MOUNTAIN_DWARF,quest:RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE,quest:RECIPE_FOR_DISASTER__PIRATE_PETE,quest:RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE,quest:RECIPE_FOR_DISASTER__EVIL_DAVE,quest:RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE,quest:RECIPE_FOR_DISASTER__SIR_AMIK_VARZE,quest:RECIPE_FOR_DISASTER__KING_AWOWOGEI"
+    ],
+    "Cleaver": [
+     "quest:RECIPE_FOR_DISASTER"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Culinaromancer's_Chest",
+   "quote": "The metal gloves are revealed one at a time as each member of the secret council is rescued.",
+   "unsure": false,
+   "sources": {
+    "(0 Subquests)": "https://oldschool.runescape.wiki/w/Recipe_for_Disaster/Another_Cook's_Quest",
+    "(food, 0 Subquests)": "https://oldschool.runescape.wiki/w/Recipe_for_Disaster/Another_Cook's_Quest",
+    "(1 Subquest)": "https://oldschool.runescape.wiki/w/Recipe_for_Disaster",
+    "(full)": "https://oldschool.runescape.wiki/w/Recipe_for_Disaster",
+    "Barrows gloves": "https://oldschool.runescape.wiki/w/Barrows_gloves"
+   },
+   "comment": "\"N Subquests\" counts the eight secret-council rescues; Another Cook's Quest is the intro whose listed reward is \"Access to the Culinaromancer's Chest\", and the Culinaromancer fight completes the quest (\"full\": Barrows gloves, Cleaver, bigger stock). \"diary\" = Elite Lumbridge & Draynor Diary, 20% off everything (the spec example's LUMBRIDGE:HARD is wrong). Food tabs sell the same items at every tier; only stock changes. Items-store note \"(2 Subquest)\" is singular on the Wiki; kept as given. | Also curated separately: Stock tabs '0 Subquests' to '8 Subquests' count rescued council members: Hardleather at 0, Bronze at 1, up to Dragon at 8. The page also says Barrows gloves are unlocked by players who have fully completed the Recipe for Disaster final fight.",
+   "notes": {
+    "(food, full)": [
+     "quest:RECIPE_FOR_DISASTER"
+    ],
+    "(food, full, diary)": [
+     "quest:RECIPE_FOR_DISASTER",
+     "diary:LUMBRIDGE:ELITE"
+    ],
+    "(food, 0 Subquests)": [
+     "quest:RECIPE_FOR_DISASTER__ANOTHER_COOKS_QUEST"
+    ],
+    "(full)": [
+     "quest:RECIPE_FOR_DISASTER"
+    ],
+    "(full, diary)": [
+     "quest:RECIPE_FOR_DISASTER",
+     "diary:LUMBRIDGE:ELITE"
+    ],
+    "(0 Subquests)": [
+     "quest:RECIPE_FOR_DISASTER__ANOTHER_COOKS_QUEST"
+    ],
+    "(food, 1 Subquest)": [
+     "count:1:quest:RECIPE_FOR_DISASTER__MOUNTAIN_DWARF,quest:RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE,quest:RECIPE_FOR_DISASTER__PIRATE_PETE,quest:RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE,quest:RECIPE_FOR_DISASTER__EVIL_DAVE,quest:RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE,quest:RECIPE_FOR_DISASTER__SIR_AMIK_VARZE,quest:RECIPE_FOR_DISASTER__KING_AWOWOGEI"
+    ],
+    "(1 Subquest)": [
+     "count:1:quest:RECIPE_FOR_DISASTER__MOUNTAIN_DWARF,quest:RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE,quest:RECIPE_FOR_DISASTER__PIRATE_PETE,quest:RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE,quest:RECIPE_FOR_DISASTER__EVIL_DAVE,quest:RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE,quest:RECIPE_FOR_DISASTER__SIR_AMIK_VARZE,quest:RECIPE_FOR_DISASTER__KING_AWOWOGEI"
+    ],
+    "(food, 2 Subquests)": [
+     "count:2:quest:RECIPE_FOR_DISASTER__MOUNTAIN_DWARF,quest:RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE,quest:RECIPE_FOR_DISASTER__PIRATE_PETE,quest:RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE,quest:RECIPE_FOR_DISASTER__EVIL_DAVE,quest:RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE,quest:RECIPE_FOR_DISASTER__SIR_AMIK_VARZE,quest:RECIPE_FOR_DISASTER__KING_AWOWOGEI"
+    ],
+    "(2 Subquest)": [
+     "count:2:quest:RECIPE_FOR_DISASTER__MOUNTAIN_DWARF,quest:RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE,quest:RECIPE_FOR_DISASTER__PIRATE_PETE,quest:RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE,quest:RECIPE_FOR_DISASTER__EVIL_DAVE,quest:RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE,quest:RECIPE_FOR_DISASTER__SIR_AMIK_VARZE,quest:RECIPE_FOR_DISASTER__KING_AWOWOGEI"
+    ],
+    "(food, 3 Subquests)": [
+     "count:3:quest:RECIPE_FOR_DISASTER__MOUNTAIN_DWARF,quest:RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE,quest:RECIPE_FOR_DISASTER__PIRATE_PETE,quest:RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE,quest:RECIPE_FOR_DISASTER__EVIL_DAVE,quest:RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE,quest:RECIPE_FOR_DISASTER__SIR_AMIK_VARZE,quest:RECIPE_FOR_DISASTER__KING_AWOWOGEI"
+    ],
+    "(3 Subquests)": [
+     "count:3:quest:RECIPE_FOR_DISASTER__MOUNTAIN_DWARF,quest:RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE,quest:RECIPE_FOR_DISASTER__PIRATE_PETE,quest:RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE,quest:RECIPE_FOR_DISASTER__EVIL_DAVE,quest:RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE,quest:RECIPE_FOR_DISASTER__SIR_AMIK_VARZE,quest:RECIPE_FOR_DISASTER__KING_AWOWOGEI"
+    ],
+    "(food, 4 Subquests)": [
+     "count:4:quest:RECIPE_FOR_DISASTER__MOUNTAIN_DWARF,quest:RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE,quest:RECIPE_FOR_DISASTER__PIRATE_PETE,quest:RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE,quest:RECIPE_FOR_DISASTER__EVIL_DAVE,quest:RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE,quest:RECIPE_FOR_DISASTER__SIR_AMIK_VARZE,quest:RECIPE_FOR_DISASTER__KING_AWOWOGEI"
+    ],
+    "(4 Subquests)": [
+     "count:4:quest:RECIPE_FOR_DISASTER__MOUNTAIN_DWARF,quest:RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE,quest:RECIPE_FOR_DISASTER__PIRATE_PETE,quest:RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE,quest:RECIPE_FOR_DISASTER__EVIL_DAVE,quest:RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE,quest:RECIPE_FOR_DISASTER__SIR_AMIK_VARZE,quest:RECIPE_FOR_DISASTER__KING_AWOWOGEI"
+    ],
+    "(food, 5 Subquests)": [
+     "count:5:quest:RECIPE_FOR_DISASTER__MOUNTAIN_DWARF,quest:RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE,quest:RECIPE_FOR_DISASTER__PIRATE_PETE,quest:RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE,quest:RECIPE_FOR_DISASTER__EVIL_DAVE,quest:RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE,quest:RECIPE_FOR_DISASTER__SIR_AMIK_VARZE,quest:RECIPE_FOR_DISASTER__KING_AWOWOGEI"
+    ],
+    "(5 Subquests)": [
+     "count:5:quest:RECIPE_FOR_DISASTER__MOUNTAIN_DWARF,quest:RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE,quest:RECIPE_FOR_DISASTER__PIRATE_PETE,quest:RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE,quest:RECIPE_FOR_DISASTER__EVIL_DAVE,quest:RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE,quest:RECIPE_FOR_DISASTER__SIR_AMIK_VARZE,quest:RECIPE_FOR_DISASTER__KING_AWOWOGEI"
+    ],
+    "(food, 6 Subquests)": [
+     "count:6:quest:RECIPE_FOR_DISASTER__MOUNTAIN_DWARF,quest:RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE,quest:RECIPE_FOR_DISASTER__PIRATE_PETE,quest:RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE,quest:RECIPE_FOR_DISASTER__EVIL_DAVE,quest:RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE,quest:RECIPE_FOR_DISASTER__SIR_AMIK_VARZE,quest:RECIPE_FOR_DISASTER__KING_AWOWOGEI"
+    ],
+    "(6 Subquests)": [
+     "count:6:quest:RECIPE_FOR_DISASTER__MOUNTAIN_DWARF,quest:RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE,quest:RECIPE_FOR_DISASTER__PIRATE_PETE,quest:RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE,quest:RECIPE_FOR_DISASTER__EVIL_DAVE,quest:RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE,quest:RECIPE_FOR_DISASTER__SIR_AMIK_VARZE,quest:RECIPE_FOR_DISASTER__KING_AWOWOGEI"
+    ],
+    "(food, 7 Subquests)": [
+     "count:7:quest:RECIPE_FOR_DISASTER__MOUNTAIN_DWARF,quest:RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE,quest:RECIPE_FOR_DISASTER__PIRATE_PETE,quest:RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE,quest:RECIPE_FOR_DISASTER__EVIL_DAVE,quest:RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE,quest:RECIPE_FOR_DISASTER__SIR_AMIK_VARZE,quest:RECIPE_FOR_DISASTER__KING_AWOWOGEI"
+    ],
+    "(7 Subquests)": [
+     "count:7:quest:RECIPE_FOR_DISASTER__MOUNTAIN_DWARF,quest:RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE,quest:RECIPE_FOR_DISASTER__PIRATE_PETE,quest:RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE,quest:RECIPE_FOR_DISASTER__EVIL_DAVE,quest:RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE,quest:RECIPE_FOR_DISASTER__SIR_AMIK_VARZE,quest:RECIPE_FOR_DISASTER__KING_AWOWOGEI"
+    ],
+    "(food, 8 Subquests)": [
+     "count:8:quest:RECIPE_FOR_DISASTER__MOUNTAIN_DWARF,quest:RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE,quest:RECIPE_FOR_DISASTER__PIRATE_PETE,quest:RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE,quest:RECIPE_FOR_DISASTER__EVIL_DAVE,quest:RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE,quest:RECIPE_FOR_DISASTER__SIR_AMIK_VARZE,quest:RECIPE_FOR_DISASTER__KING_AWOWOGEI"
+    ],
+    "(8 Subquests)": [
+     "count:8:quest:RECIPE_FOR_DISASTER__MOUNTAIN_DWARF,quest:RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE,quest:RECIPE_FOR_DISASTER__PIRATE_PETE,quest:RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE,quest:RECIPE_FOR_DISASTER__EVIL_DAVE,quest:RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE,quest:RECIPE_FOR_DISASTER__SIR_AMIK_VARZE,quest:RECIPE_FOR_DISASTER__KING_AWOWOGEI"
+    ]
+   }
+  },
+  "Daga's Scimitar Smithy": {
+   "req": [
+    "any:quest:MONKEY_MADNESS_I|unknown:Monkey greegree worn on Ape Atoll (Monkey Madness I started)"
+   ],
+   "items": {
+    "Dragon scimitar": [
+     "any:quest:MONKEY_MADNESS_I|unknown:Monkey greegree worn on Ape Atoll (Monkey Madness I started)",
+     "quest:MONKEY_MADNESS_I"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Daga's_Scimitar_Smithy",
+   "quote": "once Monkey Madness I is completed, dragon scimitars restock every 5 minutes.",
+   "unsure": false,
+   "comment": "Before Monkey Madness I is completed the shop has 0 dragon scimitar stock. Ape Atoll is open to players who have \"partially or fully completed\" Monkey Madness I, and Marim shops need a greegree. Other sources: req https://oldschool.runescape.wiki/w/Ape_Atoll.",
+   "notes": {
+    "(Monkey Madness I)": [
+     "quest:MONKEY_MADNESS_I"
+    ]
+   }
+  },
+  "Darkmeyer General Store": {
+   "req": [
+    "quest:SINS_OF_THE_FATHER",
+    "any:quest:THE_BLOOD_MOON_RISES|unknown:wearing the Vyre noble outfit"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Darkmeyer_General_Store",
+   "quote": "Sins of the Father must be completed to access this store and you must be wearing the Vyre noble outfit.",
+   "unsure": false,
+   "comment": "After The Blood Moon Rises, vyre noble clothing is no longer required."
+  },
+  "Darkmeyer Seamstress": {
+   "req": [
+    "quest:SINS_OF_THE_FATHER"
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Darkmeyer_Seamstress",
+   "quote": "Sins of the Father must be completed to access this store and you must be wearing the Vyre noble outfit.",
+   "unsure": false,
+   "comment": "Before The Blood Moon Rises the vyre noble outfit (from Sins of the Father) must also be worn; afterwards it isn't needed."
+  },
+  "Davon's Amulet Store.": {
+   "req": [],
+   "wiki": "https://oldschool.runescape.wiki/w/Davon's_Amulet_Store.",
+   "quote": "It has a higher buying price and lower selling price to players wearing Karamja gloves 1 or higher.",
+   "unsure": false,
+   "sources": {
+    "(Karamja gloves)": "https://oldschool.runescape.wiki/w/Karamja_gloves"
+   },
+   "notes": {
+    "(Karamja gloves)": [
+     "diary:KARAMJA:EASY"
+    ]
+   }
+  },
+  "Dead Man's Chest": {
+   "req": [],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Dead_Man's_Chest",
+   "quote": "Players can buy grog for 3 coins and Karamjan rum for 27 coins from the Bartender.",
+   "unsure": false
+  },
+  "Death (shop)": {
+   "req": [],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Death_(shop)",
+   "quote": "Death is a shop located in Death's Office. It is run by the eponymous entity and sells escape crystals.",
+   "unsure": false,
+   "sources": {
+    "Escape crystal": "https://oldschool.runescape.wiki/w/Escape_crystal",
+    "req": "https://oldschool.runescape.wiki/w/Death's_Office"
+   },
+   "comment": "Death's Office is entered from the respawn points; no requirement listed."
+  },
+  "Diango's Toy Store": {
+   "req": [],
+   "wiki": "https://oldschool.runescape.wiki/w/Diango's_Toy_Store",
+   "quote": "Diango's Toy Store is located in Draynor Village market, run by Diango next to his Toy Stall.",
+   "unsure": false,
+   "comment": "The listed items are in the toy store's open stock. Holiday item retrieval (a separate interface) needs the item earned first, but these rows are plain stock."
+  },
+  "Dom Onion's Reward Shop": {
+   "req": [],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Dom_Onion's_Reward_Shop",
+   "quote": "players can use reward points earned in the Nightmare Zone to buy Resources, Upgrades, and Benefits.",
+   "unsure": false,
+   "comment": "Paid in Nightmare Zone points; the rewards chest is at the minigame entrance. Earning points needs five eligible quests (Nightmare Zone page), but that only gates the currency."
+  },
+  "Dunstan": {
+   "req": [
+    "quest:TROLL_STRONGHOLD"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Dunstan",
+   "quote": "He will sell spare law talismans upon completion of the Troll Stronghold quest for 1,000 coins each.",
+   "unsure": false,
+   "sources": {
+    "Law talisman": "https://oldschool.runescape.wiki/w/Law_talisman"
+   },
+   "comment": "Limited to 5 law talismans and law tiaras in total."
+  },
+  "Duradel": {
+   "req": [
+    "quest:SHILO_VILLAGE"
+   ],
+   "items": {
+    "Slayer cape": [
+     "skill:SLAYER:99"
+    ],
+    "Slayer cape(t)": [
+     "skill:SLAYER:99"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Duradel",
+   "quote": "He's located in Shilo Village, which requires the completion of the Shilo Village quest to be accessed.",
+   "unsure": false,
+   "comment": "Duradel is replaced by Kuradal after While Guthix Sleeps."
+  },
+  "Durgok": {
+   "req": [
+    "quest:DEATH_TO_THE_DORGESHUUN"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Durgok",
+   "quote": "It can only be accessed after completion of the Death to the Dorgeshuun quest.",
+   "unsure": false,
+   "comment": "Quote is from the Dorgesh-Kaan page; Durgok's stall is in the Dorgesh-Kaan market.",
+   "sources": {
+    "Dorgesh-Kaan access": "https://oldschool.runescape.wiki/w/Dorgesh-Kaan"
+   }
+  },
+  "Dusuri's Star Shop": {
+   "req": [],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Dusuri's_Star_Shop",
+   "quote": "Items in the store can only be bought with stardust.",
+   "unsure": false,
+   "comment": "Currency only."
+  },
+  "Eblis": {
+   "req": [
+    "quest:DESERT_TREASURE_I"
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Eblis",
+   "quote": "He will sell a player one Ancient staff upon completion of the Desert Treasure I quest for 80,000 coins.",
+   "sources": {
+    "Ancient signet": "https://oldschool.runescape.wiki/w/Ancient_signet"
+   },
+   "unsure": false,
+   "comment": "The stock shown is the after-quest version; Ancient signet page: freely obtained by speaking to Eblis after the completion of Desert Treasure I."
+  },
+  "Efaritay's Supplies": {
+   "req": [
+    "quest:THE_BLOOD_MOON_RISES"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Efaritay's_Supplies",
+   "quote": "a shop run by Efaritay Hallow in Castle Drakan after the completion of The Blood Moon Rises.",
+   "unsure": false,
+   "comment": "Hallowed flail and Sunspear pages confirm they are sold here after quest completion.",
+   "sources": {
+    "Hallowed flail": "https://oldschool.runescape.wiki/w/Hallowed_flail",
+    "Sunspear": "https://oldschool.runescape.wiki/w/Sunspear"
+   }
+  },
+  "Elder Blunn's Spear and Shield Stall": {
+   "req": [
+    "any:quest:TROUBLED_TORTUGANS|unknown:Troubled Tortugans partially completed"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Elder_Blunn's_Spear_and_Shield_Stall",
+   "quote": "The Summer Shore can be reached in several ways, all of which require partial completion of Troubled Tortugans.",
+   "unsure": false,
+   "sources": {
+    "req": "https://oldschool.runescape.wiki/w/The_Summer_Shore",
+    "Tortugan shield": "https://oldschool.runescape.wiki/w/Tortugan_shield"
+   },
+   "comment": "The tortugan shield is given during Troubled Tortugans and re-bought here if lost."
+  },
+  "Estate agent": {
+   "req": [],
+   "items": {
+    "Construct. cape": [
+     "skill:CONSTRUCTION:99"
+    ],
+    "Construct. cape(t)": [
+     "skill:CONSTRUCTION:99"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Estate_agent",
+   "quote": "Estate agents also sell the Construction cape for 99,000 coins to anyone with level 99 in Construction.",
+   "unsure": false
+  },
+  "Fairy Fixit's Fairy Enchantment": {
+   "req": [
+    "quest:FAIRYTALE_II__CURE_A_QUEEN"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Fairy_Fixit's_Fairy_Enchantment",
+   "quote": "Accessing this shop requires completion of Fairytale II - Cure a Queen.",
+   "unsure": false
+  },
+  "Farmer Gricoller's Rewards": {
+   "req": [],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Farmer_Gricoller's_Rewards",
+   "quote": "the rewards shop for the Tithe Farm minigame, accessed by talking to Farmer Gricoller at the minigame's entrance.",
+   "unsure": false,
+   "comment": "Paid in Tithe Farm points; the minigame itself needs 34 Farming to play (currency, not a shop gate)."
+  },
+  "Fernahei's Fishing Hut.": {
+   "req": [
+    "quest:SHILO_VILLAGE"
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Karamja_gloves",
+   "quote": "These are the known shops that sell items at a discounted price when the player wears any of the Karamja gloves.",
+   "unsure": false,
+   "sources": {
+    "(Karamja gloves)": "https://oldschool.runescape.wiki/w/Karamja_gloves"
+   },
+   "comment": "The Karamja gloves page lists this shop under \"Gloves 1+\" (easy diary). Shilo Village (location): \"accessible after completing the Shilo Village quest\". Other sources: seller page https://oldschool.runescape.wiki/w/Fernahei's_Fishing_Hut.; req https://oldschool.runescape.wiki/w/Shilo_Village_(location).",
+   "notes": {
+    "(Karamja gloves)": [
+     "diary:KARAMJA:EASY"
+    ]
+   }
+  },
+  "Fight Arena Bar": {
+   "req": [
+    "unknown:only before/during Fight Arena (arena closed after the quest)"
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Fight_Arena_Bar",
+   "quote": "Other than this, the area has no other use and cannot be accessed again after completing the quest.",
+   "sources": {
+    "(Fight Arena access)": "https://oldschool.runescape.wiki/w/Fight_Arena_(location)"
+   },
+   "unsure": true,
+   "comment": "The bar is inside the Fight Arena; the location page says the arena can't be entered after the quest. Whether it can be entered before starting the quest isn't stated."
+  },
+  "Flakes 'n' Flotsam": {
+   "req": [],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Flakes_'n'_Flotsam",
+   "quote": "The shop sells two of the unique Tempoross rewards for spirit flakes.",
+   "unsure": false,
+   "comment": "Paid in spirit flakes; the Spirit Angler is in the Ruins of Unkah. Fighting Tempoross needs 35 Fishing, but that only gates the currency."
+  },
+  "Forestry Shop": {
+   "req": [],
+   "items": {
+    "Cape pouch": [
+     "skill:WOODCUTTING:99"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Forestry_Shop",
+   "quote": "This pouch is used on the Forestry kit or Forestry basket with level 99 Woodcutting",
+   "unsure": false,
+   "sources": {
+    "Cape pouch": "https://oldschool.runescape.wiki/w/Cape_pouch"
+   },
+   "comment": "Quote from the Cape pouch page; the shop stock table lists Woodcutting 99 under Skill requirements for it, but the item page only mentions 99 for using it, so the buy gate is not certain. Draynor and Seers' branches have no requirement; the Prifddinas branch needs Song of the Elves."
+  },
+  "Fritz the Glassblower": {
+   "req": [],
+   "wiki": "https://oldschool.runescape.wiki/w/Fritz_the_Glassblower",
+   "quote": "He will also buy molten glass from players for 20 coins per piece (25 coins if players are wearing the Ring of Charos(a)).",
+   "unsure": false,
+   "sources": {
+    "(Ring of Charos)": "https://oldschool.runescape.wiki/w/Ring_of_Charos"
+   },
+   "comment": "The ring only raises what Fritz pays for molten glass; he sells nothing.",
+   "notes": {
+    "(Ring of Charos)": [
+     "quest:CREATURE_OF_FENKENSTRAIN",
+     "unknown:Ring of Charos(a) worn (activated early in Garden of Tranquillity; finishing it not needed)"
+    ]
+   }
+  },
+  "Gabooty's Tai Bwo Wannai Cooperative.": {
+   "req": [],
+   "wiki": "https://oldschool.runescape.wiki/w/Karamja_gloves",
+   "quote": "These are the known shops that sell items at a discounted price when the player wears any of the Karamja gloves.",
+   "unsure": false,
+   "sources": {
+    "(Karamja gloves)": "https://oldschool.runescape.wiki/w/Karamja_gloves"
+   },
+   "comment": "The Karamja gloves page lists this shop under \"Gloves 1+\" (easy diary). The seller page has no rule text. Other sources: seller page https://oldschool.runescape.wiki/w/Gabooty's_Tai_Bwo_Wannai_Cooperative..",
+   "notes": {
+    "(Karamja gloves)": [
+     "diary:KARAMJA:EASY"
+    ]
+   }
+  },
+  "Gabooty's Tai Bwo Wannai Drinky Store.": {
+   "req": [],
+   "wiki": "https://oldschool.runescape.wiki/w/Karamja_gloves",
+   "quote": "These are the known shops that sell items at a discounted price when the player wears any of the Karamja gloves.",
+   "unsure": false,
+   "sources": {
+    "(Karamja gloves)": "https://oldschool.runescape.wiki/w/Karamja_gloves"
+   },
+   "comment": "The Karamja gloves page lists this shop under \"Gloves 1+\" (easy diary). The seller page has no rule text. Other sources: seller page https://oldschool.runescape.wiki/w/Gabooty's_Tai_Bwo_Wannai_Drinky_Store..",
+   "notes": {
+    "(Karamja gloves)": [
+     "diary:KARAMJA:EASY"
+    ]
+   }
+  },
+  "Gadrin": {
+   "req": [],
+   "items": {
+    "Mining cape": [
+     "skill:MINING:99"
+    ],
+    "Mining cape(t)": [
+     "skill:MINING:99"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Gadrin",
+   "quote": "He also sells the Mining cape and hood to those who have achieved 99 Mining.",
+   "unsure": false,
+   "comment": "Gadrin guards the guild's surface entrance, so the 60 Mining guild requirement doesn't apply to talking to him."
+  },
+  "Garlic Cocktail Supply": {
+   "req": [
+    "quest:THE_BLOOD_MOON_RISES"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Garlic_Cocktail_Supply",
+   "quote": "after completion of The Blood Moon Rises",
+   "unsure": false
+  },
+  "Giants' Foundry Reward Shop": {
+   "req": [],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Giants'_Foundry_Reward_Shop",
+   "quote": "To participate in the minigame, players must complete the Sleeping Giants quest.",
+   "unsure": true,
+   "sources": {
+    "req": "https://oldschool.runescape.wiki/w/Giants'_Foundry"
+   },
+   "comment": "Kovac and the Foundry are part of Sleeping Giants; the Wiki only says the quest gates participation, not whether the shop can be opened without it. Likely quest:SLEEPING_GIANTS."
+  },
+  "Grace's Graceful Clothing": {
+   "req": [],
+   "wiki": "https://oldschool.runescape.wiki/w/Grace's_Graceful_Clothing",
+   "quote": "It is the only store that sells pieces of the graceful outfit, which are bought with marks of grace.",
+   "unsure": false,
+   "comment": "Paid in marks of grace."
+  },
+  "Gundik": {
+   "req": [
+    "quest:DEATH_TO_THE_DORGESHUUN"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Gundik",
+   "quote": "It can only be accessed after completion of the Death to the Dorgeshuun quest.",
+   "unsure": false,
+   "comment": "Quote is from the Dorgesh-Kaan page; Gundik's stall is in the Dorgesh-Kaan central plaza.",
+   "sources": {
+    "Dorgesh-Kaan access": "https://oldschool.runescape.wiki/w/Dorgesh-Kaan"
+   }
+  },
+  "Hair of the Dog": {
+   "req": [
+    "quest:PRIEST_IN_PERIL"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Hair_of_the_Dog",
+   "quote": "The town is only accessible to players who have completed the Priest in Peril quest.",
+   "unsure": false,
+   "sources": {
+    "req": "https://oldschool.runescape.wiki/w/Canifis"
+   },
+   "comment": "Shop is in Canifis; quote from the Canifis page."
+  },
+  "Hamab's Crafting Emporium": {
+   "req": [
+    "quest:MONKEY_MADNESS_I"
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Hamab's_Crafting_Emporium",
+   "quote": "To use her shop, players must have started the Monkey Madness I quest and completed up to the second chapter.",
+   "sources": {
+    "(shop access)": "https://oldschool.runescape.wiki/w/Hamab"
+   },
+   "unsure": false,
+   "comment": "Opens partway through Monkey Madness I; completion is the nearest checkable requirement. Ape Atoll is only safe with a greegree or after Monkey Madness II."
+  },
+  "Harpoon Joe's House of 'Rum'.": {
+   "req": [
+    "quest:CABIN_FEVER"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Harpoon_Joe's_House_of_'Rum'.",
+   "quote": "Players need to have a Book o' Piracy when trying to trade with him",
+   "unsure": false,
+   "comment": "Mos Le'Harmless needs Cabin Fever completed, and the Book o' Piracy is received after completing Cabin Fever.",
+   "sources": {
+    "Book o' Piracy": "https://oldschool.runescape.wiki/w/Book_o'_Piracy",
+    "Mos Le'Harmless": "https://oldschool.runescape.wiki/w/Mos_Le'Harmless"
+   }
+  },
+  "Head chef": {
+   "req": [
+    "skill:COOKING:32",
+    "any:diary:VARROCK:HARD|unknown:wearing a chef's hat or golden chef's hat"
+   ],
+   "items": {
+    "Cooking cape": [
+     "any:diary:VARROCK:HARD|unknown:wearing a chef's hat or golden chef's hat",
+     "skill:COOKING:99"
+    ],
+    "Cooking cape(t)": [
+     "any:diary:VARROCK:HARD|unknown:wearing a chef's hat or golden chef's hat",
+     "skill:COOKING:99"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Head_chef",
+   "quote": "He will allow entrance to those with a Cooking level of 32 and wearing a chef's hat.",
+   "unsure": false,
+   "sources": {
+    "req": "https://oldschool.runescape.wiki/w/Cooks'_Guild"
+   },
+   "comment": "Cooks' Guild entry also accepts Varrock armour 3/4 (hard/elite Varrock Diary) or a Cooking/Max cape. Capes need 99 Cooking; a chef's hat is still needed to get in. Trimmed cape listed with the same 99 rule per the task; the Wiki says the trimmed variant is given instead when the player has more than one 99."
+  },
+  "Hickton's Archery Emporium.": {
+   "req": [],
+   "items": {
+    "Fletching cape": [
+     "skill:FLETCHING:99"
+    ],
+    "Fletching cape(t)": [
+     "skill:FLETCHING:99"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Hickton's_Archery_Emporium.",
+   "quote": "Players with 99 Fletching may visit the store to buy the Fletching Cape of Accomplishment for 99,000 coins.",
+   "unsure": false
+  },
+  "Hirko": {
+   "req": [
+    "any:quest:THE_GIANT_DWARF|unknown:The Giant Dwarf started (Keldagrim access)"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Hirko",
+   "quote": "Travelling to Keldagrim requires starting The Giant Dwarf quest.",
+   "unsure": false,
+   "comment": "Quote is from the Keldagrim page. The bolt pouch is sold through dialogue; no extra requirement given.",
+   "sources": {
+    "Keldagrim access": "https://oldschool.runescape.wiki/w/Keldagrim"
+   }
+  },
+  "Honest Jimmy's House of Stuff": {
+   "req": [
+    "quest:CABIN_FEVER"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Honest_Jimmy's_House_of_Stuff",
+   "quote": "You must complete Cabin Fever to access the island.",
+   "unsure": false,
+   "sources": {
+    "req": "https://oldschool.runescape.wiki/w/Mos_Le'Harmless"
+   },
+   "comment": "Shop is on Mos Le'Harmless; quote from that page. Trouble Brewing itself also needs 40 Cooking to play."
+  },
+  "Hunting expert": {
+   "req": [],
+   "items": {
+    "Hunter cape": [
+     "skill:HUNTER:99"
+    ],
+    "Hunter cape(t)": [
+     "skill:HUNTER:99"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Hunting_expert",
+   "quote": "She will sell the Hunter cape for 99,000 coins to players who have 99 Hunter.",
+   "unsure": false
+  },
+  "Ignatius Vulcan": {
+   "req": [],
+   "items": {
+    "Firemaking cape": [
+     "skill:FIREMAKING:99"
+    ],
+    "Firemaking cape(t)": [
+     "skill:FIREMAKING:99"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Ignatius_Vulcan",
+   "quote": "If a player has achieved 99 Firemaking, they can purchase a Firemaking cape",
+   "unsure": false
+  },
+  "Islwyn": {
+   "req": [
+    "quest:ROVING_ELVES"
+   ],
+   "items": {
+    "Crystal halberd": [
+     "quest:ROVING_ELVES",
+     "diary:WESTERN:HARD"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Islwyn",
+   "quote": "Upon completion of Roving Elves, he sells crystal equipment",
+   "unsure": false,
+   "sources": {
+    "Crystal halberd": "https://oldschool.runescape.wiki/w/Crystal_halberd"
+   },
+   "comment": "Halberd 'unlocked from the Hard Western Provinces Diary' per the same paragraph."
+  },
+  "Ivan's Supplies": {
+   "req": [
+    "quest:SINS_OF_THE_FATHER"
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Ivan's_Supplies",
+   "quote": "in the Myreque hideout in the basement of Old Man Ral's house, after the completion of Sins of the Father.",
+   "unsure": false,
+   "comment": "Ivan leaves during The Blood Moon Rises and Old Man Ral's Supplies takes over with the same stock."
+  },
+  "Jiminua's Jungle Store.": {
+   "req": [],
+   "wiki": "https://oldschool.runescape.wiki/w/Jiminua's_Jungle_Store.",
+   "quote": "now requires Karamja gloves 3 or 4 to be worn.",
+   "unsure": false,
+   "sources": {
+    "(Karamja gloves 3+)": "https://oldschool.runescape.wiki/w/Karamja_gloves"
+   },
+   "comment": "Changed 4 February 2016 from Karamja gloves 1 to 3+; Karamja gloves 3 come from the hard Karamja Diary.",
+   "notes": {
+    "(Karamja gloves 3+)": [
+     "diary:KARAMJA:HARD"
+    ]
+   }
+  },
+  "Justine's stuff for the Last Shopper Standing": {
+   "req": [
+    "unknown:48 hours of member playtime"
+   ],
+   "items": {
+    "Guthixian icon": [
+     "unknown:48 hours of member playtime",
+     "unknown:won a Last Man Standing game or finished Pete Kayer's final challenge"
+    ],
+    "Vesta's longsword (inactive)": [
+     "unknown:48 hours of member playtime",
+     "skill:ATTACK:75"
+    ],
+    "Victor's cape (1)": [
+     "unknown:48 hours of member playtime",
+     "unknown:1 competitive Last Man Standing wins"
+    ],
+    "Victor's cape (10)": [
+     "unknown:48 hours of member playtime",
+     "unknown:10 competitive Last Man Standing wins"
+    ],
+    "Victor's cape (50)": [
+     "unknown:48 hours of member playtime",
+     "unknown:50 competitive Last Man Standing wins"
+    ],
+    "Victor's cape (100)": [
+     "unknown:48 hours of member playtime",
+     "unknown:100 competitive Last Man Standing wins"
+    ],
+    "Victor's cape (500)": [
+     "unknown:48 hours of member playtime",
+     "unknown:500 competitive Last Man Standing wins"
+    ],
+    "Victor's cape (1000)": [
+     "unknown:48 hours of member playtime",
+     "unknown:1000 competitive Last Man Standing wins"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Justine's_stuff_for_the_Last_Shopper_Standing",
+   "quote": "Players must have 48 hours of playtime as a member in order to buy from the store.",
+   "unsure": false,
+   "comment": "Paid in LMS points. Guthixian icon needs 1 LMS win or Pete Kayer's final challenge (same rule as the tradeable rewards). Vesta's longsword (inactive): footnote says 75 Attack to buy. Victor's capes are claimed by that many competitive wins."
+  },
+  "Kaqemeex": {
+   "req": [],
+   "items": {
+    "Herblore cape": [
+     "skill:HERBLORE:99"
+    ],
+    "Herblore cape(t)": [
+     "skill:HERBLORE:99"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Kaqemeex",
+   "quote": "Players with level 99 in Herblore may buy the Herblore cape from him for 99,000 coins.",
+   "unsure": false,
+   "comment": "Trimmed cape listed with the same 99 rule per the task; the Wiki says the trimmed variant is given instead when the player has more than one 99."
+  },
+  "Karamja General Store": {
+   "req": [],
+   "wiki": "https://oldschool.runescape.wiki/w/Karamja_General_Store",
+   "quote": "The store is also able to buy items at high alch value if the user is wearing Karamja Gloves 3 or above",
+   "unsure": false,
+   "sources": {
+    "(Karamja gloves)": "https://oldschool.runescape.wiki/w/Karamja_gloves"
+   },
+   "comment": "The note says only \"(Karamja gloves)\" but the Wiki tab is \"Karamja gloves 3\" and the gloves page lists this store under 3+: hard diary, not easy.",
+   "notes": {
+    "(Karamja gloves)": [
+     "diary:KARAMJA:HARD"
+    ]
+   }
+  },
+  "Karamja Wines, Spirits, and Beers.": {
+   "req": [],
+   "wiki": "https://oldschool.runescape.wiki/w/Karamja_Wines,_Spirits,_and_Beers.",
+   "quote": "is a shop run by Zembo that sells beer, Karamjan rum, and jugs of wine.",
+   "unsure": false
+  },
+  "King Narnode's Royal Seed Pods": {
+   "req": [
+    "quest:MONKEY_MADNESS_II"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/King_Narnode's_Royal_Seed_Pods",
+   "quote": "It can only be accessed after completion of Monkey Madness II.",
+   "unsure": false
+  },
+  "Klank": {
+   "req": [
+    "any:quest:UNDERGROUND_PASS|unknown:Underground Pass started"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Klank",
+   "quote": "If lost, they can be recovered during and after the quest from Klank for 5,000 coins.",
+   "unsure": false,
+   "sources": {
+    "Klank's gauntlets": "https://oldschool.runescape.wiki/w/Klank's_gauntlets"
+   }
+  },
+  "Kuradal": {
+   "req": [
+    "quest:SHILO_VILLAGE",
+    "quest:WHILE_GUTHIX_SLEEPS"
+   ],
+   "items": {
+    "Slayer cape": [
+     "skill:SLAYER:99"
+    ],
+    "Slayer cape(t)": [
+     "skill:SLAYER:99"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Kuradal",
+   "quote": "Kuradal is a Slayer master and daughter of Duradel, whom she replaces after While Guthix Sleeps.",
+   "sources": {
+    "(Shilo Village access)": "https://oldschool.runescape.wiki/w/Duradel"
+   },
+   "unsure": false,
+   "comment": "Kuradal stands in Duradel's spot in Shilo Village; the Shilo Village quest gate comes from the Duradel and Shilo Village (location) pages."
+  },
+  "Lalli": {
+   "req": [
+    "quest:THE_FREMENNIK_TRIALS"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Lalli",
+   "quote": "After the quest, the golden fleece can be bought for 1000 coins each from him.",
+   "unsure": false
+  },
+  "Leela": {
+   "req": [
+    "unknown:Prince Ali Rescue in progress"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Leela",
+   "quote": "If the player loses the bronze key during Prince Ali Rescue, they can buy another from Leela for 15 coins.",
+   "unsure": false,
+   "sources": {
+    "Bronze key": "https://oldschool.runescape.wiki/w/Bronze_key_(Prince_Ali_Rescue)"
+   },
+   "comment": "Only during the quest: the Bronze key page says the key disappears on completion."
+  },
+  "Legends Guild Shop of Useful Items.": {
+   "req": [
+    "quest:LEGENDS_QUEST"
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Legends_Guild_Shop_of_Useful_Items.",
+   "quote": "However, to enter the actual building, players must have completed the entire quest.",
+   "sources": {
+    "(guild access)": "https://oldschool.runescape.wiki/w/Legends'_Guild",
+    "Dusty key": "https://oldschool.runescape.wiki/w/Dusty_key",
+    "Cape of Legends": "https://oldschool.runescape.wiki/w/Cape_of_Legends"
+   },
+   "unsure": false,
+   "comment": "The shop is on the 2nd floor of the guild building. Maze key: Legends' Quest already implies Dragon Slayer I via Heroes' Quest."
+  },
+  "Leprechaun Larry's Farming Supplies.": {
+   "req": [],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Leprechaun_Larry's_Farming_Supplies.",
+   "quote": "a shop run by Leprechaun Larry on the roof of Troll Stronghold near My Arm.",
+   "unsure": true,
+   "comment": "No requirement stated on the shop, Larry or Troll Stronghold (location) pages. Reaching the stronghold roof may need Death Plateau or Troll Stronghold quest progress, but the Wiki does not say so.",
+   "sources": {
+    "Troll Stronghold (location)": "https://oldschool.runescape.wiki/w/Troll_Stronghold_(location)"
+   }
+  },
+  "Lliann's Wares": {
+   "req": [
+    "quest:SONG_OF_THE_ELVES"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Lliann's_Wares",
+   "quote": "All methods of entering the city require completion of Song of the Elves",
+   "unsure": false,
+   "sources": {
+    "req": "https://oldschool.runescape.wiki/w/Prifddinas"
+   },
+   "comment": "Shop is in Prifddinas; quote from that page."
+  },
+  "Lost Property shop": {
+   "req": [],
+   "items": {
+    "Ectophial": [
+     "quest:GHOSTS_AHOY"
+    ],
+    "Guthix cape": [
+     "quest:MAGE_ARENA_I"
+    ],
+    "Zamorak cape": [
+     "quest:MAGE_ARENA_I"
+    ],
+    "Saradomin cape": [
+     "quest:MAGE_ARENA_I"
+    ],
+    "Book of Balance": [
+     "quest:HORROR_FROM_THE_DEEP"
+    ],
+    "Book of Darkness": [
+     "quest:HORROR_FROM_THE_DEEP"
+    ],
+    "Book of Law": [
+     "quest:HORROR_FROM_THE_DEEP"
+    ],
+    "Book of War": [
+     "quest:HORROR_FROM_THE_DEEP"
+    ],
+    "Holy book": [
+     "quest:HORROR_FROM_THE_DEEP"
+    ],
+    "Unholy book": [
+     "quest:HORROR_FROM_THE_DEEP"
+    ],
+    "Book of the Dead": [
+     "quest:A_KINGDOM_DIVIDED"
+    ],
+    "Ghostly hood": [
+     "quest:CURSE_OF_THE_EMPTY_LORD"
+    ],
+    "Ghostly robe": [
+     "quest:CURSE_OF_THE_EMPTY_LORD"
+    ],
+    "Ghostly gloves": [
+     "quest:CURSE_OF_THE_EMPTY_LORD"
+    ],
+    "Ghostly boots": [
+     "quest:CURSE_OF_THE_EMPTY_LORD"
+    ],
+    "Ghostly cloak": [
+     "quest:CURSE_OF_THE_EMPTY_LORD"
+    ],
+    "Barrelchest anchor": [
+     "quest:THE_GREAT_BRAIN_ROBBERY"
+    ],
+    "Boots of lightness": [
+     "quest:TEMPLE_OF_IKOV"
+    ],
+    "Cape of Legends": [
+     "quest:LEGENDS_QUEST"
+    ],
+    "Keris": [
+     "quest:CONTACT"
+    ],
+    "Bearhead": [
+     "quest:MOUNTAIN_DAUGHTER"
+    ],
+    "Beacon ring": [
+     "quest:WHAT_LIES_BELOW"
+    ],
+    "Colossal blade": [
+     "unknown:Colossal blade unlocked from the Giants' Foundry reward shop"
+    ],
+    "Ivandis flail": [
+     "quest:A_TASTE_OF_HOPE"
+    ],
+    "Ava's attractor": [
+     "quest:ANIMAL_MAGNETISM"
+    ],
+    "Ava's accumulator": [
+     "quest:ANIMAL_MAGNETISM",
+     "skill:RANGED:50"
+    ],
+    "Ava's assembler": [
+     "quest:ANIMAL_MAGNETISM",
+     "quest:DRAGON_SLAYER_II",
+     "unknown:Vorkath's head needed to buy"
+    ],
+    "Imbued Guthix cape": [
+     "quest:MAGE_ARENA_II"
+    ],
+    "Imbued Zamorak cape": [
+     "quest:MAGE_ARENA_II"
+    ],
+    "Imbued Saradomin cape": [
+     "quest:MAGE_ARENA_II"
+    ],
+    "Drakan's medallion": [
+     "quest:A_TASTE_OF_HOPE"
+    ],
+    "Thread of Elidinis": [
+     "unknown:Thread of Elidinis obtained from Tombs of Amascut"
+    ],
+    "Arkan blade": [
+     "quest:THE_FINAL_DAWN"
+    ],
+    "Lunar staff": [
+     "quest:LUNAR_DIPLOMACY"
+    ],
+    "Lunar helm": [
+     "quest:LUNAR_DIPLOMACY"
+    ],
+    "Lunar torso": [
+     "quest:LUNAR_DIPLOMACY"
+    ],
+    "Lunar legs": [
+     "quest:LUNAR_DIPLOMACY"
+    ],
+    "Lunar gloves": [
+     "quest:LUNAR_DIPLOMACY"
+    ],
+    "Lunar boots": [
+     "quest:LUNAR_DIPLOMACY"
+    ],
+    "Lunar cape": [
+     "quest:LUNAR_DIPLOMACY"
+    ],
+    "Lunar amulet": [
+     "quest:LUNAR_DIPLOMACY"
+    ],
+    "Lunar ring": [
+     "quest:LUNAR_DIPLOMACY"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Lost_Property_shop",
+   "quote": "Players are able to retrieve certain items that might have been lost for a fee.",
+   "sources": {
+    "Ectophial": "https://oldschool.runescape.wiki/w/Ectophial",
+    "Guthix cape": "https://oldschool.runescape.wiki/w/Guthix_cape",
+    "Zamorak cape": "https://oldschool.runescape.wiki/w/Guthix_cape",
+    "Saradomin cape": "https://oldschool.runescape.wiki/w/Guthix_cape",
+    "Book of Balance": "https://oldschool.runescape.wiki/w/Book_of_Balance",
+    "Book of Darkness": "https://oldschool.runescape.wiki/w/Book_of_Darkness",
+    "Book of Law": "https://oldschool.runescape.wiki/w/Book_of_Law",
+    "Book of War": "https://oldschool.runescape.wiki/w/Book_of_War",
+    "Holy book": "https://oldschool.runescape.wiki/w/Holy_book",
+    "Unholy book": "https://oldschool.runescape.wiki/w/Unholy_book",
+    "Book of the Dead": "https://oldschool.runescape.wiki/w/Book_of_the_Dead",
+    "Ghostly hood": "https://oldschool.runescape.wiki/w/Ghostly_robes",
+    "Ghostly robe": "https://oldschool.runescape.wiki/w/Ghostly_robes",
+    "Ghostly gloves": "https://oldschool.runescape.wiki/w/Ghostly_robes",
+    "Ghostly boots": "https://oldschool.runescape.wiki/w/Ghostly_robes",
+    "Ghostly cloak": "https://oldschool.runescape.wiki/w/Ghostly_robes",
+    "Barrelchest anchor": "https://oldschool.runescape.wiki/w/Barrelchest_anchor",
+    "Boots of lightness": "https://oldschool.runescape.wiki/w/Boots_of_lightness",
+    "Cape of Legends": "https://oldschool.runescape.wiki/w/Cape_of_Legends",
+    "Keris": "https://oldschool.runescape.wiki/w/Keris",
+    "Bearhead": "https://oldschool.runescape.wiki/w/Bearhead",
+    "Beacon ring": "https://oldschool.runescape.wiki/w/Beacon_ring",
+    "Colossal blade": "https://oldschool.runescape.wiki/w/Colossal_blade",
+    "Ivandis flail": "https://oldschool.runescape.wiki/w/Ivandis_flail",
+    "Ava's attractor": "https://oldschool.runescape.wiki/w/Ava's_attractor",
+    "Ava's accumulator": "https://oldschool.runescape.wiki/w/Ava's_accumulator",
+    "Ava's assembler": "https://oldschool.runescape.wiki/w/Ava's_assembler",
+    "Imbued Guthix cape": "https://oldschool.runescape.wiki/w/Imbued_Guthix_cape",
+    "Imbued Zamorak cape": "https://oldschool.runescape.wiki/w/Imbued_Guthix_cape",
+    "Imbued Saradomin cape": "https://oldschool.runescape.wiki/w/Imbued_Guthix_cape",
+    "Drakan's medallion": "https://oldschool.runescape.wiki/w/Drakan's_medallion",
+    "Thread of Elidinis": "https://oldschool.runescape.wiki/w/Thread_of_Elidinis",
+    "Arkan blade": "https://oldschool.runescape.wiki/w/Arkan_blade",
+    "Lunar staff": "https://oldschool.runescape.wiki/w/Lunar_equipment",
+    "Lunar helm": "https://oldschool.runescape.wiki/w/Lunar_equipment",
+    "Lunar torso": "https://oldschool.runescape.wiki/w/Lunar_equipment",
+    "Lunar legs": "https://oldschool.runescape.wiki/w/Lunar_equipment",
+    "Lunar gloves": "https://oldschool.runescape.wiki/w/Lunar_equipment",
+    "Lunar boots": "https://oldschool.runescape.wiki/w/Lunar_equipment",
+    "Lunar cape": "https://oldschool.runescape.wiki/w/Lunar_equipment",
+    "Lunar amulet": "https://oldschool.runescape.wiki/w/Lunar_equipment",
+    "Lunar ring": "https://oldschool.runescape.wiki/w/Lunar_equipment"
+   },
+   "unsure": false,
+   "comment": "Each reclaim needs the item's own unlock. Chronicle omitted (sold freely by Diango). Beacon ring: Perdu sells it after defeating Surok, before What Lies Below is finished; quest completion used as the nearest check. Ghostly robes: item pages name the Curse of the Empty Lord miniquest. Ava's accumulator: Perdu sells it after reaching 50 Ranged. Ava's assembler: Vorkath's head (Vorkath is after Dragon Slayer II) is needed to buy it. Boots of lightness: infobox quest is Temple of Ikov."
+  },
+  "Mac": {
+   "req": [
+    "skill:WOODCUTTING:99",
+    "skill:AGILITY:99",
+    "skill:MINING:99",
+    "skill:DEFENCE:99",
+    "skill:CRAFTING:99",
+    "skill:CONSTRUCTION:99"
+   ],
+   "items": {
+    "Max cape": [
+     "skill:ATTACK:99",
+     "skill:DEFENCE:99",
+     "skill:STRENGTH:99",
+     "skill:HITPOINTS:99",
+     "skill:RANGED:99",
+     "skill:PRAYER:99",
+     "skill:MAGIC:99",
+     "skill:COOKING:99",
+     "skill:WOODCUTTING:99",
+     "skill:FLETCHING:99",
+     "skill:FISHING:99",
+     "skill:FIREMAKING:99",
+     "skill:CRAFTING:99",
+     "skill:SMITHING:99",
+     "skill:MINING:99",
+     "skill:HERBLORE:99",
+     "skill:AGILITY:99",
+     "skill:THIEVING:99",
+     "skill:SLAYER:99",
+     "skill:FARMING:99",
+     "skill:RUNECRAFT:99",
+     "skill:HUNTER:99",
+     "skill:CONSTRUCTION:99",
+     "skill:SAILING:99"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Mac",
+   "quote": "Upon achieving level 99 in all skills and reaching a total level of 2376, players can purchase Mac's cape",
+   "unsure": false,
+   "comment": "req lists the unboostable 99s needed for the obstacles to Mac's island (Warriors' Guild entry is implied). Max cape needs 99 in all 24 skills (2376 total)."
+  },
+  "Mage Arena Staffs.": {
+   "req": [
+    "quest:MAGE_ARENA_I"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Mage_Arena_Staffs.",
+   "quote": "It can only be accessed after completion of the Mage Arena I miniquest by entering the Sparkling pool",
+   "unsure": false
+  },
+  "Magic Guild Store (Mystic Robes)": {
+   "req": [
+    "skill:MAGIC:66"
+   ],
+   "items": {
+    "Magic cape": [
+     "skill:MAGIC:99"
+    ],
+    "Magic cape(t)": [
+     "skill:MAGIC:99"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Magic_Guild_Store_(Mystic_Robes)",
+   "quote": "One must have a Magic level of 66 to enter the guild (the level can be boosted).",
+   "unsure": false,
+   "comment": "The 66 Magic guild entry can be boosted."
+  },
+  "Mahogany Homes Reward Shop": {
+   "req": [],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Mahogany_Homes_Reward_Shop",
+   "quote": "players can purchase items with their Carpenter points obtained from completing jobs for Mahogany Homes.",
+   "unsure": false,
+   "comment": "Paid in Carpenter points. The minigame needs a player-owned house, but that only gates the currency."
+  },
+  "Mairin's Market": {
+   "req": [
+    "quest:BONE_VOYAGE"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Mairin's_Market",
+   "quote": "Completion of Bone Voyage is required to access Fossil Island.",
+   "unsure": false,
+   "sources": {
+    "req": "https://oldschool.runescape.wiki/w/Underwater_Agility_and_Thieving"
+   },
+   "comment": "Shop is underwater off Fossil Island; quote from the Underwater Agility and Thieving requirements."
+  },
+  "Makeover Mage": {
+   "req": [],
+   "wiki": "https://oldschool.runescape.wiki/w/Makeover_Mage",
+   "quote": "The Makeover Mage also sells yin yang amulets. They are non-tradeable and offer no bonuses, and can be bought for 100 coins.",
+   "unsure": false
+  },
+  "Malignius Mortifer": {
+   "req": [
+    "any:quest:FAIRYTALE_I__GROWING_PAINS|quest:SWAN_SONG"
+   ],
+   "items": {
+    "Magic secateurs": [
+     "quest:FAIRYTALE_I__GROWING_PAINS"
+    ],
+    "Bone seeds": [
+     "quest:SWAN_SONG"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Malignius_Mortifer",
+   "quote": "After completing Fairytale I - Growing Pains",
+   "unsure": false,
+   "comment": "The stock has two sections, headed 'After completing Fairytale I - Growing Pains' (Magic secateurs) and 'After completing Swan Song' (Bone seeds, Brown apron). He refuses bone seeds while you carry a Saradomin item."
+  },
+  "Markog": {
+   "req": [
+    "quest:DEATH_TO_THE_DORGESHUUN"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Markog",
+   "quote": "It can only be accessed after completion of the Death to the Dorgeshuun quest.",
+   "unsure": false,
+   "sources": {
+    "req": "https://oldschool.runescape.wiki/w/Dorgesh-Kaan"
+   },
+   "comment": "Markog is in Dorgesh-Kaan; quote from that page."
+  },
+  "Martin Thwait's Lost and Found.": {
+   "req": [
+    "skill:THIEVING:50",
+    "any:skill:AGILITY:50|skill:THIEVING:99"
+   ],
+   "items": {
+    "Thieving cape": [
+     "skill:THIEVING:99"
+    ],
+    "Thieving cape(t)": [
+     "skill:THIEVING:99"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Martin_Thwait's_Lost_and_Found.",
+   "quote": "The requirements to access the store are level 50 Thieving and 50 Agility, or level 99 Thieving (boosts do not work).",
+   "unsure": false,
+   "comment": "(50 Thieving and 50 Agility) or 99 Thieving, written as 50 Thieving plus (50 Agility or 99 Thieving)."
+  },
+  "Martin the Master Gardener": {
+   "req": [],
+   "items": {
+    "Farming cape": [
+     "skill:FARMING:99"
+    ],
+    "Farming cape(t)": [
+     "skill:FARMING:99"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Martin_the_Master_Gardener",
+   "quote": "If a player has multiple 99s, they will receive the trimmed variant of the cape instead.",
+   "unsure": false,
+   "comment": "The page has no direct 99 Farming sentence; the standard skill cape rule applies."
+  },
+  "Master Crafter": {
+   "req": [
+    "skill:CRAFTING:40",
+    "unknown:wearing a brown or golden apron (or Crafting/Max cape)"
+   ],
+   "items": {
+    "Crafting cape": [
+     "unknown:wearing a brown or golden apron (or Crafting/Max cape)",
+     "skill:CRAFTING:99"
+    ],
+    "Crafting cape(t)": [
+     "unknown:wearing a brown or golden apron (or Crafting/Max cape)",
+     "skill:CRAFTING:99"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Master_Crafter",
+   "quote": "A Crafting level of 40 is required to enter the guild as well as wearing one of the following",
+   "unsure": false,
+   "sources": {
+    "req": "https://oldschool.runescape.wiki/w/Crafting_Guild"
+   },
+   "comment": "Capes need 99 Crafting; the apron (or similar) is still needed to enter. Trimmed cape listed with the same 99 rule per the task; the Wiki says the trimmed variant is given instead when the player has more than one 99."
+  },
+  "Master fisher": {
+   "req": [],
+   "items": {
+    "Fishing cape": [
+     "skill:FISHING:99"
+    ],
+    "Fishing cape(t)": [
+     "skill:FISHING:99"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Master_fisher",
+   "quote": "sells this cape to players with level 99 in Fishing for 99,000 coins.",
+   "unsure": false,
+   "comment": "He stands by the guild's entrance building, so the 68 Fishing guild entry isn't needed to talk to him."
+  },
+  "Mining Guild Mineral Exchange": {
+   "req": [
+    "skill:MINING:60"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Mining_Guild_Mineral_Exchange",
+   "quote": "a guild for expert miners available to players with at least 60 Mining (can be boosted).",
+   "unsure": false,
+   "comment": "Belona's shop is inside the Mining Guild; quote is from the Mining Guild page. The 60 Mining entry is boostable. Paid in unidentified minerals.",
+   "sources": {
+    "Mining Guild": "https://oldschool.runescape.wiki/w/Mining_Guild"
+   }
+  },
+  "Mixology Rewards": {
+   "req": [],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Mixology_Rewards",
+   "quote": "Participating in mixology requires level 60 Herblore and completion of Children of the Sun",
+   "unsure": true,
+   "sources": {
+    "req": "https://oldschool.runescape.wiki/w/Mastering_Mixology"
+   },
+   "comment": "Wiki only gates participation (earning resin); it does not say whether Supervisor Lalo's shop opens without 60 Herblore and Children of the Sun."
+  },
+  "Moon Clan Fine Clothes.": {
+   "req": [
+    "quest:LUNAR_DIPLOMACY"
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Moon_Clan_Fine_Clothes.",
+   "quote": "The island becomes accessible to members who have progressed far enough into the Lunar Diplomacy quest.",
+   "sources": {
+    "(Lunar Isle access)": "https://oldschool.runescape.wiki/w/Lunar_Isle"
+   },
+   "unsure": false,
+   "comment": "Opens partway through Lunar Diplomacy (Seal of Passage needed unless the elite Fremennik diary is done); completion is the nearest checkable requirement."
+  },
+  "Multicannon parts for sale": {
+   "req": [
+    "quest:DWARF_CANNON"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Multicannon_parts_for_sale",
+   "quote": "The Dwarf Cannon quest must be completed to access the store.",
+   "unsure": false
+  },
+  "Mysterious Hallowed Goods": {
+   "req": [
+    "quest:SINS_OF_THE_FATHER"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Mysterious_Hallowed_Goods",
+   "quote": "Entering the Sepulchre requires completion of Sins of the Father",
+   "unsure": true,
+   "sources": {
+    "req": "https://oldschool.runescape.wiki/w/Hallowed_Sepulchre"
+   },
+   "comment": "Shop is in the Sepulchre lobby under Darkmeyer. The Sepulchre also needs 52 Agility to enter; the Wiki does not say whether that gates the lobby where the shop is."
+  },
+  "Mysterious Stranger (dog)": {
+   "req": [
+    "quest:A_RUFF_SITUATION"
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Mysterious_Stranger_(dog)",
+   "quote": "Players can sell adult dogs to the Mysterious Stranger for 100 blood runes, or 200 after completing the Morytania Medium Diary.",
+   "unsure": false,
+   "comment": "Prices are blood runes paid TO the player for dogs. Found in Ver Sinhaza after completion of A Ruff Situation.",
+   "notes": {
+    "(Morytania Diary)": [
+     "diary:MORYTANIA:MEDIUM"
+    ]
+   }
+  },
+  "Mysterious Stranger (shop)": {
+   "req": [
+    "quest:PRIEST_IN_PERIL"
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Mysterious_Stranger_(shop)",
+   "quote": "The only hard requirement to participate in the raid is the completion of the Priest in Peril quest to be able to access Morytania.",
+   "sources": {
+    "(Ver Sinhaza access)": "https://oldschool.runescape.wiki/w/Theatre_of_Blood"
+   },
+   "unsure": false,
+   "comment": "The shop is at the Theatre of Blood entrance in Ver Sinhaza."
+  },
+  "Mythical Cape Store": {
+   "req": [
+    "quest:DRAGON_SLAYER_II"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Mythical_Cape_Store",
+   "quote": "The mythical cape is a cape that can only be worn by those who have completed the Dragon Slayer II quest.",
+   "unsure": false,
+   "comment": "Store is in the Myths' Guild, whose entry requirement is Dragon Slayer II. Quote is from the Mythical cape page.",
+   "sources": {
+    "Myths' Guild": "https://oldschool.runescape.wiki/w/Myths'_Guild",
+    "Mythical cape": "https://oldschool.runescape.wiki/w/Mythical_cape"
+   }
+  },
+  "Ned's Handmade Rope (100% Wool)": {
+   "req": [],
+   "wiki": "https://oldschool.runescape.wiki/w/Ned's_Handmade_Rope_(100%_Wool)",
+   "quote": "After completion of The Fremennik Isles quest, players will receive a 10% discount at this shop.",
+   "unsure": false,
+   "notes": {
+    "(Fremennik Isles)": [
+     "quest:THE_FREMENNIK_ISLES"
+    ]
+   }
+  },
+  "Obli's General Store.": {
+   "req": [
+    "quest:SHILO_VILLAGE"
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Obli's_General_Store.",
+   "quote": "Obli offers better prices with Karamja Gloves 1 instead of needing Karamja Gloves 3.",
+   "unsure": false,
+   "sources": {
+    "(Karamja gloves)": "https://oldschool.runescape.wiki/w/Karamja_gloves"
+   },
+   "comment": "Shilo Village (location): \"accessible after completing the Shilo Village quest\". Other sources: req https://oldschool.runescape.wiki/w/Shilo_Village_(location).",
+   "notes": {
+    "(Karamja gloves)": [
+     "diary:KARAMJA:EASY"
+    ]
+   }
+  },
+  "Olaf the Bard": {
+   "req": [],
+   "items": {
+    "Music cape": [
+     "unknown:all non-holiday music tracks unlocked"
+    ],
+    "Music cape(t)": [
+     "unknown:all music tracks unlocked, including holiday tracks",
+     "unknown:all quests",
+     "diary:ARDOUGNE:EASY",
+     "diary:ARDOUGNE:MEDIUM",
+     "diary:ARDOUGNE:HARD",
+     "diary:ARDOUGNE:ELITE",
+     "diary:DESERT:EASY",
+     "diary:DESERT:MEDIUM",
+     "diary:DESERT:HARD",
+     "diary:DESERT:ELITE",
+     "diary:FALADOR:EASY",
+     "diary:FALADOR:MEDIUM",
+     "diary:FALADOR:HARD",
+     "diary:FALADOR:ELITE",
+     "diary:FREMENNIK:EASY",
+     "diary:FREMENNIK:MEDIUM",
+     "diary:FREMENNIK:HARD",
+     "diary:FREMENNIK:ELITE",
+     "diary:KANDARIN:EASY",
+     "diary:KANDARIN:MEDIUM",
+     "diary:KANDARIN:HARD",
+     "diary:KANDARIN:ELITE",
+     "diary:KARAMJA:EASY",
+     "diary:KARAMJA:MEDIUM",
+     "diary:KARAMJA:HARD",
+     "diary:KARAMJA:ELITE",
+     "diary:KOUREND:EASY",
+     "diary:KOUREND:MEDIUM",
+     "diary:KOUREND:HARD",
+     "diary:KOUREND:ELITE",
+     "diary:LUMBRIDGE:EASY",
+     "diary:LUMBRIDGE:MEDIUM",
+     "diary:LUMBRIDGE:HARD",
+     "diary:LUMBRIDGE:ELITE",
+     "diary:MORYTANIA:EASY",
+     "diary:MORYTANIA:MEDIUM",
+     "diary:MORYTANIA:HARD",
+     "diary:MORYTANIA:ELITE",
+     "diary:VARROCK:EASY",
+     "diary:VARROCK:MEDIUM",
+     "diary:VARROCK:HARD",
+     "diary:VARROCK:ELITE",
+     "diary:WESTERN:EASY",
+     "diary:WESTERN:MEDIUM",
+     "diary:WESTERN:HARD",
+     "diary:WESTERN:ELITE",
+     "diary:WILDERNESS:EASY",
+     "diary:WILDERNESS:MEDIUM",
+     "diary:WILDERNESS:HARD",
+     "diary:WILDERNESS:ELITE"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Olaf_the_Bard",
+   "quote": "Players who have unlocked all non-holiday music tracks can buy a Music cape from Olaf the Bard",
+   "unsure": false,
+   "sources": {
+    "Music cape": "https://oldschool.runescape.wiki/w/Music_cape"
+   },
+   "comment": "Trimmed: all music tracks including holiday ones, every achievement diary and every quest."
+  },
+  "Old Man Ral's Supplies": {
+   "req": [
+    "quest:THE_BLOOD_MOON_RISES"
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Old_Man_Ral's_Supplies",
+   "quote": "after Ivan leaves the Myreque hideout during The Blood Moon Rises quest",
+   "unsure": false,
+   "comment": "Opens partway through The Blood Moon Rises; completion is the nearest checkable requirement. Before that the same stock is at Ivan's Supplies."
+  },
+  "Oneiromancer": {
+   "req": [
+    "quest:LUNAR_DIPLOMACY"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Oneiromancer",
+   "quote": "If at any point the player were to lose their Lunar equipment, they can return to the Oneiromancer",
+   "unsure": false,
+   "comment": "Lunar equipment is made during Lunar Diplomacy and kept afterwards; reclaims are gated on the quest.",
+   "sources": {
+    "Lunar equipment": "https://oldschool.runescape.wiki/w/Lunar_equipment"
+   }
+  },
+  "Osman": {
+   "req": [
+    "quest:CONTACT"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Osman",
+   "quote": "Replacement Keris daggers can be bought from him for 20,000 coins after finishing Contact!",
+   "unsure": false,
+   "comment": "After Beneath Cursed Sands Osman is replaced by Selim, who sells the keris instead."
+  },
+  "Paramaya Inn": {
+   "req": [
+    "quest:SHILO_VILLAGE"
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Paramaya_Inn",
+   "quote": "is a small village in southern Karamja, accessible after completing the Shilo Village quest.",
+   "sources": {
+    "(Shilo Village access)": "https://oldschool.runescape.wiki/w/Shilo_Village_(location)"
+   },
+   "unsure": false
+  },
+  "Petrified Pete's Ore Shop": {
+   "req": [
+    "quest:BONE_VOYAGE"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Petrified_Pete's_Ore_Shop",
+   "quote": "In order to reach the island, players must have completed the Bone Voyage quest.",
+   "unsure": false,
+   "comment": "Shop is by the Volcanic Mine entrance on Fossil Island; quote is from the Fossil Island page. 50 Mining is for entering the mine (earning points), not for the shop.",
+   "sources": {
+    "Fossil Island": "https://oldschool.runescape.wiki/w/Fossil_Island",
+    "Volcanic Mine": "https://oldschool.runescape.wiki/w/Volcanic_Mine"
+   }
+  },
+  "Prospector Percy's Nugget Shop": {
+   "req": [],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Prospector_Percy's_Nugget_Shop",
+   "quote": "It only accepts golden nuggets as currency, which are obtained from washing pay-dirt.",
+   "unsure": false,
+   "sources": {
+    "req": "https://oldschool.runescape.wiki/w/Motherlode_Mine"
+   },
+   "comment": "Currency only; Motherlode Mine's northern entrance has no Mining requirement."
+  },
+  "PvP Arena Rewards": {
+   "req": [],
+   "wiki": "https://oldschool.runescape.wiki/w/PvP_Arena_Rewards",
+   "quote": "Players can spend their earned points here for rewards unique to the minigame.",
+   "unsure": false,
+   "comment": "Paid in Emir's Arena points. Not accessible on Hardcore Worlds."
+  },
+  "Raetul and Co's Cloth Store.": {
+   "req": [
+    "quest:ICTHLARINS_LITTLE_HELPER"
+   ],
+   "items": {
+    "Desert boots": [
+     "quest:ICTHLARINS_LITTLE_HELPER",
+     "quest:CONTACT"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Raetul_and_Co's_Cloth_Store.",
+   "quote": "The quest Icthlarin's Little Helper must be completed to access Sophanem.",
+   "unsure": false,
+   "comment": "After Contact! the shop stocks Desert boots and more of everything. The Rogue Trader page says starting Icthlarin's Little Helper is enough for Sophanem access; the shop page says completed.",
+   "notes": {
+    "(after Contact!)": [
+     "quest:CONTACT"
+    ]
+   }
+  },
+  "Rasolo": {
+   "req": [],
+   "items": {
+    "Ring of visibility": [
+     "quest:DESERT_TREASURE_I"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Rasolo",
+   "quote": "If the player has lost their ring of visibility, they can ask Rasolo for another one, free of charge.",
+   "unsure": false,
+   "comment": "The ring is first given partway through Desert Treasure I (after returning the gilded cross); gated on the full quest here.",
+   "sources": {
+    "Ring of visibility": "https://oldschool.runescape.wiki/w/Ring_of_visibility"
+   }
+  },
+  "Rasolo the Wandering Merchant": {
+   "req": [],
+   "items": {
+    "Instruction manual": [
+     "quest:DWARF_CANNON"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Rasolo_the_Wandering_Merchant",
+   "quote": "After completion Dwarf Cannon, it is found on a bookshelf in a player-owned house or is purchasable from Multicannon parts for sale",
+   "unsure": true,
+   "sources": {
+    "Instruction manual": "https://oldschool.runescape.wiki/w/Instruction_manual"
+   },
+   "comment": "Quote is from the Instruction manual page; it is ambiguous whether 'after completion of Dwarf Cannon' also applies to buying it from Rasolo. Rasolo's own page lists no requirement."
+  },
+  "Rick (Wizards' Tower)": {
+   "req": [],
+   "wiki": "https://oldschool.runescape.wiki/w/Rick_(Wizards'_Tower)",
+   "quote": "He specialises in selling escape crystals.",
+   "unsure": false
+  },
+  "Rohak": {
+   "req": [
+    "quest:RECIPE_FOR_DISASTER__MOUNTAIN_DWARF"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Rohak",
+   "quote": "He sells dwarven rock cakes for 100 coins each after the subquest is complete.",
+   "unsure": false
+  },
+  "Selim": {
+   "req": [
+    "quest:BENEATH_CURSED_SANDS"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Selim",
+   "quote": "He replaces Osman, who disappears after the events of Beneath Cursed Sands.",
+   "unsure": false,
+   "sources": {
+    "Keris partisan": "https://oldschool.runescape.wiki/w/Keris_partisan"
+   }
+  },
+  "Shield master": {
+   "req": [
+    "skill:RANGED:40"
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Shield_master",
+   "quote": "Level 40 Ranged is required to enter, though this can be boosted.",
+   "sources": {
+    "(Ranging Guild access)": "https://oldschool.runescape.wiki/w/Ranging_Guild"
+   },
+   "unsure": false,
+   "comment": "The Shield master is inside the Ranging Guild; the 40 Ranged entry can be boosted."
+  },
+  "Sir Renitee": {
+   "req": [],
+   "items": {
+    "Small map": [
+     "unknown:51 quest points"
+    ],
+    "Medium map": [
+     "unknown:101 quest points"
+    ],
+    "Large map": [
+     "unknown:151 quest points"
+    ],
+    "Elena portrait": [
+     "quest:PLAGUE_CITY"
+    ],
+    "Arthur portrait": [
+     "quest:MERLINS_CRYSTAL",
+     "quest:HOLY_GRAIL"
+    ],
+    "Misc. portrait": [
+     "quest:THRONE_OF_MISCELLANIA"
+    ],
+    "Keldagrim portrait": [
+     "quest:THE_GIANT_DWARF"
+    ],
+    "Lumbridge painting": [
+     "quest:COOKS_ASSISTANT",
+     "quest:RUNE_MYSTERIES",
+     "quest:SHEEP_SHEARER",
+     "quest:THE_RESTLESS_GHOST"
+    ],
+    "Desert painting": [
+     "quest:PRINCE_ALI_RESCUE",
+     "quest:THE_TOURIST_TRAP",
+     "quest:THE_FEUD",
+     "quest:THE_GOLEM"
+    ],
+    "Morytania painting": [
+     "quest:GHOSTS_AHOY",
+     "quest:SHADES_OF_MORTTON",
+     "quest:CREATURE_OF_FENKENSTRAIN",
+     "quest:HAUNTED_MINE"
+    ],
+    "Karamja painting": [
+     "quest:PIRATES_TREASURE",
+     "quest:SHILO_VILLAGE",
+     "quest:TAI_BWO_WANNAI_TRIO"
+    ],
+    "Isafdar painting": [
+     "quest:ROVING_ELVES"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Sir_Renitee",
+   "quote": "Each portrait requires relevant quest completions.",
+   "unsure": false,
+   "comment": "Per-item requirements come from the Requirements column of the stock table. Maps need quest points."
+  },
+  "Slayer Equipment (shop)": {
+   "req": [],
+   "items": {
+    "Reinforced goggles": [
+     "quest:A_PORCINE_OF_INTEREST"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Slayer_Equipment_(shop)",
+   "quote": "Upon completion of the A Porcine of Interest quest, the shop will begin to carry reinforced goggles.",
+   "unsure": false,
+   "comment": "Turael/Aya's branch has no requirement; all branches share stock."
+  },
+  "Slayer Rewards": {
+   "req": [],
+   "wiki": "https://oldschool.runescape.wiki/w/Slayer_Rewards",
+   "quote": "They provide rewards to be exchanged for Slayer reward points.",
+   "unsure": false,
+   "comment": "Paid in Slayer reward points; the Buy tab items have no unlock."
+  },
+  "Sloane": {
+   "req": [
+    "any:skill:ATTACK:99|skill:STRENGTH:99|unknown:combined Attack and Strength of 130"
+   ],
+   "items": {
+    "Strength cape": [
+     "any:skill:ATTACK:99|skill:STRENGTH:99|unknown:combined Attack and Strength of 130",
+     "skill:STRENGTH:99"
+    ],
+    "Strength cape(t)": [
+     "any:skill:ATTACK:99|skill:STRENGTH:99|unknown:combined Attack and Strength of 130",
+     "skill:STRENGTH:99"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Sloane",
+   "quote": "If a player has achieved 99 Strength, they can purchase a Strength cape",
+   "unsure": false,
+   "comment": "Seller is inside the Warriors' Guild; 99 Strength already meets the guild entry.",
+   "sources": {
+    "Warriors' Guild entry": "https://oldschool.runescape.wiki/w/Warriors'_Guild"
+   }
+  },
+  "Smith": {
+   "req": [
+    "quest:CABIN_FEVER"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Smith",
+   "quote": "Players need to have a Book o' Piracy when trying to trade with him",
+   "unsure": false,
+   "sources": {
+    "req": "https://oldschool.runescape.wiki/w/Mos_Le'Harmless",
+    "Book o' Piracy": "https://oldschool.runescape.wiki/w/Book_o'_Piracy"
+   },
+   "comment": "On Mos Le'Harmless (Cabin Fever). The Book o' Piracy is received for completing Cabin Fever."
+  },
+  "Soul Wars Reward Shop": {
+   "req": [],
+   "items": {
+    "Soul cape": [
+     "skill:PRAYER:70"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Soul_Wars_Reward_Shop",
+   "quote": "Players can spend their earned Zeal Tokens here",
+   "sources": {
+    "Soul cape": "https://oldschool.runescape.wiki/w/Soul_cape"
+   },
+   "unsure": false,
+   "comment": "Paid in Zeal Tokens. Soul cape page: it requires level 70 Prayer to purchase and equip."
+  },
+  "Spirit of Scorpius": {
+   "req": [
+    "quest:OBSERVATORY_QUEST"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Spirit_of_Scorpius",
+   "quote": "After completion of Observatory Quest, he will give the player an unholy mould",
+   "unsure": false
+  },
+  "Surgeon General Tafani": {
+   "req": [],
+   "items": {
+    "Hitpoints cape": [
+     "skill:HITPOINTS:99"
+    ],
+    "Hitpoints cape(t)": [
+     "skill:HITPOINTS:99"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Surgeon_General_Tafani",
+   "quote": "sells the Hitpoints cape to players with level 99 in Hitpoints",
+   "unsure": false,
+   "comment": "Trimmed cape listed with the same 99 rule per the task; the Wiki says the trimmed variant is given instead when the player has more than one 99."
+  },
+  "Tamayu's Spear Stall": {
+   "req": [
+    "quest:TAI_BWO_WANNAI_TRIO"
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Tamayu's_Spear_Stall",
+   "quote": "It requires completion of Tai Bwo Wannai Trio to access",
+   "unsure": false,
+   "sources": {
+    "(Karamja gloves)": "https://oldschool.runescape.wiki/w/Karamja_gloves"
+   },
+   "comment": "The Karamja gloves page lists this shop under \"Gloves 1+\" (easy diary). | Also curated separately: Karamja gloves give a cheaper price tab.",
+   "notes": {
+    "(Karamja gloves)": [
+     "diary:KARAMJA:EASY"
+    ]
+   },
+   "items": {}
+  },
+  "Temple Supplies": {
+   "req": [
+    "quest:TEMPLE_OF_THE_EYE"
+   ],
+   "items": {
+    "Law talisman": [
+     "quest:TEMPLE_OF_THE_EYE",
+     "quest:TROLL_STRONGHOLD"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Temple_Supplies",
+   "quote": "Only available after completing Troll Stronghold",
+   "unsure": true,
+   "comment": "Paid in abyssal pearls. Guardians of the Rift needs Temple of the Eye completed; the Temple of the Eye (location) page doesn't say whether Apprentice Felix can be reached without the quest. The quote is the Law talisman footnote.",
+   "sources": {
+    "Guardians of the Rift": "https://oldschool.runescape.wiki/w/Guardians_of_the_Rift"
+   }
+  },
+  "The Other Inn.": {
+   "req": [
+    "quest:CABIN_FEVER"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/The_Other_Inn.",
+   "quote": "She can also sell Braindeath 'rum', although only after Cabin Fever has been completed.",
+   "unsure": false,
+   "comment": "Trading with Mama also needs the Book o' Piracy (from Cabin Fever)."
+  },
+  "The Pandemonium (pub)": {
+   "req": [
+    "quest:PANDEMONIUM"
+   ],
+   "items": {
+    "Whirlpool surprise": [
+     "quest:PANDEMONIUM",
+     "unknown:Shark rank in The Tempor Tantrum, claimed from Rum-dashed Ralph"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/The_Pandemonium_(pub)",
+   "quote": "All methods of travelling to the Pandemonium require progressing the Pandemonium quest to the point where you visit the island.",
+   "sources": {
+    "(island access)": "https://oldschool.runescape.wiki/w/The_Pandemonium",
+    "Whirlpool surprise": "https://oldschool.runescape.wiki/w/Whirlpool_surprise"
+   },
+   "unsure": false,
+   "comment": "The island opens partway through the Pandemonium quest; completion is the nearest checkable requirement."
+  },
+  "Thessalia": {
+   "req": [],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Thessalia",
+   "quote": "She also exchanges frog tokens",
+   "unsure": false,
+   "comment": "Frog mask and Lamp are paid in frog tokens; no requirement given."
+  },
+  "Thurgo": {
+   "req": [],
+   "items": {
+    "Smithing cape": [
+     "skill:SMITHING:99"
+    ],
+    "Smithing cape(t)": [
+     "skill:SMITHING:99"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Thurgo",
+   "quote": "players who have achieved level 99 in Smithing can purchase the Smithing cape from him",
+   "unsure": false,
+   "comment": "Trimmed cape listed with the same 99 rule per the task; the Wiki says the trimmed variant is given instead when the player has more than one 99."
+  },
+  "Tiadeche's Karambwan Stall": {
+   "req": [
+    "quest:TAI_BWO_WANNAI_TRIO"
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Tiadeche's_Karambwan_Stall",
+   "quote": "can only be accessed after completion of Tai Bwo Wannai Trio",
+   "unsure": false
+  },
+  "Tindar": {
+   "req": [
+    "quest:DEATH_TO_THE_DORGESHUUN"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Tindar",
+   "quote": "It can only be accessed after completion of the Death to the Dorgeshuun quest.",
+   "unsure": false,
+   "comment": "Quote is from the Dorgesh-Kaan page; Tindar's stall is in the Dorgesh-Kaan central plaza.",
+   "sources": {
+    "Dorgesh-Kaan access": "https://oldschool.runescape.wiki/w/Dorgesh-Kaan"
+   }
+  },
+  "Trader Stan's Trading Post": {
+   "req": [],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Trader_Stan's_Trading_Post",
+   "quote": "There is a separate shop instance at each of the charter ship locations.",
+   "unsure": false,
+   "sources": {
+    "Bucket of slime": "https://oldschool.runescape.wiki/w/Bucket_of_slime"
+   },
+   "comment": "Port Sarim and other branches have no requirement."
+  },
+  "Turgok": {
+   "req": [
+    "quest:DEATH_TO_THE_DORGESHUUN"
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Turgok",
+   "quote": "It can only be accessed after completion of the Death to the Dorgeshuun quest.",
+   "sources": {
+    "(Dorgesh-Kaan access)": "https://oldschool.runescape.wiki/w/Dorgesh-Kaan"
+   },
+   "unsure": false
+  },
+  "Tutab's Magical Market": {
+   "req": [
+    "any:quest:MONKEY_MADNESS_II|unknown:monkey form from a greegree (Monkey Madness I)"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Tutab's_Magical_Market",
+   "quote": "Players who haven't completed Monkey Madness II who wish to access Tutab's stall must be in monkey form",
+   "unsure": false,
+   "comment": "Ape Atoll needs Monkey Madness I partially or fully completed; greegrees are made during Monkey Madness I.",
+   "sources": {
+    "Ape Atoll": "https://oldschool.runescape.wiki/w/Ape_Atoll",
+    "Greegree": "https://oldschool.runescape.wiki/w/Greegree"
+   }
+  },
+  "Twiggy O'Korn": {
+   "req": [],
+   "items": {
+    "Achievement diary cape": [
+     "diary:ARDOUGNE:EASY",
+     "diary:ARDOUGNE:MEDIUM",
+     "diary:ARDOUGNE:HARD",
+     "diary:ARDOUGNE:ELITE",
+     "diary:DESERT:EASY",
+     "diary:DESERT:MEDIUM",
+     "diary:DESERT:HARD",
+     "diary:DESERT:ELITE",
+     "diary:FALADOR:EASY",
+     "diary:FALADOR:MEDIUM",
+     "diary:FALADOR:HARD",
+     "diary:FALADOR:ELITE",
+     "diary:FREMENNIK:EASY",
+     "diary:FREMENNIK:MEDIUM",
+     "diary:FREMENNIK:HARD",
+     "diary:FREMENNIK:ELITE",
+     "diary:KANDARIN:EASY",
+     "diary:KANDARIN:MEDIUM",
+     "diary:KANDARIN:HARD",
+     "diary:KANDARIN:ELITE",
+     "diary:KARAMJA:EASY",
+     "diary:KARAMJA:MEDIUM",
+     "diary:KARAMJA:HARD",
+     "diary:KARAMJA:ELITE",
+     "diary:KOUREND:EASY",
+     "diary:KOUREND:MEDIUM",
+     "diary:KOUREND:HARD",
+     "diary:KOUREND:ELITE",
+     "diary:LUMBRIDGE:EASY",
+     "diary:LUMBRIDGE:MEDIUM",
+     "diary:LUMBRIDGE:HARD",
+     "diary:LUMBRIDGE:ELITE",
+     "diary:MORYTANIA:EASY",
+     "diary:MORYTANIA:MEDIUM",
+     "diary:MORYTANIA:HARD",
+     "diary:MORYTANIA:ELITE",
+     "diary:VARROCK:EASY",
+     "diary:VARROCK:MEDIUM",
+     "diary:VARROCK:HARD",
+     "diary:VARROCK:ELITE",
+     "diary:WESTERN:EASY",
+     "diary:WESTERN:MEDIUM",
+     "diary:WESTERN:HARD",
+     "diary:WESTERN:ELITE",
+     "diary:WILDERNESS:EASY",
+     "diary:WILDERNESS:MEDIUM",
+     "diary:WILDERNESS:HARD",
+     "diary:WILDERNESS:ELITE"
+    ],
+    "Achievement diary cape (t)": [
+     "diary:ARDOUGNE:EASY",
+     "diary:ARDOUGNE:MEDIUM",
+     "diary:ARDOUGNE:HARD",
+     "diary:ARDOUGNE:ELITE",
+     "diary:DESERT:EASY",
+     "diary:DESERT:MEDIUM",
+     "diary:DESERT:HARD",
+     "diary:DESERT:ELITE",
+     "diary:FALADOR:EASY",
+     "diary:FALADOR:MEDIUM",
+     "diary:FALADOR:HARD",
+     "diary:FALADOR:ELITE",
+     "diary:FREMENNIK:EASY",
+     "diary:FREMENNIK:MEDIUM",
+     "diary:FREMENNIK:HARD",
+     "diary:FREMENNIK:ELITE",
+     "diary:KANDARIN:EASY",
+     "diary:KANDARIN:MEDIUM",
+     "diary:KANDARIN:HARD",
+     "diary:KANDARIN:ELITE",
+     "diary:KARAMJA:EASY",
+     "diary:KARAMJA:MEDIUM",
+     "diary:KARAMJA:HARD",
+     "diary:KARAMJA:ELITE",
+     "diary:KOUREND:EASY",
+     "diary:KOUREND:MEDIUM",
+     "diary:KOUREND:HARD",
+     "diary:KOUREND:ELITE",
+     "diary:LUMBRIDGE:EASY",
+     "diary:LUMBRIDGE:MEDIUM",
+     "diary:LUMBRIDGE:HARD",
+     "diary:LUMBRIDGE:ELITE",
+     "diary:MORYTANIA:EASY",
+     "diary:MORYTANIA:MEDIUM",
+     "diary:MORYTANIA:HARD",
+     "diary:MORYTANIA:ELITE",
+     "diary:VARROCK:EASY",
+     "diary:VARROCK:MEDIUM",
+     "diary:VARROCK:HARD",
+     "diary:VARROCK:ELITE",
+     "diary:WESTERN:EASY",
+     "diary:WESTERN:MEDIUM",
+     "diary:WESTERN:HARD",
+     "diary:WESTERN:ELITE",
+     "diary:WILDERNESS:EASY",
+     "diary:WILDERNESS:MEDIUM",
+     "diary:WILDERNESS:HARD",
+     "diary:WILDERNESS:ELITE",
+     "unknown:all quests"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Twiggy_O'Korn",
+   "quote": "If a player has completed all of the Achievement Diaries, they can purchase an Achievement diary cape",
+   "unsure": false,
+   "sources": {
+    "Achievement diary cape": "https://oldschool.runescape.wiki/w/Achievement_diary_cape"
+   },
+   "comment": "Trimmed variant needs every quest as well."
+  },
+  "Tyss": {
+   "req": [],
+   "wiki": "https://oldschool.runescape.wiki/w/Tyss",
+   "quote": "Players can speak to him to obtain Arceuus signets",
+   "unsure": false
+  },
+  "TzHaar-Hur-Lek's Ore and Gem Store": {
+   "req": [],
+   "wiki": "https://oldschool.runescape.wiki/w/TzHaar-Hur-Lek's_Ore_and_Gem_Store",
+   "quote": "If Karamja gloves 1 or better are equipped while trading with this shop, the prices of all items are reduced.",
+   "unsure": false,
+   "sources": {
+    "(Karamja gloves)": "https://oldschool.runescape.wiki/w/Karamja_gloves"
+   },
+   "comment": "Outer Mor Ul Rek: open to all.",
+   "notes": {
+    "(Karamja gloves)": [
+     "diary:KARAMJA:EASY"
+    ]
+   }
+  },
+  "TzHaar-Hur-Rin's Ore and Gem Store": {
+   "req": [
+    "unknown:Fire cape shown to the TzHaar-Ket guard (inner Mor Ul Rek)"
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/TzHaar-Hur-Rin's_Ore_and_Gem_Store",
+   "quote": "A fire cape is required to access the store.",
+   "unsure": false,
+   "sources": {
+    "(Karamja gloves)": "https://oldschool.runescape.wiki/w/Karamja_gloves"
+   },
+   "comment": "Karamja gloves 1 or better give the discount. The fire cape comes from the TzHaar Fight Cave (no quest/diary unlock). Other sources: req https://oldschool.runescape.wiki/w/Mor_Ul_Rek.",
+   "notes": {
+    "(Karamja gloves)": [
+     "diary:KARAMJA:EASY"
+    ]
+   }
+  },
+  "TzHaar-Hur-Tel's Equipment Store": {
+   "req": [],
+   "wiki": "https://oldschool.runescape.wiki/w/TzHaar-Hur-Tel's_Equipment_Store",
+   "quote": "If Karamja gloves 1 or better are equipped while trading with this shop, the prices of all items is reduced by around 13.3%.",
+   "unsure": false,
+   "sources": {
+    "(Karamja gloves)": "https://oldschool.runescape.wiki/w/Karamja_gloves"
+   },
+   "comment": "Outer Mor Ul Rek (the Mor Ul Rek page lists only Hur-Rin and Hur-Zal in the inner area). Other sources: req https://oldschool.runescape.wiki/w/Mor_Ul_Rek.",
+   "notes": {
+    "(Karamja gloves)": [
+     "diary:KARAMJA:EASY"
+    ]
+   }
+  },
+  "TzHaar-Hur-Zal's Equipment Store": {
+   "req": [
+    "unknown:Fire cape shown to the TzHaar-Ket guard (inner Mor Ul Rek)"
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/TzHaar-Hur-Zal's_Equipment_Store",
+   "quote": "A fire cape is required to access the inner part of the city where this store is located.",
+   "unsure": false,
+   "sources": {
+    "(Karamja gloves)": "https://oldschool.runescape.wiki/w/Karamja_gloves"
+   },
+   "comment": "Karamja gloves 1 or better give about 13.3% off. The fire cape comes from the TzHaar Fight Cave (no quest/diary unlock). Other sources: req https://oldschool.runescape.wiki/w/Mor_Ul_Rek.",
+   "notes": {
+    "(Karamja gloves)": [
+     "diary:KARAMJA:EASY"
+    ]
+   }
+  },
+  "TzHaar-Mej-Roh's Rune Store": {
+   "req": [],
+   "wiki": "https://oldschool.runescape.wiki/w/TzHaar-Mej-Roh's_Rune_Store",
+   "quote": "If Karamja gloves 1 or better are worn while trading with this store, the player will receive a discount",
+   "unsure": false,
+   "sources": {
+    "(Karamja gloves)": "https://oldschool.runescape.wiki/w/Karamja_gloves"
+   },
+   "comment": "Outer Mor Ul Rek: open to all.",
+   "notes": {
+    "(Karamja gloves)": [
+     "diary:KARAMJA:EASY"
+    ]
+   }
+  },
+  "Useful Supplies": {
+   "req": [
+    "unknown:during The Blood Moon Rises quest"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Useful_Supplies",
+   "quote": "a shop accessible from a chest during The Blood Moon Rises quest.",
+   "unsure": false,
+   "comment": "Quest-only supply chest (free items); the page gives no post-quest access."
+  },
+  "Vale Research Exchange": {
+   "req": [
+    "quest:VALE_TOTEMS"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Vale_Research_Exchange",
+   "quote": "After completing the quest the player can spend Vale Research Points in his shop Vale Research Exchange.",
+   "unsure": false,
+   "sources": {
+    "req": "https://oldschool.runescape.wiki/w/Ranulph"
+   },
+   "comment": "Quote from Ranulph's page; the quest is the Vale Totems miniquest."
+  },
+  "Velrak the explorer": {
+   "req": [],
+   "wiki": "https://oldschool.runescape.wiki/w/Velrak_the_explorer",
+   "quote": "He provides the player with the dusty key if talked to.",
+   "unsure": false,
+   "comment": "Velrak's cell is opened with the Jail key dropped by the Jailer."
+  },
+  "Vertida Sefalatis": {
+   "req": [
+    "quest:A_TASTE_OF_HOPE"
+   ],
+   "items": {
+    "Blisterwood flail": [
+     "quest:A_TASTE_OF_HOPE",
+     "unknown:crafted the blisterwood flail during Sins of the Father"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Vertida_Sefalatis",
+   "quote": "after crafting the blisterwood flail during Sins of the Father, you can buy additional flails from him",
+   "unsure": false,
+   "comment": "Ivandis flails after A Taste of Hope. Vertida is killed near the end of Sins of the Father and his role passes to Ivan Strom, so this seller is gone once Sins of the Father is done."
+  },
+  "Void Knights' Reward Options": {
+   "req": [],
+   "items": {
+    "Void knight mace": [
+     "skill:ATTACK:42",
+     "skill:STRENGTH:42",
+     "skill:DEFENCE:42",
+     "skill:HITPOINTS:42",
+     "skill:RANGED:42",
+     "skill:MAGIC:42",
+     "skill:PRAYER:22"
+    ],
+    "Void knight top": [
+     "skill:ATTACK:42",
+     "skill:STRENGTH:42",
+     "skill:DEFENCE:42",
+     "skill:HITPOINTS:42",
+     "skill:RANGED:42",
+     "skill:MAGIC:42",
+     "skill:PRAYER:22"
+    ],
+    "Void knight robe": [
+     "skill:ATTACK:42",
+     "skill:STRENGTH:42",
+     "skill:DEFENCE:42",
+     "skill:HITPOINTS:42",
+     "skill:RANGED:42",
+     "skill:MAGIC:42",
+     "skill:PRAYER:22"
+    ],
+    "Void knight gloves": [
+     "skill:ATTACK:42",
+     "skill:STRENGTH:42",
+     "skill:DEFENCE:42",
+     "skill:HITPOINTS:42",
+     "skill:RANGED:42",
+     "skill:MAGIC:42",
+     "skill:PRAYER:22"
+    ],
+    "Void mage helm": [
+     "skill:ATTACK:42",
+     "skill:STRENGTH:42",
+     "skill:DEFENCE:42",
+     "skill:HITPOINTS:42",
+     "skill:RANGED:42",
+     "skill:MAGIC:42",
+     "skill:PRAYER:22"
+    ],
+    "Void ranger helm": [
+     "skill:ATTACK:42",
+     "skill:STRENGTH:42",
+     "skill:DEFENCE:42",
+     "skill:HITPOINTS:42",
+     "skill:RANGED:42",
+     "skill:MAGIC:42",
+     "skill:PRAYER:22"
+    ],
+    "Void melee helm": [
+     "skill:ATTACK:42",
+     "skill:STRENGTH:42",
+     "skill:DEFENCE:42",
+     "skill:HITPOINTS:42",
+     "skill:RANGED:42",
+     "skill:MAGIC:42",
+     "skill:PRAYER:22"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Void_Knights'_Reward_Options",
+   "quote": "To buy or equip any of the items (besides the seal), a player must have 42 Attack, Strength, Defence, Hitpoints, Ranged, and Magic",
+   "unsure": false,
+   "sources": {
+    "Void knight top": "https://oldschool.runescape.wiki/w/Void_Knight_equipment"
+   },
+   "comment": "Quote from the Void Knight equipment page (continues: along with 22 Prayer); matches the shop table's Buy requirement column. Void seal has none. Paid in commendation points."
+  },
+  "Watson": {
+   "req": [],
+   "wiki": "https://oldschool.runescape.wiki/w/Watson",
+   "quote": "For a fee of 500 coins, one can buy a blueprint",
+   "unsure": false
+  },
+  "White Knight Armoury": {
+   "req": [
+    "quest:WANTED",
+    "unknown:White Knight rank Novice or higher (100 kill score)"
+   ],
+   "items": {
+    "White dagger": [
+     "quest:WANTED",
+     "unknown:White Knight rank Peon or higher (200 kill score)"
+    ],
+    "White shortsword": [
+     "quest:WANTED",
+     "unknown:White Knight rank Peon or higher (200 kill score)"
+    ],
+    "White med helm": [
+     "quest:WANTED",
+     "unknown:White Knight rank Page or higher (300 kill score)"
+    ],
+    "White plateskirt": [
+     "quest:WANTED",
+     "unknown:White Knight rank Page or higher (300 kill score)"
+    ],
+    "White sq shield": [
+     "quest:WANTED",
+     "unknown:White Knight rank Page or higher (300 kill score)"
+    ],
+    "White mace": [
+     "quest:WANTED",
+     "unknown:White Knight rank Noble or higher (500 kill score)"
+    ],
+    "White magic staff": [
+     "quest:WANTED",
+     "unknown:White Knight rank Noble or higher (500 kill score)"
+    ],
+    "White longsword": [
+     "quest:WANTED",
+     "unknown:White Knight rank Noble or higher (500 kill score)"
+    ],
+    "White full helm": [
+     "quest:WANTED",
+     "unknown:White Knight rank Adept or higher (800 kill score)"
+    ],
+    "White platebody": [
+     "quest:WANTED",
+     "unknown:White Knight rank Adept or higher (800 kill score)"
+    ],
+    "White kiteshield": [
+     "quest:WANTED",
+     "unknown:White Knight rank Adept or higher (800 kill score)"
+    ],
+    "White boots": [
+     "quest:WANTED",
+     "unknown:White Knight rank Adept or higher (800 kill score)"
+    ],
+    "White gloves": [
+     "quest:WANTED",
+     "unknown:White Knight rank Adept or higher (800 kill score)"
+    ],
+    "White 2h sword": [
+     "quest:WANTED",
+     "unknown:White Knight rank Master or higher (1300 kill score)"
+    ],
+    "White halberd": [
+     "quest:WANTED",
+     "unknown:White Knight rank Master or higher (1300 kill score)"
+    ],
+    "White scimitar": [
+     "quest:WANTED",
+     "unknown:White Knight rank Master or higher (1300 kill score)"
+    ],
+    "White warhammer": [
+     "quest:WANTED",
+     "unknown:White Knight rank Master or higher (1300 kill score)"
+    ],
+    "White battleaxe": [
+     "quest:WANTED",
+     "unknown:White Knight rank Master or higher (1300 kill score)"
+    ],
+    "White claws": [
+     "quest:WANTED",
+     "unknown:White Knight rank Master or higher (1300 kill score)"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/White_Knight_Armoury",
+   "quote": "It requires completion of the Wanted! quest to access",
+   "unsure": false,
+   "comment": "Stock depends on the White Knight kill-score rank (table on the page); a player demoted to no rank cannot buy anything. Ranks are cumulative. Every rank tab lists all 21 items, with stock=0 for items above that rank, which is why the lower-rank examples show Page items.",
+   "notes": {
+    "(Novice)": [
+     "unknown:White Knight rank Novice or higher (100 kill score)"
+    ],
+    "(Peon)": [
+     "unknown:White Knight rank Peon or higher (200 kill score)"
+    ],
+    "(Page)": [
+     "unknown:White Knight rank Page or higher (300 kill score)"
+    ],
+    "(Noble)": [
+     "unknown:White Knight rank Noble or higher (500 kill score)"
+    ],
+    "(Adept)": [
+     "unknown:White Knight rank Adept or higher (800 kill score)"
+    ],
+    "(Master)": [
+     "unknown:White Knight rank Master or higher (1300 kill score)"
+    ]
+   }
+  },
+  "Wilfred": {
+   "req": [],
+   "items": {
+    "Woodcutting cape": [
+     "skill:WOODCUTTING:99"
+    ],
+    "Woodcut. cape(t)": [
+     "skill:WOODCUTTING:99"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Wilfred",
+   "quote": "Members who have achieved 99 Woodcutting can purchase a Woodcutting cape",
+   "unsure": false
+  },
+  "Wine Shop.": {
+   "req": [],
+   "items": {
+    "Jug of vinegar": [
+     "any:quest:RAG_AND_BONE_MAN_I|unknown:Rag and Bone Man I started"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Wine_Shop.",
+   "quote": "The jug of vinegar can only be bought after starting the Rag and Bone Man I quest.",
+   "unsure": false,
+   "sources": {
+    "Jug of vinegar": "https://oldschool.runescape.wiki/w/Jug_of_vinegar"
+   }
+  },
+  "Wise Old Man": {
+   "req": [],
+   "items": {
+    "Quest point cape": [
+     "unknown:all quests completed"
+    ],
+    "Quest point cape (t)": [
+     "unknown:all quests completed",
+     "diary:ARDOUGNE:EASY",
+     "diary:ARDOUGNE:MEDIUM",
+     "diary:ARDOUGNE:HARD",
+     "diary:ARDOUGNE:ELITE",
+     "diary:DESERT:EASY",
+     "diary:DESERT:MEDIUM",
+     "diary:DESERT:HARD",
+     "diary:DESERT:ELITE",
+     "diary:FALADOR:EASY",
+     "diary:FALADOR:MEDIUM",
+     "diary:FALADOR:HARD",
+     "diary:FALADOR:ELITE",
+     "diary:FREMENNIK:EASY",
+     "diary:FREMENNIK:MEDIUM",
+     "diary:FREMENNIK:HARD",
+     "diary:FREMENNIK:ELITE",
+     "diary:KANDARIN:EASY",
+     "diary:KANDARIN:MEDIUM",
+     "diary:KANDARIN:HARD",
+     "diary:KANDARIN:ELITE",
+     "diary:KARAMJA:EASY",
+     "diary:KARAMJA:MEDIUM",
+     "diary:KARAMJA:HARD",
+     "diary:KARAMJA:ELITE",
+     "diary:KOUREND:EASY",
+     "diary:KOUREND:MEDIUM",
+     "diary:KOUREND:HARD",
+     "diary:KOUREND:ELITE",
+     "diary:LUMBRIDGE:EASY",
+     "diary:LUMBRIDGE:MEDIUM",
+     "diary:LUMBRIDGE:HARD",
+     "diary:LUMBRIDGE:ELITE",
+     "diary:MORYTANIA:EASY",
+     "diary:MORYTANIA:MEDIUM",
+     "diary:MORYTANIA:HARD",
+     "diary:MORYTANIA:ELITE",
+     "diary:VARROCK:EASY",
+     "diary:VARROCK:MEDIUM",
+     "diary:VARROCK:HARD",
+     "diary:VARROCK:ELITE",
+     "diary:WESTERN:EASY",
+     "diary:WESTERN:MEDIUM",
+     "diary:WESTERN:HARD",
+     "diary:WESTERN:ELITE",
+     "diary:WILDERNESS:EASY",
+     "diary:WILDERNESS:MEDIUM",
+     "diary:WILDERNESS:HARD",
+     "diary:WILDERNESS:ELITE"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Wise_Old_Man",
+   "quote": "he sells the quest point cape and the quest point hood for 99,000 coins once all quests have been completed",
+   "sources": {
+    "Quest point cape (t)": "https://oldschool.runescape.wiki/w/Quest_point_cape"
+   },
+   "unsure": false,
+   "comment": "Quest point cape page: the quest point cape (t) requires completion of all Achievement Diaries."
+  },
+  "Worm Tongue's Wares": {
+   "req": [],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Worm_Tongue's_Wares",
+   "quote": "Items can only be purchased using Termites.",
+   "unsure": false,
+   "comment": "The Colossal Wyrm Agility Course page lists no requirement; termites are the currency."
+  },
+  "Yadech Strongarm": {
+   "req": [],
+   "items": {
+    "Strength cape": [
+     "skill:STRENGTH:99"
+    ],
+    "Strength cape(t)": [
+     "skill:STRENGTH:99"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Yadech_Strongarm",
+   "quote": "In place of Sloane, he will sell the Strength cape to those who have reached 99 Strength.",
+   "unsure": false,
+   "sources": {
+    "req": "https://oldschool.runescape.wiki/w/Warriors'_Guild"
+   },
+   "comment": "He is in the Warriors' Guild (Attack+Strength 130 or 99 in either); 99 Strength meets that. Trimmed cape listed with the same 99 rule per the task; the Wiki says the trimmed variant is given instead when the player has more than one 99."
+  },
+  "Yanni Salika": {
+   "req": [
+    "quest:SHILO_VILLAGE"
+   ],
+   "items": {
+    "Steel key ring": [
+     "quest:ONE_SMALL_FAVOUR",
+     "unknown:One Small Favour antique lamps used"
+    ]
+   },
+   "wiki": "https://oldschool.runescape.wiki/w/Yanni_Salika",
+   "quote": "is a small village in southern Karamja, accessible after completing the Shilo Village quest.",
+   "sources": {
+    "Steel key ring": "https://oldschool.runescape.wiki/w/Steel_key_ring",
+    "(Shilo Village access)": "https://oldschool.runescape.wiki/w/Shilo_Village_(location)"
+   },
+   "unsure": false,
+   "comment": "Yanni is in Shilo Village. Beads of the Dead and Bone key are only resold if the player sold theirs. Steel key ring page: Yanni only sells it after the One Small Favour antique lamps are used."
+  },
+  "Zenkog": {
+   "req": [
+    "quest:DEATH_TO_THE_DORGESHUUN"
+   ],
+   "items": {},
+   "wiki": "https://oldschool.runescape.wiki/w/Zenkog",
+   "quote": "It can only be accessed after completion of the Death to the Dorgeshuun quest.",
+   "unsure": false,
+   "comment": "Quote is from the Dorgesh-Kaan page; Zenkog's stall is in the Dorgesh-Kaan market.",
+   "sources": {
+    "Dorgesh-Kaan access": "https://oldschool.runescape.wiki/w/Dorgesh-Kaan"
+   }
+  }
+ }
+}

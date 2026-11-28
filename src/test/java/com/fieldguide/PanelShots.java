@@ -58,6 +58,12 @@ public class PanelShots
 		}
 
 		@Override
+		public Access access()
+		{
+			return Access.NONE;
+		}
+
+		@Override
 		public boolean dimMembers()
 		{
 			return true;

@@ -31,7 +31,7 @@ REPORT = TOOLS / "coverage-report.md"
 META = CACHE / "meta.json"
 TOOL = "wiki_data.py"
 PAGE = 5000  # Bucket rows per request (checked: limit(5000) returns 5000 rows; storeline pages to its 6,400)
-SCHEMA = 1
+SCHEMA = 2
 SOURCE = "Old School RuneScape Wiki (oldschool.runescape.wiki), CC BY-NC-SA 3.0"
 
 DATASETS = {
@@ -997,7 +997,88 @@ def build_locations(raw, stats, npcs, npc_index):
                                               "infobox location text only (no coordinates)"] += 1
 
 
-def build_shops(raw, stats, items, npcs, npc_index):
+# --- Shop requirements --------------------------------------------------------------------------------------
+# What a player needs before a shop sells them something, and which conditions give a cheaper price. The Wiki's
+# Bucket tables don't have this, so it is hand-curated in tools/shop-rules.json, each shop with the Wiki page and
+# quote it comes from. A rule names its requirements as strings:
+#   quest:<ENUM>            a quest or miniquest finished (RuneLite's Quest constant)
+#   skill:<SKILL>:<level>   a real skill level
+#   diary:<REGION>:<TIER>   an achievement diary tier, its reward claimed
+#   count:<n>:<a>,<b>,...   at least n of the listed requirements
+#   any:<a>|<b>|...         any one of them
+#   unknown:<why>           a real requirement the plugin can't check (minigame ranks, all music tracks)
+RULES = TOOLS / "shop-rules.json"
+DIARY_TIERS = ("EASY", "MEDIUM", "HARD", "ELITE")
+# Each diary tier's reward varbit (RuneLite's gameval VarbitID *_REWARD, as Quest Helper reads them): 1 once claimed.
+DIARY_VARBITS = {
+    "ARDOUGNE": (4499, 4500, 4501, 4502), "DESERT": (4523, 4524, 4525, 4526), "FALADOR": (4503, 4504, 4505, 4506),
+    "FREMENNIK": (4531, 4532, 4533, 4534), "KANDARIN": (4515, 4516, 4517, 4518), "KARAMJA": (3577, 3598, 3610, 4567),
+    "KOUREND": (7929, 7930, 7931, 7932), "LUMBRIDGE": (4535, 4536, 4537, 4538), "MORYTANIA": (4527, 4528, 4529, 4530),
+    "VARROCK": (4519, 4520, 4521, 4522), "WESTERN": (4511, 4512, 4513, 4514), "WILDERNESS": (4507, 4508, 4509, 4510),
+}
+SKILLS = {"ATTACK", "DEFENCE", "STRENGTH", "HITPOINTS", "RANGED", "PRAYER", "MAGIC", "COOKING", "WOODCUTTING",
+          "FLETCHING", "FISHING", "FIREMAKING", "CRAFTING", "SMITHING", "MINING", "HERBLORE", "AGILITY", "THIEVING",
+          "SLAYER", "FARMING", "RUNECRAFT", "HUNTER", "CONSTRUCTION", "SAILING"}
+
+
+def load_rules(path=RULES):
+    """The curated shop rules by seller page, or none when the file is missing."""
+    return json.loads(path.read_text(encoding="utf-8")).get("shops", {}) if path.exists() else {}
+
+
+class Requirements:
+    """The snapshot's reqs table. Each requirement string is parsed once; composites refer to their parts by index."""
+
+    def __init__(self):
+        self.records, self.index = [], {}
+
+    def _add(self, key, record):
+        if key not in self.index:
+            self.index[key] = len(self.records)
+            self.records.append(record)
+        return self.index[key]
+
+    def ref(self, text):
+        """The index of one requirement string; a malformed string is a ValueError."""
+        text = text.strip()
+        if text in self.index:
+            return self.index[text]
+        kind, _, rest = text.partition(":")
+        if kind == "quest" and re.fullmatch(r"[A-Z0-9_]+", rest):
+            return self._add(text, {"k": "quest", "q": rest})
+        if kind == "skill":
+            skill, _, level = rest.partition(":")
+            if skill in SKILLS and level.isdigit() and 1 <= int(level) <= 99:
+                return self._add(text, {"k": "skill", "s": skill, "l": int(level)})
+        if kind == "diary":
+            region, _, tier = rest.partition(":")
+            if region in DIARY_VARBITS and tier in DIARY_TIERS:
+                return self._add(text, {"k": "diary", "r": region, "t": tier,
+                                        "vb": DIARY_VARBITS[region][DIARY_TIERS.index(tier)]})
+        if kind == "count":
+            n, _, parts = rest.partition(":")
+            members = [self.ref(part) for part in parts.split(",") if part.strip()]
+            if n.isdigit() and 0 < int(n) <= len(members):
+                return self._add(text, {"k": "count", "n": int(n), "of": members})
+        if kind == "any":
+            members = [self.ref(part) for part in rest.split("|") if part.strip()]
+            if members:
+                return self._add(text, {"k": "any", "of": members})
+        if kind == "unknown" and rest.strip():
+            return self._add(text, {"k": "unknown", "why": rest.strip()})
+        raise ValueError(f"malformed shop requirement {text!r}")
+
+    def all_of(self, texts):
+        """One index for a list of requirements that are all needed, or -1 for none."""
+        texts = sorted({t.strip() for t in texts if t and t.strip()})
+        if not texts:
+            return -1
+        if len(texts) == 1:
+            return self.ref(texts[0])
+        return self._add("all:" + "&".join(texts), {"k": "all", "of": [self.ref(t) for t in texts]})
+
+
+def build_shops(raw, stats, items, npcs, npc_index, rules=None, reqs=None):
     stats.fetched["stock"] = len(raw["storeline"])
     categories = raw["categories-sellers"]
     infos = collections.defaultdict(list)
@@ -1048,6 +1129,8 @@ def build_shops(raw, stats, items, npcs, npc_index):
 
     shops, stock = [], []
     currency_cache = {}
+    rules = {} if rules is None else rules
+    reqs = Requirements() if reqs is None else reqs
 
     def currency_index(name):
         if name not in currency_cache:
@@ -1108,7 +1191,11 @@ def build_shops(raw, stats, items, npcs, npc_index):
                 len(set(r for r in regions if r))
         record["places"] = places(seller, shop_infos, rows, maps.get(seller, []), npcs, owner, stats,
                                   raw.get("pages-shops", {}).get(seller), region_for)
-        record["req"] = []
+        rule = rules.get(seller)
+        if rule is None:
+            stats.review["shops without a curated rule in tools/shop-rules.json (no requirement assumed)"][seller] += 1
+            rule = {}
+        record["req"] = [reqs.ref(text) for text in rule.get("req") or []]
         shop_index = len(shops)
         shops.append(record)
         groups = collections.OrderedDict()
@@ -1148,7 +1235,8 @@ def build_shops(raw, stats, items, npcs, npc_index):
                     notes.append(text)
             delta = number(primary["row"].get("store_delta"))
             stock.append([shop_index, item, primary["price"], -1 if currency is None else currency,
-                          primary["stock"], delta if delta is not None else 0, "; ".join(notes)])
+                          primary["stock"], delta if delta is not None else 0, "; ".join(notes),
+                          offers(seller, rule, item, variants, currency_index, reqs, items, stats)])
             stats.join("stock item -> item with ids", items.has_ids(item))
             stats.join("stock item -> item infobox (not a stub)", not items.records[item].get("stub"))
             if not items.has_ids(item):
@@ -1156,7 +1244,35 @@ def build_shops(raw, stats, items, npcs, npc_index):
     stats.kept["shops"] = len(shops)
     stats.kept["stock"] = len(stock)
     stats.dropped["shops"]["no stock row left after the rules above"] = len(seller_rows) - len(shops)
+    stats.counts["shop requirements"] = len(reqs.records)
     return shops, stock
+
+
+def offers(seller, rule, item, variants, currency_index, reqs, items, stats):
+    """A stock row's prices and what each needs: [[price, currency, req], ...], req -1 for none. The player pays
+    the cheapest one they meet, and the shop doesn't sell it to them when they meet none. Empty when the row has one
+    price that needs nothing beyond the shop. A note the rules don't name is an unknown requirement, so an
+    unreviewed discount is never assumed."""
+    item_req = (rule.get("items") or {}).get(items.records[item]["n"]) or []
+    notes = rule.get("notes") or {}
+    found, currencies = [], set()
+    for row in variants:
+        if row["notes"] and row["notes"] not in notes:
+            stats.review["shop notes without a curated rule (an unknown requirement)"][
+                f"{seller}: {row['notes']}"] += 1
+            note_req = [f"unknown:{row['notes']} (not reviewed)"]
+        else:
+            note_req = (notes.get(row["notes"]) or []) if row["notes"] else []
+        currency = currency_index(row["currency"])
+        currencies.add(row["currency"] if currency is None else currency)
+        offer = [row["price"], -1 if currency is None else currency, reqs.all_of(item_req + note_req)]
+        if offer not in found:
+            found.append(offer)
+    if len(currencies) > 1 and any(o[1] == -1 for o in found):
+        stats.review["stock rows priced in several currencies that aren't items (first kept)"][seller] += 1
+        first = found[0][1]
+        found = [o for o in found if o[1] == first]
+    return [] if len(found) == 1 and found[0][2] == -1 else found
 
 
 def no_region(version):
@@ -1523,14 +1639,15 @@ def build_gather(raw, stats, items, npcs, npc_index, drops):
     return gather
 
 
-def build(raw, generated):
-    """The snapshot dict and the build statistics, from the raw downloads."""
+def build(raw, generated, rules=None):
+    """The snapshot dict and the build statistics, from the raw downloads and the shop rules (none by default)."""
     stats = Stats()
     items = build_items(raw, stats)
     drop_sources = {norm_name(r["page_name"]) for r in raw["dropsline"]}
     npcs, npc_index = build_npcs(raw, stats, drop_sources)
     build_locations(raw, stats, npcs, npc_index)
-    shops, stock = build_shops(raw, stats, items, npcs, npc_index)
+    reqs = Requirements()
+    shops, stock = build_shops(raw, stats, items, npcs, npc_index, rules or {}, reqs)
     recipes = build_recipes(raw, stats, items)
     drops = build_drops(raw, stats, items, npc_index, npcs)
     match_drop_versions(npcs, drops)
@@ -1543,7 +1660,8 @@ def build(raw, generated):
         if SUSPICIOUS.search(page):
             stats.review["drop sources whose name suggests another game mode (kept)"][page] += 1
     snapshot = {"schema": SCHEMA, "generated": generated, "source": SOURCE, "items": records, "npcs": npcs,
-                "shops": shops, "stock": stock, "recipes": recipes, "drops": drops, "gather": gather}
+                "shops": shops, "stock": stock, "reqs": reqs.records, "recipes": recipes, "drops": drops,
+                "gather": gather}
     return snapshot, stats
 
 
@@ -1577,6 +1695,9 @@ def sort_stubs(items, stock, recipes, drops, gather=()):
         row[1] = remap[row[1]]
         if row[3] >= 0:
             row[3] = remap[row[3]]
+        for offer in row[7] if len(row) > 7 else ():
+            if offer[1] >= 0:
+                offer[1] = remap[offer[1]]
     for recipe in recipes:
         recipe["out"][0] = remap[recipe["out"][0]]
         for material in recipe.get("mat", []):
@@ -1610,7 +1731,8 @@ def check(snapshot):
         elif isinstance(value, list):
             for i, v in enumerate(value):
                 empty_values(v, f"{where}[{i}]")
-    for key in ("schema", "generated", "source", "items", "npcs", "shops", "stock", "recipes", "drops", "gather"):
+    for key in ("schema", "generated", "source", "items", "npcs", "shops", "stock", "reqs", "recipes", "drops",
+                "gather"):
         if key not in snapshot:
             problems.append(f"missing top-level key {key}")
     for i, item in enumerate(items):
@@ -1645,18 +1767,31 @@ def check(snapshot):
         empty_values(shop, f"shops[{i}]")
         if "region" in shop:
             problems.append(f"shops[{i}] has a shop-level region (it belongs on each place)")
-        if shop.get("req") != []:
-            problems.append(f"shops[{i}].req is not []")
+        if not isinstance(shop.get("req"), list) or any(
+                not 0 <= r < len(snapshot.get("reqs", [])) for r in shop["req"]):
+            problems.append(f"shops[{i}].req is not a list of requirement indexes")
         if "owner" in shop and not 0 <= shop["owner"] < len(npcs):
             problems.append(f"shops[{i}].owner out of range")
 
     def item_ref(value, where):
         if not isinstance(value, int) or not 0 <= value < len(items):
             problems.append(f"{where}: item index {value!r} out of range")
+    reqs = snapshot.get("reqs", [])
+    for i, req in enumerate(reqs):
+        kind = req.get("k")
+        if kind not in ("quest", "skill", "diary", "count", "any", "all", "unknown"):
+            problems.append(f"reqs[{i}] has kind {kind!r}")
+        if any(not 0 <= part < i for part in req.get("of", [])):
+            problems.append(f"reqs[{i}] refers to a requirement that isn't before it")
     for i, row in enumerate(snapshot["stock"]):
-        if len(row) != 7:
+        if len(row) != 8:
             problems.append(f"stock[{i}] has {len(row)} fields")
             continue
+        for offer in row[7]:
+            if len(offer) != 3 or not isinstance(offer[0], int) or not -1 <= offer[2] < len(reqs):
+                problems.append(f"stock[{i}] has a bad offer {offer!r}")
+            elif offer[1] != -1:
+                item_ref(offer[1], f"stock[{i}] offer currency")
         if not 0 <= row[0] < len(shops):
             problems.append(f"stock[{i}] shop index out of range")
         item_ref(row[1], f"stock[{i}]")
@@ -2027,7 +2162,7 @@ def main():
     start = time.monotonic()
     meta = load_meta()
     generated = max((v["retrieved"] for v in meta.values() if "retrieved" in v), default="")
-    snapshot, stats = build(raw, generated)
+    snapshot, stats = build(raw, generated, load_rules())
     problems = check(snapshot)
     if problems:
         raise SystemExit("Snapshot failed its integrity check:\n  " + "\n  ".join(problems[:50]))

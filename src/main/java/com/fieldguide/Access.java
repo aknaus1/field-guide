@@ -1,0 +1,444 @@
+package com.fieldguide;
+
+import com.fieldguide.GuideData.Req;
+import com.fieldguide.GuideData.Shop;
+import com.fieldguide.GuideData.Stock;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import net.runelite.api.Client;
+import net.runelite.api.Quest;
+import net.runelite.api.QuestState;
+import net.runelite.api.Skill;
+
+/**
+ * What the player has done that shops ask for (finished quests, real skill levels, claimed diary rewards) and what
+ * that opens: whether a shop sells a row to them, and at which of its prices. A requirement is met, unmet, or
+ * unknown: one the plugin can't check, or any while the account's progress hasn't been read yet. Unknown is never
+ * treated as met. Immutable, so pages on the EDT and messages on the client thread share one.
+ */
+final class Access
+{
+	/** No account read yet: every requirement is unknown. */
+	static final Access NONE = new Access(false, Collections.emptySet(), Collections.emptyMap(), Collections.emptySet());
+
+	private static final Map<String, String> REGIONS = new HashMap<>();
+
+	static
+	{
+		REGIONS.put("LUMBRIDGE", "Lumbridge & Draynor");
+		REGIONS.put("WESTERN", "Western Provinces");
+		REGIONS.put("KOUREND", "Kourend & Kebos");
+	}
+
+	/** Whether this account's progress has been read (now, or at its last login). */
+	final boolean known;
+	private final Set<String> quests;
+	private final Map<String, Integer> skills;
+	private final Set<Integer> varbits;
+
+	private Access(boolean known, Set<String> quests, Map<String, Integer> skills, Set<Integer> varbits)
+	{
+		this.known = known;
+		this.quests = quests;
+		this.skills = skills;
+		this.varbits = varbits;
+	}
+
+	/** Reads what the snapshot's requirements ask about. Client thread, logged in. */
+	static Access read(Client client, GuideData data)
+	{
+		Set<String> quests = new TreeSet<>();
+		Map<String, Integer> skills = new TreeMap<>();
+		Set<Integer> varbits = new TreeSet<>();
+		for (Req req : data.reqs)
+		{
+			if ("quest".equals(req.kind))
+			{
+				Quest quest = quest(req.quest);
+				if (quest != null && quest.getState(client) == QuestState.FINISHED)
+				{
+					quests.add(req.quest);
+				}
+			}
+			else if ("skill".equals(req.kind))
+			{
+				Skill skill = skill(req.skill);
+				if (skill != null)
+				{
+					skills.put(req.skill, client.getRealSkillLevel(skill));
+				}
+			}
+			else if ("diary".equals(req.kind) && client.getVarbitValue(req.varbit) >= 1)
+			{
+				varbits.add(req.varbit);
+			}
+		}
+		return new Access(true, quests, skills, varbits);
+	}
+
+	/** As saved per account: "q=A,B;s=ATTACK:99,...;v=4537,...". */
+	String save()
+	{
+		List<String> levels = new ArrayList<>();
+		skills.forEach((skill, level) -> levels.add(skill + ":" + level));
+		return "q=" + String.join(",", quests) + ";s=" + String.join(",", levels) + ";v="
+			+ String.join(",", varbits.stream().map(String::valueOf).toArray(String[]::new));
+	}
+
+	/** An account's saved progress; {@link #NONE} when there is none or it can't be read. */
+	static Access load(String saved)
+	{
+		if (saved == null || !saved.startsWith("q="))
+		{
+			return NONE;
+		}
+		Set<String> quests = new TreeSet<>();
+		Map<String, Integer> skills = new TreeMap<>();
+		Set<Integer> varbits = new TreeSet<>();
+		try
+		{
+			for (String part : saved.split(";"))
+			{
+				String[] kv = part.split("=", 2);
+				for (String value : kv.length < 2 || kv[1].isEmpty() ? new String[0] : kv[1].split(","))
+				{
+					if (kv[0].equals("q"))
+					{
+						quests.add(value);
+					}
+					else if (kv[0].equals("s"))
+					{
+						String[] level = value.split(":");
+						skills.put(level[0], Integer.parseInt(level[1]));
+					}
+					else if (kv[0].equals("v"))
+					{
+						varbits.add(Integer.parseInt(value));
+					}
+				}
+			}
+		}
+		catch (RuntimeException e)
+		{
+			return NONE;
+		}
+		return new Access(true, quests, skills, varbits);
+	}
+
+	@Override
+	public boolean equals(Object o)
+	{
+		if (!(o instanceof Access))
+		{
+			return false;
+		}
+		Access other = (Access) o;
+		return known == other.known && quests.equals(other.quests) && skills.equals(other.skills)
+			&& varbits.equals(other.varbits);
+	}
+
+	@Override
+	public int hashCode()
+	{
+		return save().hashCode() * 31 + (known ? 1 : 0);
+	}
+
+	/** Whether the player meets a requirement: TRUE, FALSE, or null when it can't be checked or isn't known yet. */
+	Boolean meets(GuideData data, int index)
+	{
+		if (index < 0)
+		{
+			return Boolean.TRUE;
+		}
+		Req req = data.reqs[index];
+		switch (req.kind)
+		{
+			case "quest":
+				return !known || quest(req.quest) == null ? null : quests.contains(req.quest);
+			case "skill":
+				Integer level = skills.get(req.skill);
+				return !known || level == null ? null : level >= req.level;
+			case "diary":
+				return !known ? null : varbits.contains(req.varbit);
+			case "all":
+			case "any":
+			case "count":
+				int met = 0;
+				int unsure = 0;
+				for (int part : req.of)
+				{
+					Boolean answer = meets(data, part);
+					met += Boolean.TRUE.equals(answer) ? 1 : 0;
+					unsure += answer == null ? 1 : 0;
+				}
+				int needed = req.kind.equals("all") ? req.of.length : req.kind.equals("any") ? 1 : req.count;
+				return met >= needed ? Boolean.TRUE : met + unsure >= needed ? null : Boolean.FALSE;
+			default:
+				return null;
+		}
+	}
+
+	/** A requirement as a player reads it: "Lunar Diplomacy", "99 Attack", "Lumbridge & Draynor hard diary". */
+	static String text(GuideData data, int index)
+	{
+		Req req = data.reqs[index];
+		switch (req.kind)
+		{
+			case "quest":
+				Quest quest = quest(req.quest);
+				return quest != null ? quest.getName() : req.quest;
+			case "skill":
+				return req.level + " " + title(req.skill);
+			case "diary":
+				return REGIONS.getOrDefault(req.region, title(req.region)) + " " + req.tier.toLowerCase(Locale.ROOT)
+					+ " diary";
+			case "count":
+				String parent = parentQuest(data, req.of);
+				return parent != null ? req.count + " " + parent + " subquest" + (req.count == 1 ? "" : "s")
+					: req.count + " of " + join(data, req.of, ", ");
+			case "any":
+				return join(data, req.of, " or ");
+			case "all":
+				return join(data, req.of, ", ");
+			default:
+				return req.why;
+		}
+	}
+
+	/** What the player still needs of a requirement: the parts of an "all" they haven't met, or the whole. */
+	String missing(GuideData data, int index)
+	{
+		Req req = data.reqs[index];
+		if (!"all".equals(req.kind))
+		{
+			return text(data, index);
+		}
+		List<String> parts = new ArrayList<>();
+		for (int part : req.of)
+		{
+			if (!Boolean.TRUE.equals(meets(data, part)))
+			{
+				parts.add(missing(data, part));
+			}
+		}
+		return String.join(", ", parts);
+	}
+
+	/** Whether a stock row sells to the player, and at which price. */
+	enum Status
+	{
+		/** On sale to them. */
+		OPEN,
+		/** They don't meet what the shop or row needs. */
+		LOCKED,
+		/** It needs something not known yet (logged out, never seen) or not checkable. */
+		UNKNOWN
+	}
+
+	/** A stock row for this player: its status, the price they pay, and what it needs or what cheapens it. */
+	static final class Offer
+	{
+		final Status status;
+		final int price;
+		final int currency;
+		/** While locked or unknown: what is missing. Open at a discount: the requirement that gives it. Else null. */
+		final String reason;
+		/** Whether a cheaper price applies than the row's highest. */
+		final boolean discounted;
+
+		Offer(Status status, int price, int currency, String reason, boolean discounted)
+		{
+			this.status = status;
+			this.price = price;
+			this.currency = currency;
+			this.reason = reason;
+			this.discounted = discounted;
+		}
+	}
+
+	/** The row's offer for this player. */
+	Offer offer(GuideData data, Stock stock)
+	{
+		Shop shop = data.shops[stock.shop];
+		List<String> missing = new ArrayList<>();
+		boolean unsure = false;
+		for (int req : shop.req)
+		{
+			Boolean answer = meets(data, req);
+			if (!Boolean.TRUE.equals(answer))
+			{
+				missing.add(missing(data, req));
+				unsure |= answer == null;
+			}
+		}
+		int[][] offers = stock.offers.length == 0 ? new int[][]{{stock.price, stock.currency, -1}} : stock.offers;
+		int[] best = null;
+		int highest = 0;
+		Set<String> rowMissing = new HashSet<>();
+		boolean rowUnsure = false;
+		List<String> rowOrder = new ArrayList<>();
+		for (int[] offer : offers)
+		{
+			highest = Math.max(highest, offer[0]);
+			Boolean answer = meets(data, offer[2]);
+			if (Boolean.TRUE.equals(answer))
+			{
+				if (best == null || offer[0] < best[0])
+				{
+					best = offer;
+				}
+			}
+			else
+			{
+				rowUnsure |= answer == null;
+				String need = missing(data, offer[2]);
+				if (rowMissing.add(need))
+				{
+					rowOrder.add(need);
+				}
+			}
+		}
+		if (best == null)
+		{
+			// The cheapest requirement isn't always the easiest; show the first, as the Wiki lists them.
+			missing.add(rowOrder.isEmpty() ? "" : rowOrder.get(0));
+			unsure |= rowUnsure;
+		}
+		if (!missing.isEmpty())
+		{
+			int[] shown = best != null ? best : offers[0];
+			return new Offer(unsure ? Status.UNKNOWN : Status.LOCKED, shown[0], shown[1], String.join("; ", missing),
+				false);
+		}
+		boolean discounted = best[0] < highest;
+		return new Offer(Status.OPEN, best[0], best[1], discounted && best[2] >= 0 ? text(data, best[2]) : null,
+			discounted);
+	}
+
+	/**
+	 * What shops sell this player, for another plugin: {"version": 1, "known": whether progress has been read,
+	 * "coins": {item id: cheapest coin price}, "other": {item id: "90,000 Tokkul"} for items no open coin row sells}.
+	 * Every id of an item record is listed. Only plain JDK types, as plugins don't share classes.
+	 */
+	Map<String, Object> payload(GuideData data)
+	{
+		int coinsItem = data.itemForId(995);
+		Map<Integer, Integer> coins = new HashMap<>();
+		Map<Integer, int[]> other = new HashMap<>();
+		Map<Integer, String> otherName = new HashMap<>();
+		for (Stock stock : data.stock)
+		{
+			Offer offer = offer(data, stock);
+			int[] ids = data.items[stock.item].ids;
+			if (offer.status != Status.OPEN || ids == null)
+			{
+				continue;
+			}
+			for (int id : ids)
+			{
+				if (offer.currency == coinsItem && coinsItem >= 0)
+				{
+					coins.merge(id, offer.price, Math::min);
+				}
+				else if (!other.containsKey(id) || other.get(id)[0] > offer.price)
+				{
+					other.put(id, new int[]{offer.price});
+					otherName.put(id, String.format(Locale.ROOT, "%,d %s", offer.price, currencyName(data, stock, offer)));
+				}
+			}
+		}
+		Map<Integer, String> others = new HashMap<>();
+		otherName.forEach((id, name) ->
+		{
+			if (!coins.containsKey(id))
+			{
+				others.put(id, name);
+			}
+		});
+		Map<String, Object> payload = new HashMap<>();
+		payload.put("version", 1);
+		payload.put("known", known);
+		payload.put("coins", coins);
+		payload.put("other", others);
+		return payload;
+	}
+
+	/** An offer's currency name: its item's, or the row's own, named first in its notes. */
+	static String currencyName(GuideData data, Stock stock, Offer offer)
+	{
+		if (offer.currency >= 0)
+		{
+			return data.items[offer.currency].name;
+		}
+		int split = stock.notes.indexOf("; ");
+		return split < 0 ? stock.notes : stock.notes.substring(0, split);
+	}
+
+	/** The quest every part is a subquest of ("Recipe for Disaster - Pirate Pete"), or null. */
+	private static String parentQuest(GuideData data, int[] parts)
+	{
+		String parent = null;
+		for (int part : parts)
+		{
+			Req req = data.reqs[part];
+			Quest quest = "quest".equals(req.kind) ? quest(req.quest) : null;
+			int dash = quest == null ? -1 : quest.getName().indexOf(" - ");
+			String name = dash < 0 ? null : quest.getName().substring(0, dash);
+			if (name == null || parent != null && !parent.equals(name))
+			{
+				return null;
+			}
+			parent = name;
+		}
+		return parent;
+	}
+
+	private static String join(GuideData data, int[] parts, String separator)
+	{
+		List<String> texts = new ArrayList<>();
+		for (int part : parts)
+		{
+			texts.add(text(data, part));
+		}
+		return String.join(separator, texts);
+	}
+
+	private static String title(String constant)
+	{
+		String lower = constant.toLowerCase(Locale.ROOT).replace('_', ' ');
+		return Character.toUpperCase(lower.charAt(0)) + lower.substring(1);
+	}
+
+	/** RuneLite's quest for a constant name, or null when this client has none by that name. */
+	static Quest quest(String name)
+	{
+		for (Quest quest : Quest.values())
+		{
+			if (quest.name().equals(name))
+			{
+				return quest;
+			}
+		}
+		return null;
+	}
+
+	private static Skill skill(String name)
+	{
+		for (Skill skill : Skill.values())
+		{
+			if (skill.name().equals(name))
+			{
+				return skill;
+			}
+		}
+		return null;
+	}
+}

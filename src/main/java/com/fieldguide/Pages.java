@@ -58,6 +58,9 @@ final class Pages
 		/** True for a members account, false for free-to-play, null while that isn't known (logged out). */
 		Boolean members();
 
+		/** What the account has done that shops ask for: read while logged in, its last login's while logged out. */
+		Access access();
+
 		boolean dimMembers();
 
 		int rowsPerPage();
@@ -327,7 +330,10 @@ final class Pages
 		}
 		JComboBox<String> region = options.size() > 2
 			? Ui.combo("Show the shops in one region", options.toArray(new String[0])) : null;
-		Comparator<ShopRow> byPrice = Comparator.comparingInt((ShopRow r) -> r.stock.price)
+		Access access = context.access();
+		// Rows the player can buy first, at their own price; then the ones they can't, by price.
+		Comparator<ShopRow> byPrice = Comparator.comparingInt((ShopRow r) -> access.offer(data, r.stock).status.ordinal())
+			.thenComparingInt(r -> access.offer(data, r.stock).price)
 			.thenComparing(r -> r.shop.name);
 		Section<ShopRow> section = section("Shops", () ->
 		{
@@ -386,6 +392,11 @@ final class Pages
 			where.setToolTipText(full);
 		}
 		center.add(Ui.line(where, price));
+		JLabel access = access(row.stock);
+		if (access != null)
+		{
+			center.add(access);
+		}
 		String notes = currency(row.stock)[1];
 		if (!notes.isEmpty())
 		{
@@ -395,19 +406,57 @@ final class Pages
 		return row.shop.owner == null ? line : line.click(() -> open.accept(new Ref(true, row.shop.owner)));
 	}
 
-	/** A stock row's price, with the currency's icon when the currency is an item, and the stock. */
+	/**
+	 * A stock row's price for this player (the cheapest one they qualify for, else the row's own), with the
+	 * currency's icon when the currency is an item, and the stock. Dim while they can't buy it.
+	 */
 	private JLabel price(Stock stock)
 	{
-		String[] currency = currency(stock);
-		boolean icon = stock.currency >= 0 && data.items[stock.currency].iconId() >= 0;
-		JLabel label = Ui.label(Ui.num(stock.price) + (icon ? "" : " " + currency[0]) + DOT + "stock "
-			+ Ui.stock(stock.stock), Ui.TEXT, true);
+		Access.Offer offer = context.access().offer(data, stock);
+		String name = Access.currencyName(data, stock, offer);
+		boolean icon = offer.currency >= 0 && data.items[offer.currency].iconId() >= 0;
+		JLabel label = Ui.label(Ui.num(offer.price) + (icon ? "" : " " + name) + DOT + "stock "
+			+ Ui.stock(stock.stock), offer.status == Access.Status.OPEN ? Ui.TEXT : Ui.MUTED, true);
 		if (icon)
 		{
-			Ui.smallIcon(label, itemManager, data.items[stock.currency].iconId());
-			label.setToolTipText(Ui.num(stock.price) + " " + currency[0]);
+			Ui.smallIcon(label, itemManager, data.items[offer.currency].iconId());
+			label.setToolTipText(Ui.num(offer.price) + " " + name);
 		}
 		return label;
+	}
+
+	/**
+	 * What a row needs that the player hasn't done ("Needs Lunar Diplomacy"), what can't be checked yet, or the
+	 * discount they get; null when there's nothing to say.
+	 */
+	private JLabel access(Stock stock)
+	{
+		Access access = context.access();
+		Access.Offer offer = access.offer(data, stock);
+		String text;
+		Color color;
+		if (offer.status == Access.Status.LOCKED)
+		{
+			text = "Needs " + offer.reason;
+			color = Ui.ACCENT;
+		}
+		else if (offer.status == Access.Status.UNKNOWN)
+		{
+			text = (access.known ? "Can't check: " : "Log in to check: ") + offer.reason;
+			color = Ui.MUTED;
+		}
+		else if (offer.discounted && offer.reason != null)
+		{
+			text = "Discount: " + offer.reason;
+			color = Ui.DIM;
+		}
+		else
+		{
+			return null;
+		}
+		JLabel label = Ui.label(text, color, true);
+		label.setToolTipText(text);
+		return Ui.cap(label, Ui.INNER - 16);
 	}
 
 	/** A stock row's currency name and the rest of its notes. */
@@ -1039,6 +1088,11 @@ final class Pages
 		JPanel center = Ui.list(2);
 		center.add(star(Ui.label(data.items[stock.item].label(), Color.WHITE, false), members));
 		center.add(price(stock));
+		JLabel access = access(stock);
+		if (access != null)
+		{
+			center.add(access);
+		}
 		return Ui.row(Ui.itemIcon(itemManager, data.items[stock.item].iconId()), center, null)
 			.fade(fade(shop.members | members)).click(() -> open.accept(new Ref(false, stock.item)));
 	}

@@ -18,8 +18,9 @@ Every item and NPC name on a page opens its own page, the arrows beside the sear
 
 - **Item pages:** the GE price (RuneLite's own), value, high alch, weight, buy limit, examine text and equipment
   bonuses.
-- **Shops** that sell the item in any currency, with price, stock, region and location. Sort by price or by travel
-  time, and show one region at a time.
+- **Shops** that sell the item in any currency, with price, stock, region and location, the price your account
+  pays (quest and diary discounts included), and what you still need where you can't buy yet. Sort by price or
+  by travel time, and show one region at a time.
 - **Recipes** both ways: what makes the item (**Made by**) and what it's used in (**Used in**), with each material
   shown as a clickable icon.
 - **Dropped by**, with quantity and rarity, and **Gathering**: fishing spots, hunter creatures, rocks, trees and

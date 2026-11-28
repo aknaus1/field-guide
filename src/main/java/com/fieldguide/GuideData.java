@@ -24,7 +24,7 @@ import java.util.zip.GZIPInputStream;
 final class GuideData
 {
 	static final String RESOURCE = "/com/fieldguide/field-guide-data.json.gz";
-	static final int SCHEMA = 1;
+	static final int SCHEMA = 2;
 
 	/** Drop flag bits. */
 	static final int RARE_DROP_TABLE = 1;
@@ -268,6 +268,8 @@ final class GuideData
 		@SerializedName("m")
 		int members;
 		Place[] places;
+		/** Requirements (indexes into {@link #reqs}) that opening the shop needs, all of them; empty when none. */
+		int[] req;
 	}
 
 	static final class Place
@@ -364,7 +366,39 @@ final class GuideData
 		}
 	}
 
-	/** One stock row: [shop, item, price, currency, stock, delta, notes]. */
+	/**
+	 * A shop requirement: a quest, skill level or diary tier the game answers, a combination of others (by index,
+	 * always earlier in the table), or one the plugin can't check.
+	 */
+	static final class Req
+	{
+		/** quest, skill, diary, count, any, all or unknown. */
+		@SerializedName("k")
+		String kind;
+		/** A RuneLite Quest constant. */
+		@SerializedName("q")
+		String quest;
+		/** A RuneLite Skill constant and the real level it needs. */
+		@SerializedName("s")
+		String skill;
+		@SerializedName("l")
+		int level;
+		/** A diary region and tier, and the varbit that is 1 once its reward is claimed. */
+		@SerializedName("r")
+		String region;
+		@SerializedName("t")
+		String tier;
+		@SerializedName("vb")
+		int varbit;
+		/** How many of {@link #of} a count needs. */
+		@SerializedName("n")
+		int count;
+		int[] of;
+		/** What an unknown requirement is. */
+		String why;
+	}
+
+	/** One stock row: [shop, item, price, currency, stock, delta, notes, offers]. */
 	static final class Stock
 	{
 		int shop;
@@ -376,6 +410,11 @@ final class GuideData
 		int stock;
 		double delta;
 		String notes;
+		/**
+		 * The row's prices and what each needs, as [price, currency, req] with req an index into {@link #reqs} or -1.
+		 * The player pays the cheapest one they meet. Empty when the row's own price needs nothing beyond the shop.
+		 */
+		int[][] offers;
 	}
 
 	/** One drop row: [npc, item, qtyLow, qtyHigh, rarityText, rarity, rolls, flags, notes, version]. */
@@ -400,6 +439,7 @@ final class GuideData
 	final Npc[] npcs;
 	final Shop[] shops;
 	final Stock[] stock;
+	final Req[] reqs;
 	final Recipe[] recipes;
 	final Drop[] drops;
 	final Gather[] gather;
@@ -424,14 +464,15 @@ final class GuideData
 	private final String[] itemKeys;
 	private final String[] npcKeys;
 
-	private GuideData(String generated, Item[] items, Npc[] npcs, Shop[] shops, Stock[] stock, Recipe[] recipes,
-		Drop[] drops, Gather[] gather)
+	private GuideData(String generated, Item[] items, Npc[] npcs, Shop[] shops, Stock[] stock, Req[] reqs,
+		Recipe[] recipes, Drop[] drops, Gather[] gather)
 	{
 		this.generated = generated;
 		this.items = items;
 		this.npcs = npcs;
 		this.shops = shops;
 		this.stock = stock;
+		this.reqs = reqs;
 		this.recipes = recipes;
 		this.drops = drops;
 		this.gather = gather;
@@ -682,6 +723,7 @@ final class GuideData
 			Recipe[] recipes = null;
 			Gather[] gather = null;
 			List<Stock> stock = null;
+			Req[] reqs = null;
 			List<Drop> drops = null;
 			r.beginObject();
 			while (r.hasNext())
@@ -707,7 +749,10 @@ final class GuideData
 						recipes = gson.fromJson(r, Recipe[].class);
 						break;
 					case "stock":
-						stock = rows(r, 7, GuideData::stockRow);
+						stock = rows(r, 8, GuideData::stockRow);
+						break;
+					case "reqs":
+						reqs = gson.fromJson(r, Req[].class);
 						break;
 					case "drops":
 						drops = rows(r, 10, GuideData::dropRow);
@@ -724,12 +769,17 @@ final class GuideData
 			{
 				throw new IOException("Bundled Wiki data has schema " + schema + ", expected " + SCHEMA);
 			}
-			if (items == null || npcs == null || shops == null || recipes == null || stock == null || drops == null)
+			if (items == null || npcs == null || shops == null || recipes == null || stock == null || drops == null
+				|| reqs == null)
 			{
 				throw new IOException("Bundled Wiki data is incomplete");
 			}
 			// An older snapshot without gathering methods reads as having none.
-			return new GuideData(generated, items, npcs, shops, stock.toArray(new Stock[0]), recipes,
+			for (Shop shop : shops)
+			{
+				shop.req = shop.req == null ? new int[0] : shop.req;
+			}
+			return new GuideData(generated, items, npcs, shops, stock.toArray(new Stock[0]), reqs, recipes,
 				drops.toArray(new Drop[0]), gather == null ? new Gather[0] : gather);
 		}
 		catch (RuntimeException e)
@@ -772,6 +822,16 @@ final class GuideData
 		s.stock = r.nextInt();
 		s.delta = r.nextDouble();
 		s.notes = r.nextString().intern();
+		List<int[]> offers = new ArrayList<>();
+		r.beginArray();
+		while (r.hasNext())
+		{
+			r.beginArray();
+			offers.add(new int[]{r.nextInt(), r.nextInt(), r.nextInt()});
+			r.endArray();
+		}
+		r.endArray();
+		s.offers = offers.toArray(new int[0][]);
 		return s;
 	}
 

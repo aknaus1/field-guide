@@ -82,15 +82,28 @@ no value; don't write `null` or `""`. The two big tables are positional arrays.
       "m": 0,
       "places": [ { "label": "Lumbridge", "region": "Misthalin",
                     "map": 0, "x": 3212, "y": 3246, "pl": 0 } ],
-      "req": []                      // reserved for access rules (deferred); generator writes []
+      "req": [3]                     // requirements (indexes into reqs) the shop needs, all of them; [] if none
     }
   ],
 
-  // Positional: [shop, item, price, currency, stock, delta, notes]
+  // Positional: [shop, item, price, currency, stock, delta, notes, offers]
   //   currency: an item index (Coins, Tokkul, ...), or -1 with the name in notes
   //   stock: default stock; -1 = infinite, -2 = unknown
   //   delta: Wiki store_delta, or 0. notes: "" when none
-  "stock": [[0, 5, 1, 7, 5, 0, ""]],
+  //   offers: the row's prices and what each needs, [[price, currency, req], ...] with req an index into
+  //   reqs or -1. The player pays the cheapest one they meet; none met, the shop doesn't sell it to them.
+  //   [] when the row's own price needs nothing beyond the shop.
+  "stock": [[0, 5, 1, 7, 5, 0, "", []]],
+
+  // Shop requirements, from tools/shop-rules.json (curated from the Wiki, which has no such Bucket field).
+  // Composites refer to earlier entries. "vb" is the diary reward varbit, 1 once claimed.
+  "reqs": [
+    { "k": "quest", "q": "LUNAR_DIPLOMACY" },              // a RuneLite Quest constant, finished
+    { "k": "skill", "s": "ATTACK", "l": 99 },              // a real level
+    { "k": "diary", "r": "LUMBRIDGE", "t": "ELITE", "vb": 4538 },
+    { "k": "all", "of": [0, 2] },                          // also "any", and "count" with "n"
+    { "k": "unknown", "why": "White Knight rank Master" }  // real, but not checkable: never assumed met
+  ],
 
   // One record per recipe.
   "recipes": [
