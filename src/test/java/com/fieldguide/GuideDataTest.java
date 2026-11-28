@@ -1,0 +1,356 @@
+package com.fieldguide;
+
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
+import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.io.StringReader;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.zip.GZIPInputStream;
+import org.junit.BeforeClass;
+import org.junit.Test;
+
+/** Checks the loader against the real bundled snapshot. */
+public class GuideDataTest
+{
+	private static final Gson GSON = new Gson();
+	private static GuideData data;
+
+	@BeforeClass
+	public static void load() throws IOException
+	{
+		data = GuideData.load(GSON);
+	}
+
+	private static int item(int gameId)
+	{
+		int index = data.itemForId(gameId);
+		assertTrue("no item for id " + gameId, index >= 0);
+		return index;
+	}
+
+	private static int npcNamed(String name)
+	{
+		for (int i = 0; i < data.npcs.length; i++)
+		{
+			if (data.npcs[i].name.equals(name) && name.equals(data.npcs[i].page))
+			{
+				return i;
+			}
+		}
+		throw new AssertionError("no npc page " + name);
+	}
+
+	@Test
+	public void recordCounts()
+	{
+		assertEquals(16314, data.items.length);
+		assertEquals(7108, data.npcs.length);
+		assertEquals(577, data.shops.length);
+		assertEquals(4835, data.stock.length);
+		assertEquals(5917, data.recipes.length);
+		assertEquals(40059, data.drops.length);
+		assertEquals(635, data.gather.length);
+		assertNotNull(data.generated);
+	}
+
+	@Test
+	public void rawLobsterIsCaughtWithALobsterPot()
+	{
+		int lobster = item(377);
+		assertEquals(1, data.itemGathering[lobster].length);
+		GuideData.Gather g = data.gather[data.itemGathering[lobster][0]];
+		assertEquals("Fishing", g.skill());
+		assertEquals(40, g.level());
+		assertEquals(90.0, g.xp(), 0.0);
+		assertEquals("Lobster pot", g.tool);
+		// The spot's drop version names the fishing option.
+		assertEquals("Cage", g.dropVersion);
+		assertEquals("Fishing spot (cage, harpoon)", data.npcs[g.source].page);
+		assertArrayEquals(new int[]{lobster}, g.products);
+		assertEquals(0, g.members);
+		assertTrue(Arrays.stream(data.npcGathering[g.source]).anyMatch(row -> data.gather[row] == g));
+	}
+
+	@Test
+	public void crimsonSwiftIsCaughtWithABirdSnare()
+	{
+		int swift = npcNamed("Crimson swift");
+		assertEquals(1, data.npcGathering[swift].length);
+		GuideData.Gather g = data.gather[data.npcGathering[swift][0]];
+		assertEquals("Hunter", g.skill());
+		assertEquals(1, g.level());
+		assertEquals(34.0, g.xp(), 0.0);
+		assertEquals("Bird snare", g.tool);
+		assertEquals(1, g.members);
+		assertNull(g.materials);
+		// Its products are its Always hunter drops, so Red feather's page links back to it.
+		assertArrayEquals(new int[]{item(526), item(9978), item(10088)}, g.products);
+		assertTrue(Arrays.stream(data.itemGathering[item(10088)]).anyMatch(row -> data.gather[row] == g));
+	}
+
+	@Test
+	public void snapshotWithoutGatherReadsAsNone() throws IOException
+	{
+		String json = "{\"schema\":1,\"items\":[],\"npcs\":[],\"shops\":[],\"recipes\":[],\"stock\":[],\"drops\":[]}";
+		assertEquals(0, GuideData.read(GSON, new StringReader(json)).gather.length);
+	}
+
+	@Test
+	public void everyDropRowHasTenFields() throws IOException
+	{
+		// Read independently of the loader, which rejects rows of any other length.
+		try (Reader reader = new InputStreamReader(new GZIPInputStream(
+			GuideDataTest.class.getResourceAsStream(GuideData.RESOURCE)), StandardCharsets.UTF_8))
+		{
+			JsonObject root = GSON.fromJson(reader, JsonObject.class);
+			JsonArray drops = root.getAsJsonArray("drops");
+			assertEquals(40059, drops.size());
+			for (JsonElement row : drops)
+			{
+				assertEquals(row.toString(), 10, row.getAsJsonArray().size());
+			}
+			for (JsonElement row : root.getAsJsonArray("stock"))
+			{
+				assertEquals(row.toString(), 7, row.getAsJsonArray().size());
+			}
+		}
+	}
+
+	@Test
+	public void rejectsOtherSchemasAndShortRows()
+	{
+		String tables = "\"items\":[],\"npcs\":[],\"shops\":[],\"recipes\":[],\"stock\":[]";
+		assertUnreadable("{\"schema\":2," + tables + ",\"drops\":[]}");
+		assertUnreadable("{\"schema\":1," + tables + ",\"drops\":[[0,0,1,1,\"Always\",1.0,1,0,\"\"]]}");
+		assertUnreadable("{\"schema\":1," + tables + ",\"drops\":[[0,0,1,1,\"Always\",1.0,1,0,\"\",\"\",\"x\"]]}");
+		assertUnreadable("{\"schema\":1," + tables + "}");
+	}
+
+	private static void assertUnreadable(String json)
+	{
+		try
+		{
+			GuideData.read(GSON, new StringReader(json));
+			fail("read " + json);
+		}
+		catch (IOException expected)
+		{
+			// rejected, as it should be
+		}
+	}
+
+	@Test
+	public void vorkathDropsCarryAVersion()
+	{
+		int vorkath = npcNamed("Vorkath");
+		int[] rows = data.npcDrops[vorkath];
+		assertTrue(rows.length > 50);
+		Set<String> versions = new HashSet<>();
+		for (int row : rows)
+		{
+			assertEquals(vorkath, data.drops[row].npc);
+			assertFalse(data.drops[row].version.isEmpty());
+			versions.add(data.drops[row].version);
+		}
+		assertEquals(Set.of("Post-quest"), versions);
+		// Vorkath's one location has no dv: its drop version matches a ver[] name instead.
+		assertTrue(Arrays.stream(data.npcs[vorkath].versions).anyMatch(v -> "Post-quest".equals(v.name)));
+		assertTrue(Arrays.stream(data.npcs[vorkath].locations).allMatch(l -> l.dropVersions == null));
+	}
+
+	@Test
+	public void vorkathHasCombatStats()
+	{
+		GuideData.Version[] versions = data.npcs[npcNamed("Vorkath")].versions;
+		GuideData.Version postQuest = Arrays.stream(versions)
+			.filter(v -> "Post-quest".equals(v.name)).findFirst().orElseThrow(AssertionError::new);
+		assertEquals(Integer.valueOf(732), postQuest.combat);
+		GuideData.Stats st = postQuest.stats;
+		assertNotNull(st);
+		assertEquals(Integer.valueOf(560), st.attack);
+		assertEquals(Integer.valueOf(308), st.strength);
+		assertEquals(Integer.valueOf(214), st.defence);
+		assertEquals(Integer.valueOf(150), st.magic);
+		assertEquals(Integer.valueOf(308), st.ranged);
+		assertTrue(st.maxHit, st.maxHit.startsWith("30 (Magic), 32 (Ranged), 32 (Melee)"));
+		assertEquals(Integer.valueOf(5), st.speed);
+		assertEquals(0, st.aggressive);
+		assertEquals(1, st.poisonous);
+		assertEquals("Yes (venom)", st.poisonousNote);
+		assertEquals(1, st.venomImmune);
+		assertEquals(1, st.cannonImmune);
+		assertEquals(Integer.valueOf(56), st.magicDamageBonus);
+		assertEquals(Integer.valueOf(240), st.magicDefence);
+		assertEquals(Integer.valueOf(26), st.heavyRangedDefence);
+		assertEquals("Fire", st.elementalWeakness);
+		assertEquals(Integer.valueOf(40), st.elementalWeaknessPercent);
+		assertEquals(Double.valueOf(750), st.slayerXp);
+		assertEquals(Integer.valueOf(7), st.size);
+		// Vorkath's infobox_npc version has no stats.
+		assertTrue(Arrays.stream(versions).anyMatch(v -> v.name == null && v.stats == null));
+	}
+
+	@Test
+	public void locationDropVersionsNameDropVersions()
+	{
+		// Goblin's dv lists are comma-separated without spaces ("Drop table 1,Drop table 2").
+		int goblin = npcNamed("Goblin");
+		Set<String> dropVersions = new HashSet<>();
+		for (int row : data.npcDrops[goblin])
+		{
+			dropVersions.add(data.drops[row].version);
+		}
+		int parts = 0;
+		for (GuideData.Location location : data.npcs[goblin].locations)
+		{
+			if (location.dropVersions != null)
+			{
+				for (String part : location.dropVersions.split(","))
+				{
+					assertTrue(part, dropVersions.contains(part.trim()));
+					parts++;
+				}
+			}
+		}
+		assertTrue(parts > 10);
+	}
+
+	@Test
+	public void abyssalWhipHasEquipmentStats()
+	{
+		GuideData.Item whip = data.items[item(4151)];
+		assertEquals("Abyssal whip", whip.name);
+		assertEquals(Integer.valueOf(120001), whip.value);
+		assertEquals(Integer.valueOf(72000), whip.highAlch);
+		assertEquals(Integer.valueOf(70), whip.buyLimit);
+		assertEquals(1, whip.members);
+		GuideData.Equipment eq = whip.equipment;
+		assertNotNull(eq);
+		assertEquals("weapon", eq.slot);
+		assertArrayEquals(new int[]{0, 82, 0, 0, 0}, eq.attack);
+		assertArrayEquals(new int[]{0, 0, 0, 0, 0}, eq.defence);
+		assertEquals(82, eq.strength);
+		assertEquals(Integer.valueOf(4), eq.speed);
+		assertEquals("1", eq.range);
+		assertEquals("Whip", eq.style);
+	}
+
+	@Test
+	public void missingValuesStayMissing()
+	{
+		GuideData.Item stub = data.items[16002];
+		assertEquals(1, stub.stub);
+		assertNull(stub.ids);
+		assertEquals(-1, stub.iconId());
+		assertNull(stub.value);
+		GuideData.Item gland = data.items[107];
+		assertEquals("Abyssal gland", gland.name);
+		assertNull(gland.value);
+		// Equipment without an attack speed (armour) has none, not 0.
+		assertNull(data.items[item(1163)].equipment.speed);
+	}
+
+	@Test
+	public void reverseIndexes()
+	{
+		int bronzeBar = item(2349);
+		assertEquals(3, data.itemStock[bronzeBar].length);
+		assertEquals(3, data.itemMadeBy[bronzeBar].length);
+		assertEquals(38, data.itemUsedIn[bronzeBar].length);
+		assertEquals(15, data.itemDrops[bronzeBar].length);
+		for (int row : data.itemMadeBy[bronzeBar])
+		{
+			assertEquals(bronzeBar, data.recipes[row].outputItem());
+		}
+		int hammer = item(2347);
+		assertEquals(61, data.itemStock[hammer].length);
+		assertEquals(960, data.itemUsedIn[hammer].length);
+		assertEquals(2039, data.itemDrops[item(995)].length);
+
+		int shop = data.stock[data.itemStock[hammer][0]].shop;
+		assertTrue(Arrays.stream(data.shopStock[shop]).anyMatch(row -> data.stock[row].item == hammer));
+		Integer owner = data.shops[0].owner;
+		assertNotNull(owner);
+		assertTrue(Arrays.stream(data.npcShops[owner]).anyMatch(s -> s == 0));
+	}
+
+	@Test
+	public void usedInListsARecipeOnce()
+	{
+		// An item that is both a material and a tool of one recipe.
+		for (int r = 0; r < data.recipes.length; r++)
+		{
+			GuideData.Recipe recipe = data.recipes[r];
+			if (recipe.tools == null)
+			{
+				continue;
+			}
+			for (int tool : recipe.tools)
+			{
+				int row = r;
+				if (Arrays.stream(recipe.materials).anyMatch(m -> (int) m[0] == tool))
+				{
+					assertEquals(1, Arrays.stream(data.itemUsedIn[tool]).filter(x -> x == row).count());
+					return;
+				}
+			}
+		}
+		fail("no recipe uses an item as both material and tool");
+	}
+
+	@Test
+	public void npcIds()
+	{
+		int vorkath = npcNamed("Vorkath");
+		assertEquals(vorkath, data.npcFor(8061, "Vorkath"));
+		assertEquals(vorkath, data.npcFor(-5, "vorkath"));
+		assertEquals(-1, data.npcFor(-5, "No such npc"));
+		// 5644 belongs to both "Head" and "Swamp creature": the in-game name breaks the tie.
+		assertEquals("Swamp creature", data.npcs[data.npcFor(5644, "Swamp creature")].name);
+		assertEquals("Head", data.npcs[data.npcFor(5644, "Head")].name);
+	}
+
+	@Test
+	public void itemIdsFallBackToNames()
+	{
+		int whip = item(4151);
+		// A known id wins over the name; an unknown id (a new item, say) falls back to the name.
+		assertEquals(whip, data.itemFor(4151, "Something else"));
+		assertEquals(whip, data.itemFor(999999, "ABYSSAL WHIP"));
+		assertEquals(-1, data.itemFor(999999, "No such item"));
+		assertEquals(-1, data.itemFor(999999, null));
+		// Noted ids are made canonical in the client (ItemManager.canonicalize), not here.
+		assertEquals(-1, data.itemForId(4152));
+	}
+
+	@Test
+	public void searchRanksExactThenPrefixThenSubstring()
+	{
+		List<GuideData.Ref> hits = data.search("  Abyssal WHIP ", 50);
+		assertFalse(hits.get(0).npc);
+		assertEquals("Abyssal whip", data.items[hits.get(0).index].name);
+		assertTrue(hits.stream().anyMatch(h -> data.items[h.index].name.startsWith("Abyssal whip (")));
+
+		List<GuideData.Ref> vorkath = data.search("vorkath", 100);
+		assertTrue(vorkath.stream().anyMatch(h -> h.npc && "Vorkath".equals(data.npcs[h.index].name)));
+		assertTrue(vorkath.stream().anyMatch(h -> !h.npc));
+
+		assertEquals(5, data.search("e", 5).size());
+		assertTrue(data.search("   ", 5).isEmpty());
+	}
+}

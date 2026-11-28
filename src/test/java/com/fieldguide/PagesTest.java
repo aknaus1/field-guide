@@ -1,0 +1,582 @@
+package com.fieldguide;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+import com.google.gson.Gson;
+import java.awt.Component;
+import java.awt.Container;
+import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.LongConsumer;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
+import net.runelite.api.coords.WorldPoint;
+import net.runelite.client.callback.ClientThread;
+import net.runelite.client.game.ItemManager;
+import net.runelite.client.ui.components.IconTextField;
+import net.runelite.client.util.AsyncBufferedImage;
+import org.junit.BeforeClass;
+import org.junit.Test;
+
+/** Builds pages from the real snapshot, so data edge cases surface as exceptions here and not in the client. */
+public class PagesTest
+{
+	private static final int ROWS = 10;
+	private static GuideData data;
+	private static ItemManager itemManager;
+	private static Pages pages;
+	private static Pages offline;
+	private static final List<GuideData.Ref> opened = new ArrayList<>();
+	private static final FakeRouter router = new FakeRouter(true);
+
+	/** A logged-in account whose membership the test sets. */
+	private static final class FakeContext implements Pages.Context
+	{
+		Boolean members = true;
+
+		@Override
+		public Boolean members()
+		{
+			return members;
+		}
+
+		@Override
+		public boolean dimMembers()
+		{
+			return true;
+		}
+
+		@Override
+		public int rowsPerPage()
+		{
+			return ROWS;
+		}
+
+		@Override
+		public void gePrice(int itemId, LongConsumer price)
+		{
+			price.accept(itemId == 4151 ? 1_500_000 : 0);
+		}
+
+		boolean bestSetup;
+		final List<String> bestSetups = new ArrayList<>();
+
+		@Override
+		public boolean bestSetupInstalled()
+		{
+			return bestSetup;
+		}
+
+		@Override
+		public void bestSetup(int npcId, String name, int level)
+		{
+			bestSetups.add(npcId + " " + name + " " + level);
+		}
+	}
+
+	private static final FakeContext CONTEXT = new FakeContext();
+
+	/** Answers every query at once: the travel time is the target's x coordinate in ticks. */
+	private static final class FakeRouter implements Routing.Router
+	{
+		final boolean on;
+		/** Shortest Path is on; {@code on} adds being logged in. */
+		boolean installed;
+		final List<Object> routed = new ArrayList<>();
+		int measured;
+
+		FakeRouter(boolean on)
+		{
+			this.on = on;
+			installed = on;
+		}
+
+		@Override
+		public boolean canMeasure()
+		{
+			return on;
+		}
+
+		@Override
+		public boolean canRoute()
+		{
+			return on;
+		}
+
+		@Override
+		public boolean installed()
+		{
+			return installed;
+		}
+
+		@Override
+		public void route(Object target)
+		{
+			routed.add(target);
+		}
+
+		@Override
+		public void clear()
+		{
+		}
+
+		@Override
+		public void measure(Object target, Consumer<Routing.Result> result)
+		{
+			measured++;
+			WorldPoint point = target instanceof WorldPoint ? (WorldPoint) target
+				: ((Collection<?>) target).stream().map(WorldPoint.class::cast).findFirst().orElseThrow();
+			result.accept(new Routing.Result(true, point.getX(), "TARGET_REACHED"));
+		}
+
+		@Override
+		public void forget()
+		{
+		}
+	}
+
+	@BeforeClass
+	public static void load() throws IOException
+	{
+		data = GuideData.load(new Gson());
+		itemManager = mock(ItemManager.class);
+		ClientThread clientThread = mock(ClientThread.class);
+		when(itemManager.getImage(anyInt()))
+			.thenAnswer(i -> new AsyncBufferedImage(clientThread, 36, 32, BufferedImage.TYPE_INT_ARGB));
+		pages = new Pages(data, itemManager, router, opened::add, CONTEXT);
+		offline = new Pages(data, itemManager, new FakeRouter(false), opened::add, CONTEXT);
+	}
+
+	private static List<String> texts(Component component, List<String> out)
+	{
+		if (component instanceof JLabel)
+		{
+			out.add(((JLabel) component).getText());
+		}
+		if (component instanceof Container)
+		{
+			for (Component child : ((Container) component).getComponents())
+			{
+				texts(child, out);
+			}
+		}
+		return out;
+	}
+
+	/** A page's text after opening each section in turn, so every section's first page of rows is built. */
+	private static String pageText(boolean npc, int index)
+	{
+		return String.join("\n", texts(openAll(pages.page(new GuideData.Ref(npc, index))), new ArrayList<>()));
+	}
+
+	/** Opens a section by its title, as a click on its header does, unless it is open already. */
+	private static Section<?> open(JPanel page, String title)
+	{
+		Section<?> section = section(page, title);
+		if (!isOpen(section))
+		{
+			click((JPanel) section.getComponent(0));
+		}
+		return section;
+	}
+
+	/** Opens every section in turn; each closes the one before, but the rows it built stay in the page. */
+	private static JPanel openAll(JPanel page)
+	{
+		for (Section<?> section : find(page, Section.class, new ArrayList<Section>()))
+		{
+			click((JPanel) section.getComponent(0));
+		}
+		return page;
+	}
+
+	private static void click(Component target)
+	{
+		target.dispatchEvent(new MouseEvent(target, MouseEvent.MOUSE_CLICKED, 0, 0, 5, 5, 1, false, MouseEvent.BUTTON1));
+	}
+
+	private static boolean isOpen(Section<?> section)
+	{
+		return section.getComponent(1).isVisible();
+	}
+
+	@Test
+	public void everyNpcPageBuilds()
+	{
+		for (int i = 0; i < data.npcs.length; i++)
+		{
+			openAll(pages.page(new GuideData.Ref(true, i)));
+		}
+	}
+
+	@Test
+	public void sampledItemPagesBuild()
+	{
+		for (int i = 0; i < data.items.length; i += 7)
+		{
+			openAll(pages.page(new GuideData.Ref(false, i)));
+		}
+	}
+
+	@Test
+	public void whipPage()
+	{
+		String text = pageText(false, data.itemForId(4151));
+		assertTrue(text, text.contains("Abyssal whip"));
+		assertTrue(text, text.contains("120,001 gp"));
+		assertTrue(text, text.contains("+82"));
+		assertTrue(text, text.contains("GE price") && text.contains("1,500,000 gp"));
+		assertEquals("4", count(pages.page(new GuideData.Ref(false, data.itemForId(4151))), "Dropped by"));
+	}
+
+	@Test
+	public void topSectionStartsOpenAndOneOpensAtATime()
+	{
+		Pages fresh = new Pages(data, itemManager, router, opened::add, CONTEXT);
+		GuideData.Ref ref = new GuideData.Ref(false, data.itemForId(2347));
+		JPanel hammer = fresh.page(ref);
+		Section<?> shops = section(hammer, "Shops");
+		Section<?> usedIn = section(hammer, "Used in");
+		assertTrue(isOpen(shops));
+		assertFalse(isOpen(usedIn));
+		// A closed section builds no rows but still shows its count; an empty one is left out.
+		assertTrue(find(section(hammer, "Dropped by"), Ui.Row.class, new ArrayList<>()).isEmpty());
+		assertEquals("38", count(hammer, "Dropped by"));
+		assertEquals(List.of("Shops", "Used in", "Dropped by"), titles(hammer));
+
+		open(hammer, "Used in");
+		assertFalse(isOpen(shops));
+		assertTrue(isOpen(usedIn));
+
+		// Built again for the same visit (a setting changed), the page keeps its open section.
+		assertTrue(isOpen(section(fresh.page(ref), "Used in")));
+		JPanel again = fresh.page(new GuideData.Ref(false, data.itemForId(2347)));
+		assertTrue(isOpen(section(again, "Shops")));
+		assertFalse(isOpen(section(again, "Used in")));
+		click((JPanel) section(again, "Shops").getComponent(0));
+		assertFalse(isOpen(section(again, "Shops")));
+
+		// A section with a single row is always open, with no chevron to close it.
+		JPanel staff = fresh.page(new GuideData.Ref(false, data.itemForId(1391)));
+		Section<?> madeBy = section(staff, "Made by");
+		assertEquals("1", count(staff, "Made by"));
+		click((JPanel) madeBy.getComponent(0));
+		assertTrue(isOpen(madeBy));
+		assertEquals(2, ((JPanel) madeBy.getComponent(0)).getComponentCount());
+
+		// Always-open sections come first, under the header card; the rest keep page order.
+		assertEquals(List.of("Equipment bonuses", "Made by", "Shops", "Used in", "Dropped by"), titles(staff));
+		assertEquals(List.of("Used in", "Shops", "Dropped by"),
+			titles(fresh.page(new GuideData.Ref(false, data.itemForId(6571)))));
+	}
+
+	/** The titles of a page's sections, in order; every part of the page is shown, so none leaves a gap. */
+	private static List<String> titles(JPanel page)
+	{
+		List<String> titles = new ArrayList<>();
+		for (Component part : page.getComponents())
+		{
+			assertTrue(part.isVisible());
+			if (part instanceof Section)
+			{
+				titles.add(((JLabel) ((JPanel) ((Section<?>) part).getComponent(0)).getComponent(0)).getText());
+			}
+		}
+		return titles;
+	}
+
+	@Test
+	public void monsterPagesShowCombatStats()
+	{
+		int vorkath = -1;
+		for (int i = 0; i < data.npcs.length && vorkath < 0; i++)
+		{
+			if ("Vorkath".equals(data.npcs[i].page) && !data.npcs[i].isOther())
+			{
+				vorkath = i;
+			}
+		}
+		JPanel page = pages.page(new GuideData.Ref(true, vorkath));
+		Section<?> stats = section(page, "Combat stats");
+		assertTrue(isOpen(stats));
+		List<JComboBox> versions = find(stats, JComboBox.class, new ArrayList<JComboBox>());
+		if (!versions.isEmpty())
+		{
+			versions.get(0).setSelectedItem("Post-quest");
+		}
+		String text = String.join("\n", texts(stats, new ArrayList<>()));
+		assertTrue(text, text.contains("732") && text.contains("750") && text.contains("+240"));
+		assertTrue(text, text.contains("Fire 40%") && text.contains("7 × 7"));
+		assertTrue(text, text.contains("Immune to poison, venom, cannons, thralls."));
+		assertTrue(text, text.contains("Dragonfire Bomb/Special"));
+		assertFalse(text.contains("Best setup"));
+
+		// With Best Gear Setup on, the section offers it for the version shown.
+		CONTEXT.bestSetup = true;
+		try
+		{
+			Section<?> again = section(pages.page(new GuideData.Ref(true, vorkath)), "Combat stats");
+			List<JComboBox> picks = find(again, JComboBox.class, new ArrayList<JComboBox>());
+			if (!picks.isEmpty())
+			{
+				picks.get(0).setSelectedItem("Post-quest");
+			}
+			Ui.Flat best = find(again, Ui.Flat.class, new ArrayList<Ui.Flat>()).stream()
+				.filter(b -> "Best setup".equals(b.getText())).findFirst().orElseThrow();
+			click(best);
+			assertEquals(List.of("8059 Vorkath 732"), CONTEXT.bestSetups);
+		}
+		finally
+		{
+			CONTEXT.bestSetup = false;
+			CONTEXT.bestSetups.clear();
+		}
+	}
+
+	@Test
+	public void gatheringShowsHowItemsAreGatheredAndWhatSourcesGive()
+	{
+		JPanel lobster = pages.page(new GuideData.Ref(false, data.itemForId(377)));
+		Section<?> fished = open(lobster, "Gathering");
+		String text = String.join("\n", texts(fished, new ArrayList<>()));
+		assertTrue(text, text.contains("Fishing spot (cage, harpoon)"));
+		assertTrue(text, text.contains("Lobster pot (Cage) · Fishing 40 · 90 xp"));
+		assertEquals(1, routeControls(fished));
+
+		int swift = -1;
+		for (int i = 0; i < data.npcs.length && swift < 0; i++)
+		{
+			if ("Crimson swift".equals(data.npcs[i].page))
+			{
+				swift = i;
+			}
+		}
+		Section<?> caught = section(pages.page(new GuideData.Ref(true, swift)), "Gathering");
+		String swiftText = String.join("\n", texts(caught, new ArrayList<>()));
+		assertTrue(swiftText, swiftText.contains("Bird snare · Hunter 1 · 34 xp"));
+		assertTrue(swiftText, swiftText.contains("Red feather"));
+	}
+
+	@Test
+	public void loggedOutRouteButtonsShowGreyed()
+	{
+		FakeRouter loggedOut = new FakeRouter(false);
+		loggedOut.installed = true;
+		JPanel hammer = new Pages(data, itemManager, loggedOut, opened::add, CONTEXT)
+			.page(new GuideData.Ref(false, data.itemForId(2347)));
+		List<Ui.Flat> buttons = find(hammer, Ui.Flat.class, new ArrayList<Ui.Flat>()).stream()
+			.filter(b -> b.getText().startsWith("Path to closest") || b.getText().startsWith("Clear path"))
+			.collect(java.util.stream.Collectors.toList());
+		assertEquals(2, buttons.size());
+		assertTrue(buttons.stream().noneMatch(JLabel::isEnabled));
+		click(buttons.get(0));
+		assertTrue(loggedOut.routed.isEmpty());
+	}
+
+	@Test
+	public void longListsAreCapped()
+	{
+		JPanel coins = pages.page(new GuideData.Ref(false, data.itemForId(995)));
+		open(coins, "Dropped by");
+		String text = String.join("\n", texts(coins, new ArrayList<>()));
+		assertEquals("2,039", count(coins, "Dropped by"));
+		assertTrue(text, text.contains("page 1 of 204"));
+		JLabel next = find(section(coins, "Dropped by"), JLabel.class, new ArrayList<>()).stream()
+			.filter(l -> l.getText().startsWith("Next")).findFirst().orElseThrow();
+		click(next);
+		assertTrue(texts(coins, new ArrayList<>()).contains("page 2 of 204"));
+	}
+
+	@Test
+	public void npcDropsFilterByVersion()
+	{
+		int goblin = -1;
+		for (int i = 0; i < data.npcs.length && goblin < 0; i++)
+		{
+			if ("Goblin".equals(data.npcs[i].page))
+			{
+				goblin = i;
+			}
+		}
+		String text = pageText(true, goblin);
+		// The first version is shown, with the rows that apply to every version.
+		assertEquals("24", count(pages.page(new GuideData.Ref(true, goblin)), "Drops"));
+		assertTrue(text, text.contains("Drops: Drop table 1, Drop table 2"));
+		// Lumbridge has 121 goblin spawns in the Wiki's location table.
+		assertTrue(text, text.contains("121 spawns · Misthalin"));
+	}
+
+	private static <T extends Component> List<T> find(Component component, Class<T> type, List<T> out)
+	{
+		if (type.isInstance(component))
+		{
+			out.add(type.cast(component));
+		}
+		if (component instanceof Container)
+		{
+			for (Component child : ((Container) component).getComponents())
+			{
+				find(child, type, out);
+			}
+		}
+		return out;
+	}
+
+	/** The travel times shown, in seconds, in page order. */
+	private static List<Integer> travelSeconds(JPanel page)
+	{
+		List<Integer> seconds = new ArrayList<>();
+		for (JLabel label : find(page, JLabel.class, new ArrayList<>()))
+		{
+			String text = label.getText();
+			if (label.getClass().getSimpleName().equals("Distance") && text.endsWith("s"))
+			{
+				String[] parts = text.replace("s", "").split("m ");
+				seconds.add(parts.length == 1 ? Integer.parseInt(parts[0])
+					: Integer.parseInt(parts[0]) * 60 + Integer.parseInt(parts[1]));
+			}
+		}
+		return seconds;
+	}
+
+	@Test
+	public void shopsSortByTravelTime()
+	{
+		int before = router.measured;
+		JPanel hammer = pages.page(new GuideData.Ref(false, data.itemForId(2347)));
+		open(hammer, "Shops");
+		assertTrue(router.measured - before > 40);
+		JComboBox<?> sort = find(hammer, JComboBox.class, new ArrayList<>()).get(0);
+		assertEquals("Distance", sort.getItemAt(1));
+		List<Integer> byPrice = travelSeconds(hammer);
+		sort.setSelectedIndex(1);
+		List<Integer> byDistance = travelSeconds(hammer);
+		assertEquals(ROWS, byDistance.size());
+		List<Integer> sorted = new ArrayList<>(byDistance);
+		sorted.sort(null);
+		assertEquals(sorted, byDistance);
+		assertTrue(!byPrice.equals(byDistance));
+
+		List<String> texts = texts(hammer, new ArrayList<>());
+		assertTrue(texts.contains("Path to closest"));
+		assertEquals(ROWS, routeControls(hammer));
+	}
+
+	@Test
+	public void withoutShortestPathThereAreNoDistancesOrRoutes()
+	{
+		JPanel hammer = offline.page(new GuideData.Ref(false, data.itemForId(2347)));
+		open(hammer, "Shops");
+		// Shops sort by price alone: no drop-down offers travel time.
+		for (JComboBox<?> combo : find(hammer, JComboBox.class, new ArrayList<JComboBox>()))
+		{
+			for (int i = 0; i < combo.getItemCount(); i++)
+			{
+				assertFalse("Distance".equals(combo.getItemAt(i)));
+			}
+		}
+		List<String> texts = texts(hammer, new ArrayList<>());
+		assertFalse(texts.contains("Path to closest"));
+		assertEquals(0, routeControls(hammer));
+		assertTrue(travelSeconds(hammer).isEmpty());
+	}
+
+	/** How many rows offer to set the route: their travel-time control says so and shows the arrowhead. */
+	private static long routeControls(JPanel page)
+	{
+		return find(page, JLabel.class, new ArrayList<>()).stream()
+			.filter(l -> l.getIcon() == Ui.ROUTE && String.valueOf(l.getToolTipText()).contains("route destination"))
+			.count();
+	}
+
+	/** A section's header count, found by its title. */
+	private static String count(JPanel page, String title)
+	{
+		JPanel header = (JPanel) section(page, title).getComponent(0);
+		return ((JLabel) header.getComponent(1)).getText();
+	}
+
+	private static Section<?> section(JPanel page, String title)
+	{
+		for (Section<?> section : find(page, Section.class, new ArrayList<Section>()))
+		{
+			JPanel header = (JPanel) section.getComponent(0);
+			if (title.equals(((JLabel) header.getComponent(0)).getText()))
+			{
+				return section;
+			}
+		}
+		throw new AssertionError("No section " + title);
+	}
+
+	@Test
+	public void filterAndRegionNarrowTheRows() throws Exception
+	{
+		// The filter box, like every Swing control, belongs on the EDT.
+		SwingUtilities.invokeAndWait(() ->
+		{
+			JPanel hammer = pages.page(new GuideData.Ref(false, data.itemForId(2347)));
+			Section<?> usedIn = open(hammer, "Used in");
+			find(usedIn, IconTextField.class, new ArrayList<>()).get(0).setText("ARROWTIPS");
+			String count = count(hammer, "Used in");
+			assertTrue(count, count.matches("[0-9,]+ of 960"));
+			assertTrue(texts(usedIn, new ArrayList<>()).stream().allMatch(t -> !t.startsWith("page ") || t.startsWith("page 1 ")));
+
+			Section<?> shops = open(hammer, "Shops");
+			String all = count(hammer, "Shops");
+			JComboBox<?> region = find(shops, JComboBox.class, new ArrayList<JComboBox>()).get(1);
+			assertEquals(Pages.ALL_REGIONS, region.getItemAt(0));
+			region.setSelectedItem("Misthalin");
+			assertTrue(Integer.parseInt(count(hammer, "Shops")) < Integer.parseInt(all));
+		});
+	}
+
+	@Test
+	public void membersRowsFadeOnlyForFreePlayers()
+	{
+		CONTEXT.members = false;
+		JPanel f2p = openAll(pages.page(new GuideData.Ref(false, data.itemForId(2347))));
+		CONTEXT.members = null;
+		JPanel unknown = openAll(pages.page(new GuideData.Ref(false, data.itemForId(2347))));
+		CONTEXT.members = true;
+		assertTrue(find(f2p, Ui.Row.class, new ArrayList<>()).stream().anyMatch(r -> "Members only".equals(r.getToolTipText())));
+		assertTrue(find(unknown, Ui.Row.class, new ArrayList<>()).stream().noneMatch(r -> "Members only".equals(r.getToolTipText())));
+	}
+
+	@Test
+	public void wikiAddresses()
+	{
+		assertEquals("https://oldschool.runescape.wiki/w/Abyssal_whip", Pages.wikiUrl("Abyssal whip", null));
+		assertEquals("https://oldschool.runescape.wiki/w/Rune_scimitar#Cracked_%28broken%29",
+			Pages.wikiUrl("Rune scimitar", "Cracked (broken)"));
+		assertEquals("https://oldschool.runescape.wiki/w/Tome_of_fire/Uncharged",
+			Pages.wikiUrl("Tome of fire/Uncharged", null));
+	}
+
+	@Test
+	public void formatting()
+	{
+		assertEquals("1,234", Ui.num(1234));
+		assertEquals("2", Ui.qty(2.0));
+		assertEquals("1.33", Ui.qty(1.33));
+		assertEquals("\u221E", Ui.stock(GuideData.INFINITE));
+		assertEquals("?", Ui.stock(GuideData.UNKNOWN));
+		assertEquals("?", Ui.dropQty(0, 0));
+		assertEquals("5", Ui.dropQty(5, 5));
+		assertEquals("5\u201315", Ui.dropQty(5, 15));
+		assertEquals("45s", Ui.travel(75));
+		assertEquals("2m 05s", Ui.travel(208));
+		assertEquals("a &amp; &lt;b&gt;", Ui.esc("a & <b>"));
+	}
+}

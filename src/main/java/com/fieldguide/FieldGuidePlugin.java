@@ -1,0 +1,501 @@
+package com.fieldguide;
+
+import com.fieldguide.GuideData.Ref;
+import com.google.gson.Gson;
+import com.google.inject.Provides;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.function.Consumer;
+import java.util.function.LongConsumer;
+import javax.inject.Inject;
+import javax.swing.SwingUtilities;
+import lombok.extern.slf4j.Slf4j;
+import net.runelite.api.Client;
+import net.runelite.api.GameState;
+import net.runelite.api.MenuAction;
+import net.runelite.api.MenuEntry;
+import net.runelite.api.NPC;
+import net.runelite.api.NPCComposition;
+import net.runelite.api.events.GameStateChanged;
+import net.runelite.api.events.MenuEntryAdded;
+import net.runelite.api.events.VarbitChanged;
+import net.runelite.api.gameval.InterfaceID;
+import net.runelite.api.gameval.VarPlayerID;
+import net.runelite.api.widgets.Widget;
+import net.runelite.api.widgets.WidgetUtil;
+import net.runelite.client.callback.ClientThread;
+import net.runelite.client.config.ConfigManager;
+import net.runelite.client.eventbus.EventBus;
+import net.runelite.client.eventbus.Subscribe;
+import net.runelite.client.events.ConfigChanged;
+import net.runelite.client.events.PluginMessage;
+import net.runelite.client.game.ItemManager;
+import net.runelite.client.plugins.Plugin;
+import net.runelite.client.plugins.PluginDescriptor;
+import net.runelite.client.plugins.PluginManager;
+import net.runelite.client.ui.ClientToolbar;
+import net.runelite.client.ui.NavigationButton;
+
+@Slf4j
+@PluginDescriptor(
+	name = "Field Guide",
+	description = "Look up items and NPCs: shops, recipes, drops, stats and locations, from a bundled OSRS Wiki snapshot",
+	tags = {"item", "npc", "lookup", "shop", "drops", "recipe", "wiki", "location", "shortest path"}
+)
+public class FieldGuidePlugin extends Plugin
+{
+	@Inject
+	private Client client;
+
+	@Inject
+	private FieldGuideConfig config;
+
+	@Inject
+	private Gson gson;
+
+	@Inject
+	private ScheduledExecutorService executor;
+
+	@Inject
+	private ClientToolbar clientToolbar;
+
+	@Inject
+	private ItemManager itemManager;
+
+	@Inject
+	private ClientThread clientThread;
+
+	@Inject
+	private EventBus eventBus;
+
+	@Inject
+	private PluginManager pluginManager;
+
+	/** The namespace other plugins post page requests to; see {@link #lookup}. */
+	static final String NAMESPACE = "fieldguide";
+	private static final String BEST_GEAR_SETUP = "Best Gear Setup";
+
+	private final Routing routing = new Routing();
+	private volatile GuideData data;
+	/** The account's membership, read on the client thread: null while logged out. Pages read it on the EDT. */
+	private volatile Boolean members;
+
+	private FieldGuidePanel panel;
+	private NavigationButton navButton;
+
+	@Provides
+	FieldGuideConfig provideConfig(ConfigManager configManager)
+	{
+		return configManager.getConfig(FieldGuideConfig.class);
+	}
+
+	@Override
+	protected void startUp()
+	{
+		panel = new FieldGuidePanel(itemManager, new Router(), new Settings());
+		navButton = NavigationButton.builder()
+			.tooltip("Field Guide")
+			.icon(Ui.navIcon())
+			.priority(7)
+			.panel(panel)
+			.build();
+		clientToolbar.addNavigation(navButton);
+		FieldGuidePanel shown = panel;
+		executor.execute(() ->
+		{
+			GuideData loaded = load();
+			SwingUtilities.invokeLater(() ->
+			{
+				if (panel != shown)
+				{
+					// Stopped (or restarted) while loading: don't keep this copy alive.
+					return;
+				}
+				data = loaded;
+				if (loaded == null)
+				{
+					shown.loadFailed();
+				}
+				else
+				{
+					shown.setData(loaded);
+				}
+			});
+		});
+		clientThread.invokeLater(this::updateMembers);
+	}
+
+	@Override
+	protected void shutDown()
+	{
+		clientToolbar.removeNavigation(navButton);
+		navButton = null;
+		panel = null;
+		data = null;
+		members = null;
+		routing.forget();
+	}
+
+	private GuideData load()
+	{
+		try
+		{
+			return GuideData.load(gson);
+		}
+		catch (Exception e)
+		{
+			log.warn("Field Guide could not read its bundled data", e);
+			return null;
+		}
+	}
+
+	/** Adds Lookup beside the Examine option of NPCs, ground items and items in the enabled interfaces. */
+	@Subscribe
+	public void onMenuEntryAdded(MenuEntryAdded event)
+	{
+		GuideData guide = data;
+		MenuEntry entry = event.getMenuEntry();
+		if (guide == null)
+		{
+			return;
+		}
+		if (entry.getType() == MenuAction.EXAMINE_NPC)
+		{
+			NPC npc = entry.getNpc();
+			if (config.lookupNpc() && npc != null)
+			{
+				// Multiloc NPCs (quest stages, transforming bosses) show as their transformed form.
+				NPCComposition shown = npc.getTransformedComposition();
+				int id = shown != null ? shown.getId() : npc.getId();
+				String name = shown != null ? shown.getName() : npc.getName();
+				int index = guide.npcFor(id, name);
+				addLookup(entry, index < 0 ? guide.npcFor(npc.getId(), name) : index, true);
+			}
+			return;
+		}
+		if (entry.getType() == MenuAction.EXAMINE_ITEM_GROUND)
+		{
+			if (config.lookupGround())
+			{
+				addLookup(entry, item(guide, entry.getIdentifier()), false);
+			}
+			return;
+		}
+		Widget widget = entry.getWidget();
+		if (widget == null || !"Examine".equals(entry.getOption()))
+		{
+			return;
+		}
+		int itemId = widget.getItemId();
+		boolean wanted;
+		switch (WidgetUtil.componentToInterface(widget.getId()))
+		{
+			case InterfaceID.INVENTORY:
+			case InterfaceID.BANKSIDE:
+			case InterfaceID.SHARED_BANK_SIDE:
+			case InterfaceID.EQUIPMENT_SIDE:
+			case InterfaceID.SHOPSIDE:
+				wanted = config.lookupInventory();
+				break;
+			case InterfaceID.BANKMAIN:
+				if (widget.getParentId() == InterfaceID.Bankmain.WORNITEMS_CONTAINER)
+				{
+					wanted = config.lookupEquipment();
+					itemId = wornItem(widget);
+				}
+				else
+				{
+					wanted = widget.getParentId() == InterfaceID.Bankmain.ITEMS && config.lookupBank();
+				}
+				break;
+			case InterfaceID.SHARED_BANK:
+				wanted = config.lookupBank();
+				break;
+			case InterfaceID.WORNITEMS:
+			case InterfaceID.EQUIPMENT:
+				wanted = config.lookupEquipment();
+				itemId = wornItem(widget);
+				break;
+			case InterfaceID.SHOPMAIN:
+				wanted = config.lookupShop();
+				break;
+			default:
+				wanted = false;
+		}
+		if (wanted)
+		{
+			addLookup(entry, item(guide, itemId > 0 ? itemId : entry.getItemId()), false);
+		}
+	}
+
+	/** A worn-equipment slot draws its item in child 1. */
+	private static int wornItem(Widget slot)
+	{
+		Widget item = slot.getChild(1);
+		return item != null ? item.getItemId() : slot.getItemId();
+	}
+
+	/** The item record for a game item id, with noted and placeholder ids made canonical. Client thread. */
+	private int item(GuideData guide, int itemId)
+	{
+		if (itemId <= 0)
+		{
+			return -1;
+		}
+		int canonical = itemManager.canonicalize(itemId);
+		int index = guide.itemForId(canonical);
+		return index >= 0 ? index : guide.itemFor(itemId, itemManager.getItemComposition(canonical).getName());
+	}
+
+	private void addLookup(MenuEntry entry, int index, boolean npc)
+	{
+		FieldGuidePanel target = panel;
+		NavigationButton button = navButton;
+		if (index < 0 || target == null)
+		{
+			return;
+		}
+		Ref ref = new Ref(npc, index);
+		client.getMenu().createMenuEntry(-1)
+			.setOption("Lookup")
+			.setTarget(entry.getTarget())
+			.setType(MenuAction.RUNELITE)
+			.onClick(e -> show(target, button, ref));
+	}
+
+	private void show(FieldGuidePanel target, NavigationButton button, Ref ref)
+	{
+		SwingUtilities.invokeLater(() ->
+		{
+			target.open(ref);
+			clientToolbar.openPanel(button);
+		});
+	}
+
+	/**
+	 * Another plugin (Best Gear Setup) asks for a page: {"item": id} or {"npc": id, "name": optional}. Noted and
+	 * placeholder items open the base item. Anything else is ignored.
+	 */
+	private void lookup(Map<String, Object> request)
+	{
+		Object item = request == null ? null : request.get("item");
+		Object npc = request == null ? null : request.get("npc");
+		Object name = request == null ? null : request.get("name");
+		if (!(item instanceof Integer) && !(npc instanceof Integer))
+		{
+			return;
+		}
+		// Item ids are made canonical through item definitions, which belong to the client thread.
+		clientThread.invoke(() ->
+		{
+			GuideData guide = data;
+			FieldGuidePanel target = panel;
+			NavigationButton button = navButton;
+			if (guide == null || target == null)
+			{
+				return;
+			}
+			boolean isNpc = !(item instanceof Integer);
+			int index = isNpc ? guide.npcFor((Integer) npc, name instanceof String ? (String) name : null)
+				: item(guide, (Integer) item);
+			if (index >= 0)
+			{
+				show(target, button, new Ref(isNpc, index));
+			}
+		});
+	}
+
+	/** Whether a plugin with this name is installed and on. */
+	private boolean active(String name)
+	{
+		for (Plugin plugin : pluginManager.getPlugins())
+		{
+			if (name.equals(plugin.getName()) && pluginManager.isPluginActive(plugin))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	@Subscribe
+	public void onGameStateChanged(GameStateChanged event)
+	{
+		updateMembers();
+	}
+
+	@Subscribe
+	public void onVarbitChanged(VarbitChanged event)
+	{
+		if (event.getVarpId() == VarPlayerID.ACCOUNT_CREDIT)
+		{
+			updateMembers();
+		}
+	}
+
+	@Subscribe
+	public void onConfigChanged(ConfigChanged event)
+	{
+		if (FieldGuideConfig.GROUP.equals(event.getGroup())
+			&& ("dimMembers".equals(event.getKey()) || "pageSize".equals(event.getKey())))
+		{
+			refreshPanel();
+		}
+	}
+
+	/**
+	 * Reads whether the account is members (membership days left), on the client thread. Loading screens, hops and
+	 * a lost connection keep the last answer; logged out, it isn't known.
+	 */
+	private void updateMembers()
+	{
+		GameState state = client.getGameState();
+		if (state == GameState.LOADING || state == GameState.HOPPING || state == GameState.CONNECTION_LOST)
+		{
+			return;
+		}
+		Boolean now = state == GameState.LOGGED_IN ? client.getVarpValue(VarPlayerID.ACCOUNT_CREDIT) > 0 : null;
+		if (!Objects.equals(now, members))
+		{
+			members = now;
+			refreshPanel();
+		}
+	}
+
+	/** Builds the shown page again on the EDT, so members marks, dimming and page sizes are current. */
+	private void refreshPanel()
+	{
+		FieldGuidePanel shown = panel;
+		if (shown != null)
+		{
+			SwingUtilities.invokeLater(shown::refresh);
+		}
+	}
+
+	/** What pages read: the cached membership and the display settings. */
+	private final class Settings implements Pages.Context
+	{
+		@Override
+		public Boolean members()
+		{
+			return members;
+		}
+
+		@Override
+		public boolean dimMembers()
+		{
+			return config.dimMembers();
+		}
+
+		@Override
+		public int rowsPerPage()
+		{
+			return Math.max(5, Math.min(50, config.pageSize()));
+		}
+
+		@Override
+		public boolean bestSetupInstalled()
+		{
+			return active(BEST_GEAR_SETUP);
+		}
+
+		@Override
+		public void bestSetup(int npcId, String name, int level)
+		{
+			Map<String, Object> request = new HashMap<>();
+			request.put("npc", npcId);
+			if (name != null)
+			{
+				request.put("name", name);
+			}
+			if (level > 0)
+			{
+				request.put("level", level);
+			}
+			// Best Gear Setup's own menu opens it from the client thread; ask from there too.
+			clientThread.invoke(() -> eventBus.post(new PluginMessage("bestgearsetup", "lookup", request)));
+		}
+
+		@Override
+		public void gePrice(int itemId, LongConsumer price)
+		{
+			// Item definitions belong to the client thread; the label belongs to the EDT.
+			clientThread.invoke(() ->
+			{
+				long value = itemManager.getItemPrice(itemId);
+				SwingUtilities.invokeLater(() -> price.accept(value));
+			});
+		}
+	}
+
+	@Subscribe
+	public void onPluginMessage(PluginMessage message)
+	{
+		if (NAMESPACE.equals(message.getNamespace()) && "lookup".equals(message.getName()))
+		{
+			lookup(message.getData());
+			return;
+		}
+		routing.onMessage(message);
+	}
+
+	/**
+	 * Shortest Path, or GPS for shown routes when it is on (GPS also reads Shortest Path's messages, so sending to
+	 * both would route twice). Travel times always come from Shortest Path. Which plugin is on is checked per call.
+	 */
+	private final class Router implements Routing.Router
+	{
+		private static final String SHORTEST_PATH = "Shortest Path";
+		private static final String GPS = "GPS";
+
+		@Override
+		public boolean canMeasure()
+		{
+			return client.getGameState() == GameState.LOGGED_IN && active(SHORTEST_PATH);
+		}
+
+		@Override
+		public boolean canRoute()
+		{
+			return client.getGameState() == GameState.LOGGED_IN && (active(GPS) || active(SHORTEST_PATH));
+		}
+
+		@Override
+		public boolean installed()
+		{
+			return active(GPS) || active(SHORTEST_PATH);
+		}
+
+		@Override
+		public void route(Object target)
+		{
+			post(Routing.path(active(GPS) ? Routing.GPS : Routing.SHORTEST_PATH, target));
+		}
+
+		@Override
+		public void clear()
+		{
+			post(Routing.clear(active(GPS) ? Routing.GPS : Routing.SHORTEST_PATH));
+		}
+
+		@Override
+		public void measure(Object target, Consumer<Routing.Result> result)
+		{
+			post(routing.query(target, r -> SwingUtilities.invokeLater(() -> result.accept(r))));
+		}
+
+		@Override
+		public void forget()
+		{
+			routing.forget();
+		}
+
+		/** Route plugins read the player's position when they handle a message, so post on the client thread. */
+		private void post(PluginMessage message)
+		{
+			clientThread.invoke(() -> eventBus.post(message));
+		}
+	}
+}
