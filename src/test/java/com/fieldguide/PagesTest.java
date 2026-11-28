@@ -51,6 +51,14 @@ public class PagesTest
 			return members;
 		}
 
+		Access access = Access.NONE;
+
+		@Override
+		public Access access()
+		{
+			return access;
+		}
+
 		@Override
 		public boolean dimMembers()
 		{
@@ -578,5 +586,25 @@ public class PagesTest
 		assertEquals("45s", Ui.travel(75));
 		assertEquals("2m 05s", Ui.travel(208));
 		assertEquals("a &amp; &lt;b&gt;", Ui.esc("a & <b>"));
+	}
+	@Test
+	public void shopRowsShowTheAccountsPriceAndWhatItStillNeeds()
+	{
+		int gloves = data.itemForId(7462);
+		try
+		{
+			CONTEXT.access = Access.NONE;
+			assertTrue(pageText(false, gloves).contains("Log in to check: Recipe for Disaster"));
+			CONTEXT.access = Access.load("q=RECIPE_FOR_DISASTER__ANOTHER_COOKS_QUEST;s=;v=");
+			assertTrue(pageText(false, gloves).contains("Needs Recipe for Disaster"));
+			CONTEXT.access = Access.load("q=RECIPE_FOR_DISASTER,RECIPE_FOR_DISASTER__ANOTHER_COOKS_QUEST;s=;v=4538");
+			String page = pageText(false, gloves);
+			assertTrue(page, page.contains("104,000"));
+			assertTrue(page, page.contains("Discount: Lumbridge & Draynor elite diary"));
+		}
+		finally
+		{
+			CONTEXT.access = Access.NONE;
+		}
 	}
 }

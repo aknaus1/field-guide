@@ -7,6 +7,14 @@ what the Plugin Hub shows.
 
 First release.
 
+- **Shop access:** shop rows show the price your account pays and say what you still need ("Needs Lunar
+  Diplomacy"), the discount you get ("Discount: Lumbridge & Draynor elite diary") or what can't be checked. Your
+  quests, real levels and claimed diary rewards are read while logged in and kept per account, so pages stay right
+  while logged out. Requirements for 161 shops (every seller of an untradeable and every conditional price) are
+  curated from the Wiki in `tools/shop-rules.json`; a requirement it can't check is never assumed met.
+- Other plugins can ask what shops sell the account (`fieldguide` / `shopAccess`, answered in their own namespace
+  and again whenever it changes); Best Gear Setup's **No GE** uses it.
+
 - Look up any item or NPC from the side panel's search, or right-click one in the inventory, bank, worn
   equipment, a shop, on the ground or in the game world and choose **Lookup**. Each place can be turned off.
 - **Item pages:** GE price, value, high alch, weight, buy limit and equipment bonuses; the shops that sell it

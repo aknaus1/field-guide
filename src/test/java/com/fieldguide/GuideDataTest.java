@@ -106,7 +106,8 @@ public class GuideDataTest
 	@Test
 	public void snapshotWithoutGatherReadsAsNone() throws IOException
 	{
-		String json = "{\"schema\":1,\"items\":[],\"npcs\":[],\"shops\":[],\"recipes\":[],\"stock\":[],\"drops\":[]}";
+		String json = "{\"schema\":2,\"items\":[],\"npcs\":[],\"shops\":[],\"recipes\":[],\"stock\":[],"
+			+ "\"reqs\":[],\"drops\":[]}";
 		assertEquals(0, GuideData.read(GSON, new StringReader(json)).gather.length);
 	}
 
@@ -126,7 +127,7 @@ public class GuideDataTest
 			}
 			for (JsonElement row : root.getAsJsonArray("stock"))
 			{
-				assertEquals(row.toString(), 7, row.getAsJsonArray().size());
+				assertEquals(row.toString(), 8, row.getAsJsonArray().size());
 			}
 		}
 	}
@@ -134,11 +135,15 @@ public class GuideDataTest
 	@Test
 	public void rejectsOtherSchemasAndShortRows()
 	{
-		String tables = "\"items\":[],\"npcs\":[],\"shops\":[],\"recipes\":[],\"stock\":[]";
-		assertUnreadable("{\"schema\":2," + tables + ",\"drops\":[]}");
-		assertUnreadable("{\"schema\":1," + tables + ",\"drops\":[[0,0,1,1,\"Always\",1.0,1,0,\"\"]]}");
-		assertUnreadable("{\"schema\":1," + tables + ",\"drops\":[[0,0,1,1,\"Always\",1.0,1,0,\"\",\"\",\"x\"]]}");
-		assertUnreadable("{\"schema\":1," + tables + "}");
+		String tables = "\"items\":[],\"npcs\":[],\"shops\":[],\"recipes\":[],\"stock\":[],\"reqs\":[]";
+		assertUnreadable("{\"schema\":1," + tables + ",\"drops\":[]}");
+		assertUnreadable("{\"schema\":2," + tables + ",\"drops\":[[0,0,1,1,\"Always\",1.0,1,0,\"\"]]}");
+		assertUnreadable("{\"schema\":2," + tables + ",\"drops\":[[0,0,1,1,\"Always\",1.0,1,0,\"\",\"\",\"x\"]]}");
+		assertUnreadable("{\"schema\":2," + tables + "}");
+		// A schema 2 snapshot has requirements, and stock rows carry their offers.
+		assertUnreadable("{\"schema\":2,\"items\":[],\"npcs\":[],\"shops\":[],\"recipes\":[],\"stock\":[],\"drops\":[]}");
+		assertUnreadable("{\"schema\":2," + tables.replace("\"stock\":[]", "\"stock\":[[0,0,1,0,1,0,\"\"]]")
+			+ ",\"drops\":[]}");
 	}
 
 	private static void assertUnreadable(String json)

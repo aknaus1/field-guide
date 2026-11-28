@@ -375,10 +375,10 @@ class SnapshotShapeTest(unittest.TestCase):
 
     def test_meets_the_contract(self):
         self.assertEqual([], wiki_data.check(self.snapshot))
-        self.assertEqual(["schema", "generated", "source", "items", "npcs", "shops", "stock", "recipes", "drops",
-                          "gather"], list(self.snapshot))
+        self.assertEqual(["schema", "generated", "source", "items", "npcs", "shops", "stock", "reqs", "recipes",
+                          "drops", "gather"], list(self.snapshot))
         self.assertEqual([], self.snapshot["gather"])  # the base fixture's one skill info row is Agility
-        self.assertEqual(1, self.snapshot["schema"])
+        self.assertEqual(2, self.snapshot["schema"])
 
     def test_items_and_stubs(self):
         scimitar = self.items[self.index("Rune scimitar")]
@@ -429,8 +429,15 @@ class SnapshotShapeTest(unittest.TestCase):
         rows = {self.items[r[1]]["n"]: r for r in self.snapshot["stock"] if r[0] == 0}
         self.assertEqual({"Rune scimitar", "Herb tea mix", "Mystery thing", "Runite bar"}, set(rows))
         coins = self.index("Coins")
+        # Without a rule, each noted row's price needs an unknown requirement, so it's never assumed.
+        reqs = self.snapshot["reqs"]
         self.assertEqual([0, self.index("Rune scimitar"), 25600, coins, 5, 10, "(Karamja gloves): 24000 Coins"],
-                         rows["Rune scimitar"])
+                         rows["Rune scimitar"][:7])
+        offers = rows["Rune scimitar"][7]
+        self.assertEqual([[25600, coins, -1], [24000, coins], [25600, coins]], [offers[0]] + [o[:2] for o in offers[1:]])
+        self.assertEqual([{"k": "unknown", "why": "(Karamja gloves) (not reviewed)"},
+                          {"k": "unknown", "why": "(post-quest) (not reviewed)"}], [reqs[o[2]] for o in offers[1:]])
+        self.assertEqual([], rows["Herb tea mix"][7])
         self.assertEqual(wiki_data.INFINITE_STOCK, rows["Herb tea mix"][4])
         self.assertEqual("Guam", self.items[rows["Herb tea mix"][1]]["v"])
         self.assertEqual([-1, wiki_data.UNKNOWN_STOCK, "Tokkul; (post-quest)"],
@@ -446,6 +453,42 @@ class SnapshotShapeTest(unittest.TestCase):
             self.assertEqual(count, dropped[reason], reason)
         self.assertEqual(1, sum(c for r, c in dropped.items() if r.startswith("other game mode")))
         self.assertEqual(1, sum(c for r, c in dropped.items() if r.startswith("not sold")))
+
+    def test_shop_rules_set_shop_and_row_requirements(self):
+        rules = {"Lumbridge General Store": {
+            "req": ["quest:COOKS_ASSISTANT"],
+            "items": {"Runite bar": ["skill:SMITHING:85"]},
+            "notes": {"(Karamja gloves)": ["diary:KARAMJA:EASY"], "(post-quest)": ["quest:DRAGON_SLAYER_I"],
+                      "(Master)": ["unknown:White Knight rank Master"], "(Novice)": None}}}
+        snapshot, stats = wiki_data.build(fixture(), "2026-11-24T12:00:00Z", rules)
+        self.assertEqual([], wiki_data.check(snapshot))
+        reqs, items = snapshot["reqs"], snapshot["items"]
+        shop = snapshot["shops"][0]
+        self.assertEqual([{"k": "quest", "q": "COOKS_ASSISTANT"}], [reqs[r] for r in shop["req"]])
+        rows = {items[r[1]]["n"]: r for r in snapshot["stock"] if r[0] == 0}
+        offers = rows["Rune scimitar"][7]
+        self.assertEqual([-1, {"k": "diary", "r": "KARAMJA", "t": "EASY", "vb": 3577},
+                          {"k": "quest", "q": "DRAGON_SLAYER_I"}],
+                         [-1 if o[2] < 0 else reqs[o[2]] for o in offers])
+        self.assertEqual([25600, 24000, 25600], [o[0] for o in offers])
+        # An item's own requirement joins each of its rows'; a label note adds nothing.
+        bar = rows["Runite bar"][7]
+        self.assertEqual("all", reqs[bar[0][2]]["k"])
+        self.assertEqual({"k": "skill", "s": "SMITHING", "l": 85}, reqs[bar[1][2]])
+        self.assertFalse(stats.review["shop notes without a curated rule (an unknown requirement)"])
+
+    def test_requirement_strings(self):
+        reqs = wiki_data.Requirements()
+        count = reqs.ref("count:2:quest:A,quest:B,quest:C")
+        self.assertEqual({"k": "count", "n": 2, "of": [0, 1, 2]}, reqs.records[count])
+        self.assertEqual(count, reqs.ref(" count:2:quest:A,quest:B,quest:C "))
+        self.assertEqual({"k": "any", "of": [1, 4]}, reqs.records[reqs.ref("any:quest:B|skill:ATTACK:99")])
+        self.assertEqual(-1, reqs.all_of([]))
+        self.assertEqual(reqs.all_of(["quest:B", "quest:A"]), reqs.all_of(["quest:A", "quest:B", "quest:A"]))
+        for bad in ("quest:lower", "skill:ATTACK:100", "skill:FLYING:5", "diary:MARS:EASY", "count:4:quest:A",
+                    "unknown:", "pet:Olmlet"):
+            with self.assertRaises(ValueError, msg=bad):
+                reqs.ref(bad)
 
     def test_recipes(self):
         [recipe] = self.snapshot["recipes"]
@@ -482,7 +525,7 @@ class SnapshotShapeTest(unittest.TestCase):
                          f"npcs[{giant}].ver[0].st.xx is 1, not a known key"):
             self.assertIn(expected, problems)
         for expected in ("stock[0]: item index", "drops[0] has 11 fields", "items[0].ex: null or empty string",
-                         "is a stub with ids", "shops[0].req is not []", "drops[1] says Always with rarity -1.0",
+                         "is a stub with ids", "shops[0].req is not a list of requirement indexes", "drops[1] says Always with rarity -1.0",
                          "drops[1] flags 8 use undefined bits", "drops[1] notes keep the default drop type",
                          "shops[1] has a shop-level region"):
             self.assertIn(expected, problems)
@@ -658,6 +701,34 @@ class GatherTest(unittest.TestCase):
         for expected in ("gather[0].src", "gather[1].sk entry", "gather[2].m is 0", "gather[3] has unknown keys",
                          "gather[4] has neither products nor a source npc", "gather[5] is a Agility row"):
             self.assertIn(expected, problems)
+
+
+class ShopRulesCoverageTest(unittest.TestCase):
+    """The bundled snapshot against tools/shop-rules.json: no unreviewed discount, no unreviewed untradeable seller."""
+
+    @classmethod
+    def setUpClass(cls):
+        import gzip
+        root = pathlib.Path(__file__).resolve().parents[1]
+        resource = root / "src" / "main" / "resources" / "com" / "fieldguide" / "field-guide-data.json.gz"
+        cls.snapshot = json.loads(gzip.decompress(resource.read_bytes()).decode("utf-8"))
+        cls.rules = wiki_data.load_rules()
+
+    def test_every_stock_note_has_a_rule(self):
+        unreviewed = [r["why"] for r in self.snapshot["reqs"] if r["k"] == "unknown" and r["why"].endswith(
+            "(not reviewed)")]
+        self.assertEqual([], unreviewed)
+
+    def test_every_seller_of_an_untradeable_has_a_rule(self):
+        items, shops = self.snapshot["items"], self.snapshot["shops"]
+        sellers = {shops[row[0]]["p"] for row in self.snapshot["stock"]
+                   if items[row[1]].get("t") == 0 and items[row[1]].get("ids")}
+        self.assertEqual([], sorted(sellers - set(self.rules)))
+
+    def test_every_rule_names_its_wiki_source(self):
+        for seller, rule in self.rules.items():
+            self.assertTrue(rule.get("wiki", "").startswith("https://oldschool.runescape.wiki/"), seller)
+            self.assertTrue(rule.get("quote"), seller)
 
 
 if __name__ == "__main__":
