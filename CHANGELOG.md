@@ -3,9 +3,7 @@
 Notable changes to Field Guide. Version numbers match `version=` in `runelite-plugin.properties`, which is
 what the Plugin Hub shows.
 
-## 0.1.0 (unreleased)
-
-First release.
+## Unreleased
 
 - **Shop access:** shop rows show the price your account pays and say what you still need ("Needs Lunar
   Diplomacy"), the discount you get ("Discount: Lumbridge & Draynor elite diary") or what can't be checked. Your
@@ -14,6 +12,11 @@ First release.
   curated from the Wiki in `tools/shop-rules.json`; a requirement it can't check is never assumed met.
 - Other plugins can ask what shops sell the account (`fieldguide` / `shopAccess`, answered in their own namespace
   and again whenever it changes); Best Gear Setup's **No GE** uses it.
+- Changelog: changes go under **Unreleased** until they merge; each version is marked in progress or released.
+
+## 0.1.0 (in progress)
+
+First release.
 
 - Look up any item or NPC from the side panel's search, or right-click one in the inventory, bank, worn
   equipment, a shop, on the ground or in the game world and choose **Lookup**. Each place can be turned off.
