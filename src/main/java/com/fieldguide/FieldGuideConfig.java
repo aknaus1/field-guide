@@ -121,4 +121,28 @@ public interface FieldGuideConfig extends Config
 	{
 		return 5;
 	}
+
+	@ConfigItem(
+		keyName = "recipeProfit",
+		name = "Show recipe profit",
+		description = "On recipe rows, show what one make costs and earns at Grand Exchange prices",
+		section = displaySection,
+		position = 13
+	)
+	default boolean recipeProfit()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "rememberRecent",
+		name = "Remember recent lookups",
+		description = "List the last pages you opened on the start page; turning this off clears the list",
+		section = displaySection,
+		position = 14
+	)
+	default boolean rememberRecent()
+	{
+		return true;
+	}
 }

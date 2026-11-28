@@ -18,6 +18,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.LongConsumer;
 import javax.imageio.ImageIO;
@@ -50,6 +51,13 @@ public class PanelShots
 	private static final class Context implements Pages.Context
 	{
 		Boolean members = true;
+		Bookmarks bookmarks;
+
+		@Override
+		public Bookmarks bookmarks()
+		{
+			return bookmarks;
+		}
 
 		@Override
 		public Boolean members()
@@ -57,10 +65,12 @@ public class PanelShots
 			return members;
 		}
 
+		Access access = Access.NONE;
+
 		@Override
 		public Access access()
 		{
-			return Access.NONE;
+			return access;
 		}
 
 		@Override
@@ -210,8 +220,151 @@ public class PanelShots
 			shot(panel, "09-hammer-filtered", report);
 			find(open(panel, "Used in"), IconTextField.class).get(0).setText("arrow");
 			shot(panel, "12-hammer-used-in-filtered", report);
+			recipeShots(panel, data, context, report);
 		});
 		Files.write(OUT.resolve("layout.txt"), report.toString().getBytes(StandardCharsets.UTF_8));
+	}
+
+	/** The start page with bookmarks and recent pages, and page headers with the bookmark button. */
+	@Test
+	public void bookmarks() throws Exception
+	{
+		Assume.assumeTrue("Set -Dfg.shots=true to render the panel", Boolean.getBoolean("fg.shots"));
+		Files.createDirectories(OUT.resolve("zoom"));
+		GuideData data = GuideData.load(new Gson());
+		StringBuilder report = new StringBuilder();
+		SwingUtilities.invokeAndWait(() ->
+		{
+			try
+			{
+				RuneLiteLAF.setup();
+			}
+			catch (Throwable e)
+			{
+				report.append("Look and feel: fallback (").append(e).append(")\n");
+			}
+			ItemManager items = mock(ItemManager.class);
+			when(items.getImage(anyInt())).thenAnswer(i -> grey());
+			Context context = new Context();
+			context.bookmarks = new Bookmarks(data, key -> null, () -> true, (key, value) -> { });
+			FieldGuidePanel panel = new FieldGuidePanel(items, new Router(), context);
+			panel.setData(data);
+			shot(panel, "20-start-empty", report);
+			for (int id : new int[]{4151, 2347, 22322, 11774})
+			{
+				context.bookmarks.toggle(new GuideData.Ref(false, data.itemForId(id)));
+			}
+			context.bookmarks.toggle(new GuideData.Ref(true, npc(data, "Vorkath")));
+			panel.open(new GuideData.Ref(true, npc(data, "Goblin")));
+			panel.open(new GuideData.Ref(false, data.itemForId(2349)));
+			panel.open(new GuideData.Ref(false, data.itemForId(13202)));
+			shot(panel, "21-header-unmarked", report);
+			panel.open(new GuideData.Ref(false, data.itemForId(4151)));
+			shot(panel, "22-header-marked", report);
+			panel.open(new GuideData.Ref(true, npc(data, "Vorkath")));
+			shot(panel, "23-npc-header-marked", report);
+			int stub = 0;
+			while (data.items[stub].stub != 1)
+			{
+				stub++;
+			}
+			panel.open(new GuideData.Ref(false, stub));
+			shot(panel, "25-stub-header", report);
+			int other = 0;
+			while (!data.npcs[other].isOther())
+			{
+				other++;
+			}
+			panel.open(new GuideData.Ref(true, other));
+			shot(panel, "26-drop-source-header", report);
+			// Back from the first page is the start page.
+			while (find(panel, Ui.Flat.class).get(0).isEnabled())
+			{
+				Ui.Flat back = find(panel, Ui.Flat.class).get(0);
+				back.dispatchEvent(new java.awt.event.MouseEvent(back, java.awt.event.MouseEvent.MOUSE_CLICKED,
+					0, 0, 5, 5, 1, false, java.awt.event.MouseEvent.BUTTON1));
+			}
+			shot(panel, "24-start-bookmarks", report);
+		});
+		Files.write(OUT.resolve("layout-bookmarks.txt"), report.toString().getBytes(StandardCharsets.UTF_8));
+	}
+
+	/** Item pages for the Uses summary, with their own list of cut-short components in layout-uses.txt. */
+	@Test
+	public void renderUses() throws Exception
+	{
+		Assume.assumeTrue("Set -Dfg.shots=true to render the panel", Boolean.getBoolean("fg.shots"));
+		Files.createDirectories(OUT.resolve("zoom"));
+		GuideData data = GuideData.load(new Gson());
+		StringBuilder report = new StringBuilder();
+		SwingUtilities.invokeAndWait(() ->
+		{
+			try
+			{
+				RuneLiteLAF.setup();
+			}
+			catch (Throwable e)
+			{
+				report.append("Look and feel: fallback (").append(e).append(")\n");
+			}
+			ItemManager items = mock(ItemManager.class);
+			when(items.getImage(anyInt())).thenAnswer(i -> grey());
+			FieldGuidePanel panel = new FieldGuidePanel(items, new Router(), new Context());
+			panel.setData(data);
+			// Fishing bait, Tokkul, the Bandos chestplate, a Chisel, Nature rune, and a book with no uses.
+			int[][] shots = {{313, 31}, {6529, 32}, {11832, 33}, {1755, 34}, {561, 35}, {24051, 36}};
+			for (int[] s : shots)
+			{
+				panel.open(new GuideData.Ref(false, data.itemForId(s[0])));
+				shot(panel, s[1] + "-uses-" + data.items[data.itemForId(s[0])].name.toLowerCase(Locale.ROOT).replace(' ', '-'),
+					report);
+			}
+		});
+		Files.write(OUT.resolve("layout-uses.txt"), report.toString().getBytes(StandardCharsets.UTF_8));
+	}
+
+	/** The drop odds line and tooltip, on an item's Dropped by and an NPC's Drops. */
+	@Test
+	public void dropOdds() throws Exception
+	{
+		Assume.assumeTrue("Set -Dfg.shots=true to render the panel", Boolean.getBoolean("fg.shots"));
+		Files.createDirectories(OUT.resolve("zoom"));
+		GuideData data = GuideData.load(new Gson());
+		StringBuilder report = new StringBuilder();
+		SwingUtilities.invokeAndWait(() ->
+		{
+			ItemManager items = mock(ItemManager.class);
+			when(items.getImage(anyInt())).thenAnswer(i -> grey());
+			FieldGuidePanel panel = new FieldGuidePanel(items, new Router(), new Context());
+			panel.setData(data);
+			panel.open(new GuideData.Ref(true, npc(data, "Vorkath")));
+			open(panel, "Drops");
+			shot(panel, "41-drop-odds-npc", report);
+			panel.open(new GuideData.Ref(false, data.itemForId(11286)));
+			open(panel, "Dropped by");
+			shot(panel, "42-drop-odds-item", report);
+		});
+		Files.write(OUT.resolve("layout-drop-odds.txt"), report.toString().getBytes(StandardCharsets.UTF_8));
+	}
+
+	/** Recipe profit at the made-up prices, and the levels a low account lacks. */
+	private static void recipeShots(FieldGuidePanel panel, GuideData data, Context context, StringBuilder report)
+	{
+		context.access = Access.load("q=;s=HERBLORE:30,FISHING:30,CONSTRUCTION:20,SMITHING:5;v=");
+		panel.refresh();
+		panel.open(new GuideData.Ref(false, data.itemForId(139)));
+		open(panel, "Made by");
+		shot(panel, "15-prayer-potion-made-by", report);
+		panel.open(new GuideData.Ref(false, data.itemForId(231)));
+		open(panel, "Used in");
+		shot(panel, "16-snape-grass-used-in", report);
+		panel.open(new GuideData.Ref(false, data.itemForId(960)));
+		open(panel, "Used in");
+		shot(panel, "17-plank-used-in", report);
+		panel.open(new GuideData.Ref(false, data.itemForId(377)));
+		open(panel, "Gathering");
+		shot(panel, "18-raw-lobster-needs", report);
+		context.access = Access.NONE;
 	}
 
 	/** Opens the section with this title, as a click on its header does. */

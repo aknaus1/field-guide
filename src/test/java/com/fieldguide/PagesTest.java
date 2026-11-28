@@ -71,10 +71,22 @@ public class PagesTest
 			return ROWS;
 		}
 
+		/** Prices by game id besides the whip's; answered later, as the client does, while {@code later} is set. */
+		final java.util.Map<Integer, Long> prices = new java.util.HashMap<>();
+		List<Runnable> later;
+
 		@Override
 		public void gePrice(int itemId, LongConsumer price)
 		{
-			price.accept(itemId == 4151 ? 1_500_000 : 0);
+			long value = itemId == 4151 ? 1_500_000 : prices.getOrDefault(itemId, 0L);
+			if (later != null)
+			{
+				later.add(() -> price.accept(value));
+			}
+			else
+			{
+				price.accept(value);
+			}
 		}
 
 		boolean bestSetup;
@@ -261,7 +273,7 @@ public class PagesTest
 		// A closed section builds no rows but still shows its count; an empty one is left out.
 		assertTrue(find(section(hammer, "Dropped by"), Ui.Row.class, new ArrayList<>()).isEmpty());
 		assertEquals("38", count(hammer, "Dropped by"));
-		assertEquals(List.of("Shops", "Used in", "Dropped by"), titles(hammer));
+		assertEquals(List.of("Uses", "Shops", "Used in", "Dropped by"), titles(hammer));
 
 		open(hammer, "Used in");
 		assertFalse(isOpen(shops));
@@ -284,9 +296,32 @@ public class PagesTest
 		assertEquals(2, ((JPanel) madeBy.getComponent(0)).getComponentCount());
 
 		// Always-open sections come first, under the header card; the rest keep page order.
-		assertEquals(List.of("Equipment bonuses", "Made by", "Shops", "Used in", "Dropped by"), titles(staff));
-		assertEquals(List.of("Used in", "Shops", "Dropped by"),
+		assertEquals(List.of("Uses", "Equipment bonuses", "Made by", "Shops", "Used in", "Dropped by"), titles(staff));
+		assertEquals(List.of("Uses", "Used in", "Shops", "Dropped by"),
 			titles(fresh.page(new GuideData.Ref(false, data.itemForId(6571)))));
+	}
+
+	@Test
+	public void usesSummaryOpensUsedIn()
+	{
+		Pages fresh = new Pages(data, itemManager, router, opened::add, CONTEXT);
+		JPanel hammer = fresh.page(new GuideData.Ref(false, data.itemForId(2347)));
+		Section<?> uses = section(hammer, "Uses");
+		assertTrue(isOpen(uses));
+		String text = String.join("\n", texts(uses, new ArrayList<>()));
+		assertTrue(text, text.contains("Tool</font> for 959 recipes"));
+		assertFalse(isOpen(section(hammer, "Used in")));
+		// The tool line opens Used in, which closes Shops.
+		click(find(uses, Ui.Row.class, new ArrayList<>()).get(1));
+		assertTrue(isOpen(section(hammer, "Used in")));
+		assertFalse(isOpen(section(hammer, "Shops")));
+
+		// The whip's alch line fills in from the GE price; this test's nature rune has none.
+		String whip = String.join("\n", texts(section(pages.page(new GuideData.Ref(false, data.itemForId(4151))),
+			"Uses"), new ArrayList<>()));
+		assertTrue(whip, whip.contains("1,428,000 gp less than selling on the GE (nature rune not counted)"));
+		// With nothing to say, there is no section.
+		assertFalse(titles(pages.page(new GuideData.Ref(false, data.itemForId(24051)))).contains("Uses"));
 	}
 
 	/** The titles of a page's sections, in order; every part of the page is shown, so none leaves a gap. */
@@ -374,6 +409,113 @@ public class PagesTest
 		String swiftText = String.join("\n", texts(caught, new ArrayList<>()));
 		assertTrue(swiftText, swiftText.contains("Bird snare · Hunter 1 · 34 xp"));
 		assertTrue(swiftText, swiftText.contains("Red feather"));
+	}
+
+	@Test
+	public void recipeRowsShowProfitOnceThePricesAnswerAndTheLevelsTheAccountLacks()
+	{
+		int potion = data.itemForId(139);
+		CONTEXT.prices.put(139, 12_000L);
+		CONTEXT.prices.put(99, 9_000L);
+		CONTEXT.prices.put(231, 300L);
+		CONTEXT.later = new ArrayList<>();
+		try
+		{
+			CONTEXT.access = Access.load("q=;s=HERBLORE:30;v=");
+			JPanel page = pages.page(new GuideData.Ref(false, potion));
+			String waiting = String.join("\n", texts(section(page, "Made by"), new ArrayList<>()));
+			assertTrue(waiting, waiting.contains("GE prices ..."));
+			assertTrue(waiting, waiting.contains("Needs 38 Herblore (boostable)"));
+			CONTEXT.later.forEach(Runnable::run);
+			String text = String.join("\n", texts(section(page, "Made by"), new ArrayList<>()));
+			// 9,000 + 300 against 12,000, over 87.5 xp.
+			assertTrue(text, text.contains("Cost 9,300") && text.contains("Profit +2,700") && text.contains("31 gp/xp"));
+			assertFalse(text, text.contains("GE prices ..."));
+			// Rows built again on the same page (a filter, a page turn) fill from the prices already got.
+			int asked = CONTEXT.later.size();
+			section(page, "Made by").refill();
+			assertEquals(asked, CONTEXT.later.size());
+			assertFalse(String.join("\n", texts(section(page, "Made by"), new ArrayList<>())).contains("GE prices ..."));
+
+			CONTEXT.later = null;
+			CONTEXT.access = Access.load("q=;s=HERBLORE:38;v=");
+			assertFalse(pageText(false, potion).contains("Needs"));
+			CONTEXT.access = Access.NONE;
+			assertFalse("Never claims a level is short while levels aren't known", pageText(false, potion).contains("Needs"));
+
+			CONTEXT.access = Access.load("q=;s=FISHING:30;v=");
+			String lobster = String.join("\n", texts(open(pages.page(new GuideData.Ref(false, data.itemForId(377))),
+				"Gathering"), new ArrayList<>()));
+			assertTrue(lobster, lobster.contains("Needs 40 Fishing"));
+
+			// Bronze bar's Used in can hide what Smithing 5 can't make; unknown levels keep their rows.
+			CONTEXT.access = Access.load("q=;s=SMITHING:5;v=");
+			JPanel bar = pages.page(new GuideData.Ref(false, data.itemForId(2349)));
+			Section<?> usedIn = open(bar, "Used in");
+			int all = Integer.parseInt(count(bar, "Used in"));
+			JComboBox<?> only = find(usedIn, JComboBox.class, new ArrayList<JComboBox>()).get(0);
+			assertEquals("Only levels I have", only.getItemAt(1));
+			only.setSelectedIndex(1);
+			int can = Integer.parseInt(count(bar, "Used in"));
+			assertTrue(can + " of " + all, can > 0 && can < all);
+			assertFalse(String.join("\n", texts(usedIn, new ArrayList<>())).contains("Needs"));
+		}
+		finally
+		{
+			CONTEXT.later = null;
+			CONTEXT.prices.clear();
+			CONTEXT.access = Access.NONE;
+		}
+	}
+
+	@Test
+	public void aPriceNotKnownYetIsAskedAgain()
+	{
+		try
+		{
+			// The potion itself has no price yet, as before RuneLite's prices load.
+			CONTEXT.prices.put(99, 9_000L);
+			CONTEXT.prices.put(231, 300L);
+			JPanel page = pages.page(new GuideData.Ref(false, data.itemForId(139)));
+			Section<?> madeBy = section(page, "Made by");
+			String before = String.join("\n", texts(madeBy, new ArrayList<>()));
+			assertTrue(before, before.contains("No GE price") && !before.contains("Profit"));
+			CONTEXT.prices.put(139, 12_000L);
+			madeBy.refill();
+			String after = String.join("\n", texts(madeBy, new ArrayList<>()));
+			assertTrue(after, after.contains("Profit +2,700"));
+		}
+		finally
+		{
+			CONTEXT.prices.clear();
+		}
+	}
+
+	@Test
+	public void pagesNoteTheSkillsTheyCheck()
+	{
+		try
+		{
+			CONTEXT.access = Access.load("q=;s=HERBLORE:30;v=");
+			pages.page(new GuideData.Ref(false, data.itemForId(139)));
+			assertTrue(pages.checked(java.util.Set.of("HERBLORE", "ATTACK")));
+			assertFalse(pages.checked(java.util.Set.of("WOODCUTTING")));
+			int goblin = 0;
+			while (!"Goblin".equals(data.npcs[goblin].page))
+			{
+				goblin++;
+			}
+			openAll(pages.page(new GuideData.Ref(true, goblin)));
+			assertFalse("A page with no level checks", pages.checked(java.util.Set.of("HERBLORE")));
+			// A shop whose stock needs 40 Ranged, on its owner's page.
+			assertEquals("skill", data.reqs[data.shops[0].req[0]].kind);
+			pages.page(new GuideData.Ref(true, data.shops[0].owner));
+			assertTrue(pages.checked(java.util.Set.of(data.reqs[data.shops[0].req[0]].skill)));
+		}
+		finally
+		{
+			CONTEXT.access = Access.NONE;
+		}
 	}
 
 	@Test

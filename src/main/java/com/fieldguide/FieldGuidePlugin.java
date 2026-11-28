@@ -40,6 +40,7 @@ import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.events.PluginMessage;
+import net.runelite.client.events.ProfileChanged;
 import net.runelite.client.events.RuneScapeProfileChanged;
 import net.runelite.client.game.ItemManager;
 import net.runelite.client.plugins.Plugin;
@@ -97,8 +98,10 @@ public class FieldGuidePlugin extends Plugin
 	private volatile GuideData data;
 	/** The account's membership, read on the client thread: null while logged out. Pages read it on the EDT. */
 	private volatile Boolean members;
-	/** What the account has done that shops ask for: read on the client thread, saved per account. */
+	/** What the account has done (quests, levels, diaries): read on the client thread, saved per account. */
 	private volatile Access access = Access.NONE;
+	/** The {@link Access#payload} subscribers last got, so a level no shop asks about doesn't send it again. */
+	private volatile Map<String, Object> sent;
 	/** Client thread: read progress at the next tick (login, a level, a finished quest or diary). */
 	private boolean readPending;
 	private int ticks;
@@ -111,6 +114,8 @@ public class FieldGuidePlugin extends Plugin
 
 	private FieldGuidePanel panel;
 	private NavigationButton navButton;
+	/** EDT: the bookmarked and recent pages, read from the config once the snapshot has loaded. */
+	private Bookmarks bookmarks;
 
 	@Provides
 	FieldGuideConfig provideConfig(ConfigManager configManager)
@@ -147,6 +152,9 @@ public class FieldGuidePlugin extends Plugin
 				}
 				else
 				{
+					bookmarks = new Bookmarks(loaded, key -> configManager.getConfiguration(FieldGuideConfig.GROUP, key),
+						config::rememberRecent,
+						(key, value) -> configManager.setConfiguration(FieldGuideConfig.GROUP, key, value));
 					shown.setData(loaded);
 					clientThread.invokeLater(() -> dataLoaded(loaded));
 				}
@@ -172,7 +180,8 @@ public class FieldGuidePlugin extends Plugin
 		Map<String, Object> ready = new HashMap<>();
 		ready.put("version", 1);
 		eventBus.post(new PluginMessage(NAMESPACE, "ready", ready));
-		subscribers.forEach(this::publish);
+		sent = null;
+		publishChanged();
 	}
 
 	@Override
@@ -183,11 +192,13 @@ public class FieldGuidePlugin extends Plugin
 		stopped.put("stopped", true);
 		subscribers.forEach(ns -> eventBus.post(new PluginMessage(ns, SHOP_ACCESS, stopped)));
 		subscribers.clear();
+		sent = null;
 		access = Access.NONE;
 		levels.clear();
 		clientToolbar.removeNavigation(navButton);
 		navButton = null;
 		panel = null;
+		bookmarks = null;
 		data = null;
 		members = null;
 		routing.forget();
@@ -383,6 +394,11 @@ public class FieldGuidePlugin extends Plugin
 		{
 			readPending = true;
 		}
+		else if (event.getGameState() == GameState.LOGIN_SCREEN)
+		{
+			// Logged in again, each skill's first level counts as a change, in case the first read beat the stats.
+			levels.clear();
+		}
 	}
 
 	@Subscribe
@@ -398,12 +414,12 @@ public class FieldGuidePlugin extends Plugin
 		}
 	}
 
-	/** A real level change, not each experience drop, asks for a new read. */
+	/** A real level change or a skill's first level since login, not each experience drop or boost, asks for a new read. */
 	@Subscribe
 	public void onStatChanged(StatChanged event)
 	{
 		Integer before = levels.put(event.getSkill(), event.getLevel());
-		if (before != null && before != event.getLevel())
+		if (before == null || before != event.getLevel())
 		{
 			readPending = true;
 		}
@@ -432,10 +448,11 @@ public class FieldGuidePlugin extends Plugin
 		Access now = Access.read(client, guide);
 		if (!now.equals(access))
 		{
+			Set<String> skills = Access.levelChanges(access, now);
 			access = now;
 			configManager.setRSProfileConfiguration(FieldGuideConfig.GROUP, PROGRESS_KEY, now.save());
-			refreshPanel();
-			subscribers.forEach(this::publish);
+			// A level-up alone rebuilds the page (its scroll, filters and prices) only if the page checked that skill.
+			refreshPanel(publishChanged() ? null : skills);
 		}
 	}
 
@@ -447,7 +464,21 @@ public class FieldGuidePlugin extends Plugin
 		levels.clear();
 		readPending = true;
 		refreshPanel();
-		subscribers.forEach(this::publish);
+		publishChanged();
+	}
+
+	/** Sends what shops sell this account to every subscriber, unless it is what they last got; true if it sent. */
+	private boolean publishChanged()
+	{
+		GuideData guide = data;
+		Map<String, Object> payload = guide == null ? null : access.payload(guide);
+		if (payload == null || payload.equals(sent))
+		{
+			return false;
+		}
+		sent = payload;
+		subscribers.forEach(ns -> eventBus.post(new PluginMessage(ns, SHOP_ACCESS, payload)));
+		return true;
 	}
 
 	/** Sends what shops sell this account to one plugin, in its namespace. */
@@ -464,10 +495,48 @@ public class FieldGuidePlugin extends Plugin
 	public void onConfigChanged(ConfigChanged event)
 	{
 		if (FieldGuideConfig.GROUP.equals(event.getGroup())
-			&& ("dimMembers".equals(event.getKey()) || "pageSize".equals(event.getKey())))
+			&& ("dimMembers".equals(event.getKey()) || "pageSize".equals(event.getKey())
+			|| "recipeProfit".equals(event.getKey())))
 		{
 			refreshPanel();
 		}
+		if (FieldGuideConfig.GROUP.equals(event.getGroup()) && "rememberRecent".equals(event.getKey())
+			&& !config.rememberRecent())
+		{
+			SwingUtilities.invokeLater(() ->
+			{
+				if (bookmarks != null)
+				{
+					bookmarks.clearRecent();
+				}
+			});
+			refreshPanel();
+		}
+		if (FieldGuideConfig.GROUP.equals(event.getGroup())
+			&& (Bookmarks.BOOKMARKS.equals(event.getKey()) || Bookmarks.RECENT.equals(event.getKey())))
+		{
+			reloadBookmarks();
+		}
+	}
+
+	/** Another RuneLite profile has its own bookmarks and recent pages. */
+	@Subscribe
+	public void onProfileChanged(ProfileChanged event)
+	{
+		reloadBookmarks();
+	}
+
+	/** Reads the bookmarks again if the config changed under them (not by their own save), on the EDT. */
+	private void reloadBookmarks()
+	{
+		SwingUtilities.invokeLater(() ->
+		{
+			FieldGuidePanel shown = panel;
+			if (bookmarks != null && bookmarks.reload() && shown != null)
+			{
+				shown.refreshStart();
+			}
+		});
 	}
 
 	/**
@@ -492,10 +561,16 @@ public class FieldGuidePlugin extends Plugin
 	/** Builds the shown page again on the EDT, so members marks, dimming and page sizes are current. */
 	private void refreshPanel()
 	{
+		refreshPanel(null);
+	}
+
+	/** As {@link #refreshPanel()}, but with {@code skills} (levels changed) only if the page checked one of them. */
+	private void refreshPanel(Set<String> skills)
+	{
 		FieldGuidePanel shown = panel;
 		if (shown != null)
 		{
-			SwingUtilities.invokeLater(shown::refresh);
+			SwingUtilities.invokeLater(() -> shown.refresh(skills));
 		}
 	}
 
@@ -521,9 +596,21 @@ public class FieldGuidePlugin extends Plugin
 		}
 
 		@Override
+		public Bookmarks bookmarks()
+		{
+			return bookmarks;
+		}
+
+		@Override
 		public int rowsPerPage()
 		{
 			return Math.max(5, Math.min(50, config.pageSize()));
+		}
+
+		@Override
+		public boolean recipeProfit()
+		{
+			return config.recipeProfit();
 		}
 
 		@Override

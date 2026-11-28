@@ -78,6 +78,8 @@ final class Ui
 	static final Icon FORWARD = chevron(0, ACCENT);
 	static final Icon ROUTE = routeIcon(DIM);
 	static final Icon ROUTE_LIT = routeIcon(ACCENT);
+	static final Icon BOOKMARK = ribbon(false);
+	static final Icon BOOKMARKED = ribbon(true);
 	/** Marks a component that handles its own clicks, so a clickable row around it leaves them alone. */
 	private static final String OWN_CLICK = "fieldguide.click";
 	static final BufferedImage NPC_ICON = drawNpcIcon();
@@ -719,6 +721,29 @@ final class Ui
 		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 		g.setColor(color);
 		g.fillPolygon(new int[]{0, 9, 0, 3}, new int[]{0, 4, 9, 4}, 4);
+		g.dispose();
+		return new ImageIcon(img);
+	}
+
+	/** A bookmark ribbon: an outline, or filled orange for a bookmarked page. */
+	private static Icon ribbon(boolean on)
+	{
+		BufferedImage img = new BufferedImage(10, 11, BufferedImage.TYPE_INT_ARGB);
+		Graphics2D g = img.createGraphics();
+		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		int[] xs = {1, 9, 9, 5, 1};
+		int[] ys = {0, 0, 10, 6, 10};
+		g.setColor(on ? ACCENT : DIM);
+		if (on)
+		{
+			g.fillPolygon(xs, ys, 5);
+		}
+		else
+		{
+			g.setStroke(new BasicStroke(1.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+			g.translate(0.5, 0.5);
+			g.drawPolygon(new int[]{1, 8, 8, 4, 1}, new int[]{0, 0, 9, 6, 9}, 5);
+		}
 		g.dispose();
 		return new ImageIcon(img);
 	}
