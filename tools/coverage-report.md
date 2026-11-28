@@ -817,13 +817,13 @@ Top 30 of each, with counts.
 | storeline | 2 | 2.0 |
 | total | 195 | 224.5 |
 
-This run sent 0 requests and took 4.5 s to build the snapshot and report.
+This run sent 0 requests and took 3.7 s to build the snapshot and report.
 
 - **Size: go.** The gzipped snapshot is 1,524,534 bytes (1.52 MB), under the 5 MB flag.
 - **Links: go.** Every reference is an index into `items` or `npcs`; a name without an infobox is a stub, so every row is clickable by construction.
 - **Icons: go, with one gap to review.** Item references with game ids (so `ItemManager` can draw an icon): stock item 99.6%, drop item 98.5%, recipe output 88.3%, recipe material 99.1%, recipe tool 97.4%. Below 90%: recipe output 88.3%: 379 are stubs (no item infobox: built furniture, ship parts and other non-items, which have no icon to show) and 314 are infobox items without game ids (314 of them Construction `(interface item)` pages).
-- **Routing: the main risk.** Off mapID 0: NPC locations 39% (1,455 on -1, 1,186 on other ids), shop places 20% (37 on -1, 85 on other ids). If -1 turns out to be real game coordinates (likely, see section 6) most NPC locations route; the other ids need the translation table from the plan.
-- **NPC icons for drop sources:** 78.1% of drop rows come from a source with game ids; the rest are `other` sources (chests, caskets, minigames) or NPC pages without ids, which show without an icon as planned.
+- **Routing: the main risk.** Off mapID 0: NPC locations 39% (1,455 on -1, 1,186 on other ids), shop places 20% (37 on -1, 85 on other ids). If -1 turns out to be real game coordinates (likely, see section 6) most NPC locations route; the other ids need a translation table.
+- **NPC icons for drop sources:** 78.1% of drop rows come from a source with game ids; the rest are `other` sources (chests, caskets, minigames) or NPC pages without ids, which show without an icon.
 
 ## 6. Judgment calls and contract changes
 
@@ -842,7 +842,7 @@ This run sent 0 requests and took 4.5 s to build the snapshot and report.
 - **Gather:** `skill info` rows of Hunter, Fishing, Mining, Woodcutting, Thieving (*gather* fetched; kept per skill: Fishing 116, Hunter 101, Mining 79, Thieving 271, Woodcutting 68). An item page's row yields that item at each `uses_facility` page; a source page's row yields the source's `Always` drops of the skill's drop type.
 - **`generated`** is the newest cache retrieval time, so rebuilding from the same cache gives the same file.
 
-### Contract changes adopted 2026-11-24 (schema stays 1)
+### Contract changes adopted 2026-11-24
 
 1. **stock:** `-1` = infinite (`∞`, 1,049 rows), `-2` = unknown (`N/A`, `Unknown`; 5 rows).
 2. **drops: 10th field `version`**, the source's drop version (the row's subpage, e.g. `Post-quest` for `Vorkath#Post-quest`), "" for the whole page: 8,292 rows (20.7%). Locations take `dv` from the locline row's subpage, which Module:LocLine sets from `dropversion` the same way DropsLine does: 524 locations. A dropversion can name several versions, so `dv` is a comma-separated list (144 locations); parts that differ only in case take the drop's spelling.

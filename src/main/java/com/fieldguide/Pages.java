@@ -702,7 +702,7 @@ final class Pages
 		{
 			center.add(prices(recipe, width));
 		}
-		if (usedIn < 0 && center.getComponent(0) instanceof JLabel)
+		if (usedIn < 0 && center.getComponentCount() > 0 && center.getComponent(0) instanceof JLabel)
 		{
 			star((JLabel) center.getComponent(0), recipe.members);
 		}

@@ -38,7 +38,7 @@ no value; don't write `null` or `""`. The two big tables are positional arrays.
 
 ```jsonc
 {
-  "schema": 1,
+  "schema": 2,
   "generated": "2026-11-24T12:00:00Z",
   "source": "Old School RuneScape Wiki (oldschool.runescape.wiki), CC BY-NC-SA 3.0",
 

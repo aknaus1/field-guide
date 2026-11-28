@@ -3,7 +3,9 @@ import copy
 import json
 import pathlib
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import wiki_data  # noqa: E402
@@ -612,6 +614,25 @@ def gather_fixture():
         skill_drop("Fishing spot (river)#Leechfin", "Leechfin", "Always", "fishing"),
     ]
     return raw
+
+
+class CacheMetaTest(unittest.TestCase):
+    def test_a_rejected_refresh_keeps_the_previous_retrieval_time(self):
+        with tempfile.TemporaryDirectory() as directory:
+            cache = pathlib.Path(directory) / "pages-shops.json"
+            meta = pathlib.Path(directory) / "meta.json"
+            cache.write_text(json.dumps({"a": 1, "b": 2}), encoding="utf-8")
+            old = {"pages-shops": {"requests": 3, "seconds": 1.0, "retrieved": "2026-01-01T00:00:00Z"}}
+            meta.write_text(json.dumps(old), encoding="utf-8")
+            with mock.patch.object(wiki_data, "META", meta):
+                with self.assertRaises(wiki_data.wiki_api.WikiError):
+                    wiki_data.timed_cache("pages-shops", cache, True, lambda: {})
+                self.assertEqual(old, json.loads(meta.read_text(encoding="utf-8")))
+
+                self.assertEqual({"a": 1, "b": 2, "c": 3},
+                                 wiki_data.timed_cache("pages-shops", cache, True, lambda: {"a": 1, "b": 2, "c": 3}))
+                self.assertNotEqual(old["pages-shops"]["retrieved"],
+                                    json.loads(meta.read_text(encoding="utf-8"))["pages-shops"]["retrieved"])
 
 
 class GatherTest(unittest.TestCase):

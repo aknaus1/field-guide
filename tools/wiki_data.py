@@ -84,8 +84,8 @@ MODE_CATEGORY = re.compile(r" League$|^Deadman|^Grid Master$|^Quest Speedrunning
 RECLAIM_SELLERS = {"Diango"}
 # The Wiki's sell price for an item a shop buys but never sells.
 NOT_SOLD_PRICE = 10_000_000_000
-INFINITE_STOCK = -1  # proposed convention for the contract's stock int: "∞" (see the coverage report)
-UNKNOWN_STOCK = -2  # proposed convention: "N/A" or "Unknown" on a row the shop does sell
+INFINITE_STOCK = -1  # the snapshot's stock int for "∞" (see the coverage report)
+UNKNOWN_STOCK = -2  # the stock int for "N/A" or "Unknown" on a row the shop does sell
 # Bonus field order inside "ab" and "db": stab, slash, crush, magic, ranged (the in-game equipment screen order).
 ATTACK = ["stab_attack_bonus", "slash_attack_bonus", "crush_attack_bonus", "magic_attack_bonus",
           "range_attack_bonus"]
@@ -134,19 +134,25 @@ def record_meta(name, requests, seconds):
     wiki_api.write_atomic(META, json.dumps(meta, indent=1, sort_keys=True))
 
 
-def timed(name, fetch):
-    """Run a download and record its request count and wall time in the cache metadata."""
+def timed_cache(name, path, refresh, fetch):
+    """`wiki_api.cached`, recording a download's request count and wall time in the cache metadata only once the
+    download has replaced the cache: a rejected one leaves the previous retrieval time in place."""
+    measured = []
+
     def run():
         before, start = wiki_api.REQUESTS, time.monotonic()
         data = fetch()
-        record_meta(name, wiki_api.REQUESTS - before, time.monotonic() - start)
+        measured.append((wiki_api.REQUESTS - before, time.monotonic() - start))
         return data
-    return run
+    data = wiki_api.cached(path, refresh, run, minimum=MINIMUM[name])
+    if measured:
+        record_meta(name, *measured[0])
+    return data
 
 
 def bucket(name, refresh):
-    fetch = timed(name, lambda: wiki_api.bucket_all(name, DATASETS[name], TOOL, page=PAGE))
-    return wiki_api.cached(CACHE / f"{name}.json", refresh, fetch, minimum=MINIMUM[name])
+    return timed_cache(name, CACHE / f"{name}.json", refresh,
+                       lambda: wiki_api.bucket_all(name, DATASETS[name], TOOL, page=PAGE))
 
 
 def query_page_list(data):
@@ -195,7 +201,7 @@ def fetch_categories(titles):
 def per_title(name, titles, refresh, fetch):
     """A {title: value} cache; offline runs fetch only titles the cache lacks and add them to it."""
     path = CACHE / f"{name}.json"
-    data = wiki_api.cached(path, refresh, timed(name, lambda: fetch(titles)), minimum=MINIMUM[name])
+    data = timed_cache(name, path, refresh, lambda: fetch(titles))
     missing = sorted(set(titles) - set(data))
     if missing:
         before, start = wiki_api.REQUESTS, time.monotonic()
@@ -2054,12 +2060,12 @@ def verdict(stats, gz_bytes, snapshot):
         return f"{100 * (minus + other) / max(1, len(rows)):.0f}% ({minus:,} on -1, {other:,} on other ids)"
     lines.append(f"- **Routing: the main risk.** Off mapID 0: NPC locations {off_zero(locations)}, shop places "
                  f"{off_zero(places)}. If -1 turns out to be real game coordinates (likely, see section 6) most NPC "
-                 "locations route; the other ids need the translation table from the plan.")
+                 "locations route; the other ids need a translation table.")
     source = stats.joins["drop source -> npc with game ids"]
     if source[1]:
         lines.append(f"- **NPC icons for drop sources:** {100 * source[0] / source[1]:.1f}% of drop rows come from a "
                      "source with game ids; the rest are `other` sources (chests, caskets, minigames) or NPC pages "
-                     "without ids, which show without an icon as planned.")
+                     "without ids, which show without an icon.")
     return lines
 
 
@@ -2128,7 +2134,7 @@ def notes(snapshot, stats):
                        if k.startswith("gather rows kept")) + "). An item page's row yields that item at each "
              "`uses_facility` page; a source page's row yields the source's `Always` drops of the skill's drop type.",
              "- **`generated`** is the newest cache retrieval time, so rebuilding from the same cache gives the same "
-             "file.", "", "### Contract changes adopted 2026-11-24 (schema stays 1)", "",
+             "file.", "", "### Contract changes adopted 2026-11-24", "",
              f"1. **stock:** `-1` = infinite (`∞`, {sum(1 for r in stock if r[4] == -1):,} rows), `-2` = unknown "
              f"(`N/A`, `Unknown`; {sum(1 for r in stock if r[4] == -2):,} rows).",
              f"2. **drops: 10th field `version`**, the source's drop version (the row's subpage, e.g. `Post-quest` for "

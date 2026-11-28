@@ -105,6 +105,8 @@ public class FieldGuidePlugin extends Plugin
 	/** Client thread: read progress at the next tick (login, a level, a finished quest or diary). */
 	private boolean readPending;
 	private int ticks;
+	/** Client thread: progress is being saved, so the RS profile that save creates is this account's. */
+	private boolean saving;
 	/** Client thread: the real levels last read, so only a level change asks for a new read. */
 	private final Map<Skill, Integer> levels = new HashMap<>();
 	/** Client thread: the diary reward varbits the snapshot's requirements read. */
@@ -450,7 +452,17 @@ public class FieldGuidePlugin extends Plugin
 		{
 			Set<String> skills = Access.levelChanges(access, now);
 			access = now;
-			configManager.setRSProfileConfiguration(FieldGuideConfig.GROUP, PROGRESS_KEY, now.save());
+			// The first save on an account RuneLite has no RS profile for creates one, and announces it before the
+			// value is written: that profile is this account's, so don't reload it as empty.
+			saving = true;
+			try
+			{
+				configManager.setRSProfileConfiguration(FieldGuideConfig.GROUP, PROGRESS_KEY, now.save());
+			}
+			finally
+			{
+				saving = false;
+			}
 			// A level-up alone rebuilds the page (its scroll, filters and prices) only if the page checked that skill.
 			refreshPanel(publishChanged() ? null : skills);
 		}
@@ -460,6 +472,10 @@ public class FieldGuidePlugin extends Plugin
 	@Subscribe
 	public void onRuneScapeProfileChanged(RuneScapeProfileChanged event)
 	{
+		if (saving)
+		{
+			return;
+		}
 		access = Access.load(configManager.getRSProfileConfiguration(FieldGuideConfig.GROUP, PROGRESS_KEY));
 		levels.clear();
 		readPending = true;
