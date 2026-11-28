@@ -15,6 +15,8 @@ import java.awt.Graphics2D;
 import java.awt.GridLayout;
 import java.awt.Insets;
 import java.awt.RenderingHints;
+import java.awt.event.ContainerAdapter;
+import java.awt.event.ContainerEvent;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.awt.event.MouseAdapter;
@@ -72,6 +74,22 @@ final class Ui
 	static final Color CARD_OUTLINE = new Color(0x424242);
 	static final Color OUTLINE = new Color(0x3E3E3E);
 	static final Icon STAR = new ImageIcon(drawStar());
+	/** The members star after the text of a label whose icon is taken. */
+	private static final Border TRAILING_STAR = new AbstractBorder()
+	{
+		@Override
+		public Insets getBorderInsets(Component c, Insets insets)
+		{
+			insets.set(0, 0, 0, STAR.getIconWidth() + 4);
+			return insets;
+		}
+
+		@Override
+		public void paintBorder(Component c, Graphics g, int x, int y, int width, int height)
+		{
+			STAR.paintIcon(c, g, x + width - STAR.getIconWidth(), y + (height - STAR.getIconHeight()) / 2);
+		}
+	};
 	static final Icon OPEN = chevron(1, ACCENT);
 	static final Icon CLOSED = chevron(0, DIM);
 	static final Icon BACK = chevron(2, ACCENT);
@@ -236,11 +254,16 @@ final class Ui
 	/** Puts the members star after a label's text. */
 	static JLabel star(JLabel label, boolean members)
 	{
-		if (members)
+		if (members && label.getIcon() == null)
 		{
 			label.setIcon(STAR);
 			label.setHorizontalTextPosition(JLabel.LEADING);
 			label.setIconTextGap(4);
+		}
+		else if (members)
+		{
+			// The label's icon (an item's) stays before the text, so the star is drawn in a border after it.
+			label.setBorder(label.getBorder() == null ? TRAILING_STAR : new CompoundBorder(label.getBorder(), TRAILING_STAR));
 		}
 		return label;
 	}
@@ -358,6 +381,15 @@ final class Ui
 			{
 				addAll(child, light, press);
 			}
+			// Children added later (prices that arrive after the row is built) light and click the row too.
+			((JPanel) component).addContainerListener(new ContainerAdapter()
+			{
+				@Override
+				public void componentAdded(ContainerEvent e)
+				{
+					addAll(e.getChild(), light, press);
+				}
+			});
 		}
 	}
 

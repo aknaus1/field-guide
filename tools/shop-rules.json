@@ -16,7 +16,7 @@
    "wiki": "https://oldschool.runescape.wiki/w/Aaron's_Archery_Appendages.",
    "quote": "His shop is located in the Ranging Guild, so it can only be accessed by players with at least level 40 Ranged.",
    "unsure": false,
-   "comment": "Capes need 99 Ranged (which covers the guild's 40). Trimmed cape listed with the same 99 rule per the task; the Wiki says the trimmed variant is given instead when the player has more than one 99."
+   "comment": "Capes need 99 Ranged (which covers the guild's 40). Trimmed cape listed with the same 99 rule; the Wiki says the trimmed variant is given instead when the player has more than one 99."
   },
   "Agility Arena Store": {
    "req": [],
@@ -355,7 +355,7 @@
    "wiki": "https://oldschool.runescape.wiki/w/Brother_Jered",
    "quote": "Since he is on the 1st floor, only those with a Prayer level of 31 can access him.",
    "unsure": false,
-   "comment": "Capes need 99 Prayer (covers the 31 access). Trimmed cape listed with the same 99 rule per the task; the Wiki says the trimmed variant is given instead when the player has more than one 99."
+   "comment": "Capes need 99 Prayer (covers the 31 access). Trimmed cape listed with the same 99 rule; the Wiki says the trimmed variant is given instead when the player has more than one 99."
   },
   "Cap'n Izzy No-Beard": {
    "req": [],
@@ -1068,7 +1068,7 @@
    "sources": {
     "req": "https://oldschool.runescape.wiki/w/Cooks'_Guild"
    },
-   "comment": "Cooks' Guild entry also accepts Varrock armour 3/4 (hard/elite Varrock Diary) or a Cooking/Max cape. Capes need 99 Cooking; a chef's hat is still needed to get in. Trimmed cape listed with the same 99 rule per the task; the Wiki says the trimmed variant is given instead when the player has more than one 99."
+   "comment": "Cooks' Guild entry also accepts Varrock armour 3/4 (hard/elite Varrock Diary) or a Cooking/Max cape. Capes need 99 Cooking; a chef's hat is still needed to get in. Trimmed cape listed with the same 99 rule; the Wiki says the trimmed variant is given instead when the player has more than one 99."
   },
   "Hickton's Archery Emporium.": {
    "req": [],
@@ -1236,7 +1236,7 @@
    "wiki": "https://oldschool.runescape.wiki/w/Kaqemeex",
    "quote": "Players with level 99 in Herblore may buy the Herblore cape from him for 99,000 coins.",
    "unsure": false,
-   "comment": "Trimmed cape listed with the same 99 rule per the task; the Wiki says the trimmed variant is given instead when the player has more than one 99."
+   "comment": "Trimmed cape listed with the same 99 rule; the Wiki says the trimmed variant is given instead when the player has more than one 99."
   },
   "Karamja General Store": {
    "req": [],
@@ -1722,7 +1722,7 @@
    "sources": {
     "req": "https://oldschool.runescape.wiki/w/Crafting_Guild"
    },
-   "comment": "Capes need 99 Crafting; the apron (or similar) is still needed to enter. Trimmed cape listed with the same 99 rule per the task; the Wiki says the trimmed variant is given instead when the player has more than one 99."
+   "comment": "Capes need 99 Crafting; the apron (or similar) is still needed to enter. Trimmed cape listed with the same 99 rule; the Wiki says the trimmed variant is given instead when the player has more than one 99."
   },
   "Master fisher": {
    "req": [],
@@ -2245,7 +2245,7 @@
    "wiki": "https://oldschool.runescape.wiki/w/Surgeon_General_Tafani",
    "quote": "sells the Hitpoints cape to players with level 99 in Hitpoints",
    "unsure": false,
-   "comment": "Trimmed cape listed with the same 99 rule per the task; the Wiki says the trimmed variant is given instead when the player has more than one 99."
+   "comment": "Trimmed cape listed with the same 99 rule; the Wiki says the trimmed variant is given instead when the player has more than one 99."
   },
   "Tamayu's Spear Stall": {
    "req": [
@@ -2333,7 +2333,7 @@
    "wiki": "https://oldschool.runescape.wiki/w/Thurgo",
    "quote": "players who have achieved level 99 in Smithing can purchase the Smithing cape from him",
    "unsure": false,
-   "comment": "Trimmed cape listed with the same 99 rule per the task; the Wiki says the trimmed variant is given instead when the player has more than one 99."
+   "comment": "Trimmed cape listed with the same 99 rule; the Wiki says the trimmed variant is given instead when the player has more than one 99."
   },
   "Tiadeche's Karambwan Stall": {
    "req": [
@@ -2942,7 +2942,7 @@
    "sources": {
     "req": "https://oldschool.runescape.wiki/w/Warriors'_Guild"
    },
-   "comment": "He is in the Warriors' Guild (Attack+Strength 130 or 99 in either); 99 Strength meets that. Trimmed cape listed with the same 99 rule per the task; the Wiki says the trimmed variant is given instead when the player has more than one 99."
+   "comment": "He is in the Warriors' Guild (Attack+Strength 130 or 99 in either); 99 Strength meets that. Trimmed cape listed with the same 99 rule; the Wiki says the trimmed variant is given instead when the player has more than one 99."
   },
   "Yanni Salika": {
    "req": [
