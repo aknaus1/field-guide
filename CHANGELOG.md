@@ -5,6 +5,10 @@ what the Plugin Hub shows.
 
 ## Unreleased
 
+- README rewritten in Best Gear Setup's style: shorter feature bullets, the settings named, account tracking
+  described, a Best Gear Setup section, and a lookup GIF and page screenshots (`docs/images/`;
+  `*.gif` marked binary).
+
 ## 0.1.0 (in progress)
 
 First release.

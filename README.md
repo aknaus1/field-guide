@@ -1,78 +1,75 @@
 # Field Guide
 
-Look up any item or NPC without leaving RuneLite: where to buy it, how to make it, what drops it, where to find
-it, and the quickest way there.
+Look up any item or NPC without leaving RuneLite. See where to buy it, how to make it, what drops it, where to find
+it and the quickest way there.
+
+![Searching for the Abyssal whip, opening its page, then following Dropped by to the Abyssal demon](https://raw.githubusercontent.com/aknaus1/field-guide/main/docs/images/lookup.gif)
 
 ## Getting started
 
 1. Install **Field Guide** from the Plugin Hub.
-2. Open the **Field Guide** sidebar panel and search for an item or NPC, or right-click one in the game and
-   choose **Lookup**.
-3. For travel times and routes, install [Shortest Path](https://runelite.net/plugin-hub/show/shortest-path) too,
-   and log in.
+2. Open the **Field Guide** sidebar panel and search for an item or NPC, or right-click one in the game and choose
+   **Lookup**.
+3. Optional: install [Shortest Path](https://runelite.net/plugin-hub/show/shortest-path) for travel times and
+   routes, and [Best Gear Setup](https://runelite.net/plugin-hub/show/best-gear-setup) for the best gear against
+   any monster.
 
-Every item and NPC name on a page opens its own page, the arrows beside the search box go back and forward, and
+Every item and NPC name on a page opens its own page. The arrows beside the search box go back and forward, and
 **Wiki** opens the same page on the OSRS Wiki in your browser.
 
 ## Features
 
-- **Item pages:** the GE price (RuneLite's own), value, high alch, weight, buy limit, examine text and equipment
-  bonuses.
-- **Uses** at the top of each item page: short hand-written notes on what the item is for, for the items that have
-  them; where it's worn and how it ranks in that slot on its strongest bonus; for other items, how many recipes use
-  it as an ingredient or tool (by skill; click to open them), gathering methods that use it up and shops that take
-  it as currency; and whether high alching beats selling on the GE. The notes are checked against the Wiki; the
-  rest comes from the bundled Wiki data and RuneLite's prices.
-- **Shops** that sell the item in any currency, with price, stock, region and location, the price your account
-  pays (quest and diary discounts included), and what you still need where you can't buy yet. Sort by price or
-  by travel time, and show one region at a time.
-- **Recipes** both ways: what makes the item (**Made by**) and what it's used in (**Used in**), with each material
-  shown as a clickable icon, what one make costs and earns at GE prices before GE tax (profit or loss, and gp per
-  XP; turn off with **Show recipe profit**), and the levels your account still needs. **Only levels I have** hides
-  the rest (real levels; boosts and quests aren't counted).
-- **Dropped by**, with quantity, rarity and the kills (or tries, for non-combat drops) for a 50% and 90% chance of
-  the drop at that row's rate (hover for 99% and the average), and **Gathering**: fishing spots, hunter creatures,
-  rocks, trees and thieving targets, with the method, level, XP, bait and the levels your account still needs.
-- **Bookmarks and recent lookups:** bookmark any item or NPC with the ribbon in its header. The start page (Back
-  from the first page) lists your bookmarks and the last 10 pages you opened, kept across restarts and data
-  updates (turn recents off with **Remember recent lookups**).
-- **NPC pages:** combat stats for each version (levels, aggressive and defensive bonuses, max hit, attack speed,
-  weakness, Slayer level and XP, immunities), **Locations** with spawn counts, **Drops** by drop table, and the
-  shop the NPC runs.
-- **Right-click Lookup** on items in the inventory, bank, worn equipment and shops, on items on the ground, and on
-  NPCs. Each place can be turned off in the settings.
-- **Members content** has a star for free-to-play and logged-out players, and is faded on a free-to-play account
-  (turn off with **Dim members content**).
-- **Best Gear Setup:** with [Best Gear Setup](https://runelite.net/plugin-hub/show/best-gear-setup) on, **Best
-  setup** in a monster's Combat stats finds gear for that version, and Best Gear Setup's results can be looked up
-  here (Best Gear Setup 1.1.5 or later).
+- **Item pages** show the GE price, value, high alch, weight, buy limit, examine text and equipment bonuses.
+- **Uses** say what an item is for. Some items have hand-written notes; for the rest you get the recipes it goes
+  into, where it's worn and how it ranks in that slot, and whether high alching beats the GE.
+- **Shops** that sell the item in any currency, showing the price your account pays (quest and diary discounts
+  included) and what you still need where you can't buy yet. Sort by price or travel time, or pick one region.
+- **Recipes both ways:** what makes the item and what it's used in. Each row shows its cost and profit at GE prices
+  and the levels you still need. **Only levels I have** hides the rest.
+- **Drops** with quantity, rarity and the kills for a 50% and 90% chance at that rate (hover for 99%).
+- **Gathering:** fishing spots, hunter creatures, rocks, trees and thieving targets, with level, XP and bait.
+- **NPC pages:** combat stats for each version (levels, bonuses, defences, max hits, weakness, Slayer level and
+  immunities), locations with spawn counts, drops by table and the shop the NPC runs.
+- **Bookmarks and recent lookups** on the start page. Bookmark any page with the ribbon in its header.
+- **Right-click Lookup** on items in your inventory, bank, worn equipment, shops and on the ground, and on NPCs.
+- **Knows your account:** quests, levels and diaries are read while logged in and remembered, so shop prices and
+  level checks stay right after you log out.
+- **Members content** has a star for free-to-play and logged-out players, and is faded on a free-to-play account.
+- **Works with Best Gear Setup** and **Shortest Path** (see below).
 
-Each page opens its first section; click a section's header to open or close it, and keep as many open as you
-like. Sections with a single row stay open at the top. Long lists come a page at a time (**Page size**, 5 rows by
-default) with a filter box.
+![An item page (Rune scimitar), an NPC page (Vorkath's Combat stats, Locations and Drops) and the start page with recent lookups](https://raw.githubusercontent.com/aknaus1/field-guide/main/docs/images/pages.png)
+
+Click a section's header to open or close it, and keep as many open as you like. Long lists come a page at a time
+with a filter box. **Settings** covers where **Lookup** appears, **Page size**, **Show recipe profit**,
+**Dim members content** and **Remember recent lookups**.
 
 ## Routing with Shortest Path
 
-With [Shortest Path](https://runelite.net/plugin-hub/show/shortest-path) on and while you're logged in:
+With [Shortest Path](https://runelite.net/plugin-hub/show/shortest-path) on and while you're logged in, every
+shop, NPC location and gathering spot shows how long it takes to get there. Click the time to set it as Shortest
+Path's destination, or use **Path to closest** to route to the nearest one. **Clear path** removes the path.
 
-- each shop, NPC location and gathering spot shows how long it takes to get there; click the time to set that
-  place as Shortest Path's destination;
-- **Path to closest** routes to whichever shop or location is nearest, and **Clear path** removes the path.
+If the GPS plugin is on, destinations go to GPS instead, so you never get two routes at once.
 
-If the GPS plugin is on, destinations go to GPS instead, so you never get two routes at once. Travel times still
-come from Shortest Path.
+## Gear with Best Gear Setup
+
+With [Best Gear Setup](https://runelite.net/plugin-hub/show/best-gear-setup) 1.1.5 or later on, the two plugins
+work together:
+
+- **Best setup** in a monster's Combat stats opens Best Gear Setup on that version of the monster.
+- Items in Best Gear Setup's results can be looked up here, to see where to buy them or what drops them.
 
 ## Good to know
 
-- All data ships with the plugin, so it makes no network requests (the Wiki button only opens your browser). It is
-  a snapshot of the [Old School RuneScape Wiki](https://oldschool.runescape.wiki/), so it can lag behind game
-  updates; the start page shows its date.
-- Prices come from RuneLite, so they follow RuneLite's own price setting.
+- All data is bundled, so the plugin makes no network requests (the **Wiki** button only opens your browser).
+- The data is a snapshot of the [Old School RuneScape Wiki](https://oldschool.runescape.wiki/) and can lag behind
+  game updates. The start page shows its date.
+- Prices come from RuneLite and follow its price setting. Recipe profit is before GE tax.
 
 ## Support
 
-Report bugs and wrong data on the [issue tracker](https://github.com/aknaus1/field-guide/issues). Include the
-item or NPC, the section, and a link to the Wiki page if it disagrees, but not your account name.
+Report bugs and wrong data on the [issue tracker](https://github.com/aknaus1/field-guide/issues). Include the item
+or NPC, the section, and a link to the Wiki page if it disagrees, but not your account name.
 
 ## License
 
