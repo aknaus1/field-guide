@@ -109,7 +109,7 @@ final class Pages
 	private Section.Group group = new Section.Group();
 	/** The last page asked for: built again for the same visit, it keeps its open sections. */
 	private Ref shown;
-	/** GE prices by game id that recipe rows got on this page, so rows built again fill at once. */
+	/** GE prices by game id that recipe and shop stock rows got on this page, so rows built again fill at once. */
 	private final Map<Integer, Long> gePrices = new HashMap<>();
 	/** The skills (as {@link Access#skillKey}) whose levels the shown page has checked, so other level-ups leave it be. */
 	private final Set<String> checked = new HashSet<>();
@@ -557,9 +557,8 @@ final class Pages
 	 */
 	private JLabel flip(Stock stock, long ge)
 	{
-		Access.Offer offer = context.access().offer(data, stock);
-		if (ge <= 0 || offer.status == Access.Status.LOCKED || offer.currency < 0
-			|| !"Coins".equals(data.items[offer.currency].name))
+		Access.Offer offer = flipOffer(stock);
+		if (ge <= 0 || offer == null)
 		{
 			return null;
 		}
@@ -571,6 +570,14 @@ final class Pages
 		JLabel label = Ui.label(flip.text(), Margin.PROFIT, true);
 		label.setToolTipText(flip.tip(ge, stock.delta));
 		return Ui.cap(label, Ui.INNER - 16);
+	}
+
+	/** A stock row's offer when it can be flipped: in coins, at a shop that doesn't turn the player away; else null. */
+	private Access.Offer flipOffer(Stock stock)
+	{
+		Access.Offer offer = context.access().offer(data, stock);
+		return offer.status == Access.Status.LOCKED || offer.currency < 0
+			|| !"Coins".equals(data.items[offer.currency].name) ? null : offer;
 	}
 
 	/** Notes the skills a stock row's requirements check. */
@@ -1279,6 +1286,10 @@ final class Pages
 			.refill();
 	}
 
+	/**
+	 * A row of a shop's stock: the item, the price, and what flipping it to the GE makes (see {@link Flip}), added
+	 * under the price once RuneLite's price answers. A click opens the item.
+	 */
 	private JComponent stockRow(Stock stock, Shop shop)
 	{
 		int members = data.items[stock.item].members;
@@ -1289,6 +1300,33 @@ final class Pages
 		if (access != null)
 		{
 			center.add(access);
+		}
+		Item item = data.items[stock.item];
+		if (Margin.priceable(item) && flipOffer(stock) != null)
+		{
+			int id = item.iconId();
+			LongConsumer answer = p ->
+			{
+				if (p > 0)
+				{
+					gePrices.put(id, p);
+				}
+				JLabel flip = flip(stock, p);
+				if (flip != null)
+				{
+					center.add(flip, 2);
+					center.revalidate();
+					center.repaint();
+				}
+			};
+			if (gePrices.containsKey(id))
+			{
+				answer.accept(gePrices.get(id));
+			}
+			else
+			{
+				context.gePrice(id, answer);
+			}
 		}
 		return Ui.row(Ui.itemIcon(itemManager, data.items[stock.item].iconId()), center, null)
 			.fade(fade(shop.members | members)).click(() -> open.accept(new Ref(false, stock.item)));

@@ -5,6 +5,8 @@ what the Plugin Hub shows.
 
 ## Unreleased
 
+- **Store flips** also show on shop pages: each stock row in coins gets its flip line once its GE price is in.
+
 ## 0.1.0 (in progress)
 
 First release.
