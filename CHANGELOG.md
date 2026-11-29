@@ -5,6 +5,9 @@ what the Plugin Hub shows.
 
 ## Unreleased
 
+- **Uses:** hand-written notes on what an item is for (`tools/item-uses.json`, checked against the Wiki) lead its
+  Uses section in place of the recipe, gathering and currency counts; 244 items so far, the rest keep the counts.
+
 ## 0.1.0 (in progress)
 
 First release.

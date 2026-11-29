@@ -54,6 +54,8 @@ no value; don't write `null` or `""`. The two big tables are positional arrays.
       "eq": { "slot": "weapon", "ab": [7,45,-2,0,0], "db": [0,0,0,0,0],
               "str": 44, "rstr": 0, "mdmg": 0.0, "pray": 0,
               "spd": 4, "rng": "1", "style": "Slash Sword" },
+      "use": [["Alchemy", "Each cast of ..."]],  // curated [lead, text] lines from tools/item-uses.json, on every
+                                     // record of the page; omitted for most items
       "stub": 1                      // only on name-only stubs
     }
   ],

@@ -18,10 +18,11 @@ Every item and NPC name on a page opens its own page, the arrows beside the sear
 
 - **Item pages:** the GE price (RuneLite's own), value, high alch, weight, buy limit, examine text and equipment
   bonuses.
-- **Uses** at the top of each item page: where it's worn and how it ranks in that slot on its strongest bonus, how
-  many recipes use it as an ingredient or tool (by skill; click to open them), gathering methods that use it up,
-  shops that take it as currency, and whether high alching beats selling on the GE. All of it comes from the
-  bundled Wiki data and RuneLite's prices.
+- **Uses** at the top of each item page: short hand-written notes on what the item is for, for the items that have
+  them; where it's worn and how it ranks in that slot on its strongest bonus; for other items, how many recipes use
+  it as an ingredient or tool (by skill; click to open them), gathering methods that use it up and shops that take
+  it as currency; and whether high alching beats selling on the GE. The notes are checked against the Wiki; the
+  rest comes from the bundled Wiki data and RuneLite's prices.
 - **Shops** that sell the item in any currency, with price, stock, region and location, the price your account
   pays (quest and diary discounts included), and what you still need where you can't buy yet. Sort by price or
   by travel time, and show one region at a time.

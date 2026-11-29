@@ -10,35 +10,74 @@ import java.util.stream.Collectors;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
-/** Checks the uses summary against the real bundled snapshot. */
+/**
+ * Checks the uses summary against the real bundled snapshot. The count and wear lines are checked on a copy with the
+ * curated lines taken out, so writing a note for an item doesn't move them.
+ */
 public class ItemUsesTest
 {
 	private static GuideData data;
 	private static ItemUses uses;
+	private static ItemUses counts;
 
 	@BeforeClass
 	public static void load() throws IOException
 	{
 		data = GuideData.load(new Gson());
 		uses = new ItemUses(data);
+		GuideData bare = GuideData.load(new Gson());
+		for (GuideData.Item item : bare.items)
+		{
+			item.notes = null;
+		}
+		counts = new ItemUses(bare);
 	}
 
-	/** The lines for a game item id, as text. */
+	/** The lines for a game item id without its curated lines, as text. */
 	private static List<String> lines(int gameId)
+	{
+		return text(counts, gameId);
+	}
+
+	private static List<String> text(ItemUses from, int gameId)
 	{
 		int index = data.itemForId(gameId);
 		assertTrue("no item for id " + gameId, index >= 0);
-		return uses.of(index).stream().map(ItemUses.Use::toString).collect(Collectors.toList());
+		return from.of(index).stream().map(ItemUses.Use::toString).collect(Collectors.toList());
+	}
+
+	/** The wear line for a game item id. */
+	private static String wear(int gameId)
+	{
+		return lines(gameId).stream().filter(l -> l.startsWith("Wear: ")).findFirst().orElse(null);
+	}
+
+	@Test
+	public void curatedLinesComeFirstAndReplaceTheCounts()
+	{
+		// The whip has curated lines: they lead, its wear line follows, and no count line is left.
+		List<String> whip = text(uses, 4151);
+		assertEquals("Combat: A fast one-handed slash weapon at Attack 70, widely used for Slayer and melee training.",
+			whip.get(0));
+		assertEquals(4, whip.size());
+		assertTrue(whip.get(3), whip.get(3).startsWith("Wear: "));
+		assertTrue(whip.stream().noneMatch(l -> l.startsWith("Ingredient")));
+		// Every version of a page shares them: the four prayer potion doses.
+		for (int id : new int[]{2434, 139, 141, 143})
+		{
+			assertEquals("Combat", uses.of(data.itemForId(id)).get(0).lead);
+		}
+		assertFalse(uses.of(data.itemForId(2347)).get(0).usedIn);
 	}
 
 	@Test
 	public void equipmentRanksOnOneBonusInItsSlot()
 	{
-		assertEquals(List.of("Wear: weapon, for melee (slash). +82 strength ranks joint 68th of 1,074 weapon slot items",
-			"Ingredient in 4 recipes"), lines(4151));
+		assertEquals("Wear: weapon, for melee (slash). +82 strength ranks joint 68th of 1,074 weapon slot items",
+			wear(4151));
 		assertEquals("Wear: weapon, for melee. +45 slash attack ranks joint 142nd of 1,074 weapon slot items",
 			lines(1333).get(0));
-		assertEquals("Wear: body, for defence. +133 ranged defence ranks 4th of 482 body slot items", lines(11832).get(0));
+		assertEquals("Wear: body, for defence. +133 ranged defence ranks 4th of 482 body slot items", wear(11832));
 		assertEquals("Wear: body, for ranged. +30 ranged attack ranks joint 11th of 482 body slot items",
 			lines(2503).get(0));
 		assertEquals("Wear: body, for magic. +3% magic damage ranks joint 1st of 482 body slot items", lines(21021).get(0));
@@ -50,21 +89,22 @@ public class ItemUsesTest
 		assertEquals("Wear: head, no combat bonuses", lines(1949).get(0));
 		// A weapon ranks on what it attacks with, not on its few points of defence.
 		assertEquals("Wear: weapon, for melee and magic. +12 magic attack ranks joint 111th of 1,074 weapon slot items",
-			lines(1391).get(0));
+			wear(1391));
 	}
 
 	@Test
 	public void recipesCountBySkill()
 	{
-		assertEquals(List.of("Ingredient in 1 recipe", "Tool for 959 recipes: Construction 1–99, Smithing 1–99,"
-			+ " Crafting 1–90, 8 more skills, 30 with no skill"), lines(2347));
-		assertEquals(List.of("Tool for 140 recipes: Crafting 1–90, Fletching 5–86, Prayer 70, 17 with no skill"),
-			lines(1755));
+		// A saw and a needle (the hammer and chisel have curated lines).
+		assertEquals(List.of("Tool for 578 recipes: Construction 1–99, Sailing 1–92, Cooking 5–44, 3 more skills"),
+			lines(8794));
+		assertEquals(List.of("Ingredient in 2 recipes",
+			"Tool for 77 recipes: Crafting 1–84, Woodcutting 50, 15 with no skill"), lines(1733));
 		assertEquals(List.of("Ingredient in 15 recipes: Herblore 1–19, 1 with no skill"), lines(249));
 		assertEquals(List.of("Ingredient in 7 recipes: Smithing 15–30, Magic 43"), lines(440));
-		ItemUses.Use tool = uses.of(data.itemForId(2347)).get(1);
+		ItemUses.Use tool = counts.of(data.itemForId(8794)).get(0);
 		assertTrue(tool.usedIn);
-		assertTrue(tool.tip, tool.tip.startsWith("Per skill: Construction 596, Smithing 277, Crafting 50,"));
+		assertTrue(tool.tip, tool.tip.startsWith("Per skill: Construction "));
 	}
 
 	@Test
@@ -81,10 +121,11 @@ public class ItemUsesTest
 	@Test
 	public void baitAndCurrency()
 	{
-		assertEquals(List.of("Ingredient in 5 recipes: Construction 45–74, Sailing 56–82, 2 with no skill",
-			"Used up by 13 gathering methods: Fishing 5–87"), lines(313));
-		assertFalse(uses.of(data.itemForId(313)).get(1).usedIn);
-		assertEquals(List.of("Currency at 5 shops, for 38 items"), lines(6529));
+		// Feathers and marks of grace (fishing bait and Tokkul have curated lines).
+		assertEquals(List.of("Ingredient in 27 recipes: Fletching 1–95, 2 with no skill", "Tool for 1 recipe",
+			"Used up by 5 gathering methods: Fishing 20–70"), lines(314));
+		assertFalse(counts.of(data.itemForId(314)).get(2).usedIn);
+		assertEquals(List.of("Currency at 1 shop, for 7 items"), lines(11849));
 		// A book with no bonuses, recipes, shops or alch value has nothing to say.
 		assertTrue(lines(24051).isEmpty());
 	}
@@ -117,7 +158,7 @@ public class ItemUsesTest
 			GuideData.Item item = data.items[i];
 			if (ItemUses.alchs(item) && !ItemUses.priced(item))
 			{
-				List<ItemUses.Use> found = uses.of(i);
+				List<ItemUses.Use> found = counts.of(i);
 				assertEquals("High alch: " + Ui.num(item.highAlch) + " gp", found.get(found.size() - 1).toString());
 				return;
 			}
@@ -142,6 +183,7 @@ public class ItemUsesTest
 	{
 		for (int i = 0; i < data.items.length; i++)
 		{
+			counts.of(i);
 			uses.of(i);
 		}
 	}

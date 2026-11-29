@@ -305,16 +305,22 @@ public class PagesTest
 	public void usesSummaryOpensUsedIn()
 	{
 		Pages fresh = new Pages(data, itemManager, router, opened::add, CONTEXT);
-		JPanel hammer = fresh.page(new GuideData.Ref(false, data.itemForId(2347)));
-		Section<?> uses = section(hammer, "Uses");
+		// A saw has no curated lines, so it gets the count lines.
+		JPanel saw = fresh.page(new GuideData.Ref(false, data.itemForId(8794)));
+		Section<?> uses = section(saw, "Uses");
 		assertTrue(isOpen(uses));
 		String text = String.join("\n", texts(uses, new ArrayList<>()));
-		assertTrue(text, text.contains("Tool</font> for 959 recipes"));
-		assertFalse(isOpen(section(hammer, "Used in")));
+		assertTrue(text, text.contains("Tool</font> for 578 recipes"));
+		assertFalse(isOpen(section(saw, "Used in")));
 		// The tool line opens Used in, which closes Shops.
-		click(find(uses, Ui.Row.class, new ArrayList<>()).get(1));
-		assertTrue(isOpen(section(hammer, "Used in")));
-		assertFalse(isOpen(section(hammer, "Shops")));
+		click(find(uses, Ui.Row.class, new ArrayList<>()).get(0));
+		assertTrue(isOpen(section(saw, "Used in")));
+		assertFalse(isOpen(section(saw, "Shops")));
+		// Curated lines lead the hammer's Uses, in place of its count lines.
+		String hammer = String.join("\n", texts(section(fresh.page(new GuideData.Ref(false, data.itemForId(2347))),
+			"Uses"), new ArrayList<>()));
+		assertTrue(hammer, hammer.contains("Smithing</font>: Needed at an anvil"));
+		assertFalse(hammer, hammer.contains("Tool</font>"));
 
 		// The whip's alch line fills in from the GE price; this test's nature rune has none.
 		String whip = String.join("\n", texts(section(pages.page(new GuideData.Ref(false, data.itemForId(4151))),

@@ -806,5 +806,50 @@ class ShopRulesCoverageTest(unittest.TestCase):
             self.assertTrue(rule.get("quote"), seller)
 
 
+class CuratedUsesTest(unittest.TestCase):
+    """tools/item-uses.json: written to every record of its page, and loud about pages and lines it can't use."""
+
+    WIKI = "https://oldschool.runescape.wiki/w/Rune_scimitar"
+
+    def build(self, uses):
+        return wiki_data.build(fixture(), "2026-11-24T12:00:00Z", uses=uses)[0]
+
+    def test_lines_go_on_the_page_records_only(self):
+        snapshot = self.build({"Rune scimitar": {"uses": [["Combat", "A sword."]], "wiki": self.WIKI}})
+        noted = [item for item in snapshot["items"] if "use" in item]
+        self.assertEqual(["Rune scimitar"], [item["p"] for item in noted])
+        self.assertEqual([["Combat", "A sword."]], noted[0]["use"])
+        self.assertEqual([], wiki_data.check(snapshot))
+
+    def test_no_uses_means_no_key(self):
+        self.assertFalse(any("use" in item for item in self.build(None)["items"]))
+
+    def test_unknown_pages_and_bad_lines_fail(self):
+        for uses in ({"No such page": {"uses": [["Combat", "A sword."]], "wiki": self.WIKI}},
+                     {"Rune scimitar": {"uses": [["Combat"]], "wiki": self.WIKI}},
+                     {"Rune scimitar": {"uses": [["A lead far too long to show", "A sword."]], "wiki": self.WIKI}},
+                     {"Rune scimitar": {"uses": [["Combat", "A sword."]]}}):
+            with self.assertRaises(ValueError):
+                self.build(uses)
+
+    def test_check_reports_a_malformed_use(self):
+        snapshot = self.build(None)
+        snapshot["items"][0]["use"] = [["Combat"]]
+        self.assertTrue(any(".use " in p for p in wiki_data.check(snapshot)))
+
+
+class BundledUsesTest(unittest.TestCase):
+    """The bundled snapshot carries every curated note in tools/item-uses.json."""
+
+    def test_every_note_is_in_the_snapshot(self):
+        import gzip
+        root = pathlib.Path(__file__).resolve().parents[1]
+        resource = root / "src" / "main" / "resources" / "com" / "fieldguide" / "field-guide-data.json.gz"
+        items = json.loads(gzip.decompress(resource.read_bytes()).decode("utf-8"))["items"]
+        bundled = {item["p"]: item["use"] for item in items if "use" in item}
+        curated = {page: entry["uses"] for page, entry in wiki_data.load_uses().items()}
+        self.assertEqual(curated, bundled)
+
+
 if __name__ == "__main__":
     unittest.main()

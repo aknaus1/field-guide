@@ -1091,6 +1091,46 @@ def load_rules(path=RULES):
     return json.loads(path.read_text(encoding="utf-8")).get("shops", {}) if path.exists() else {}
 
 
+# --- Curated item uses --------------------------------------------------------------------------------------
+# What an item is for, in a few hand-written lines for the top of its page. The Wiki has no such field, so it is
+# curated in tools/item-uses.json by item page (every version of the page shares it), each entry with the Wiki page
+# it was checked against. A line is [lead, text]: a short label ("Alchemy") and one sentence in our own words.
+USES = TOOLS / "item-uses.json"
+USE_LEAD_MAX, USE_TEXT_MAX = 16, 140
+
+
+def load_uses(path=USES):
+    """The curated item uses by item page, or none when the file is missing."""
+    return json.loads(path.read_text(encoding="utf-8")).get("items", {}) if path.exists() else {}
+
+
+def apply_uses(records, uses, stats):
+    """Writes each page's curated lines to its item records as `use`. A page no record has, or a malformed line, is
+    a ValueError, so a renamed Wiki page can't lose its note without anyone noticing."""
+    pages = collections.defaultdict(list)
+    for record in records:
+        pages[record["p"]].append(record)
+    problems = [f"{page}: no item record has this page" for page in sorted(uses) if page not in pages]
+    for page, entry in sorted(uses.items()):
+        lines = entry.get("uses") or []
+        if not lines:
+            problems.append(f"{page}: no uses")
+        for line in lines:
+            if (not isinstance(line, list) or len(line) != 2 or not all(isinstance(s, str) and s.strip() for s in line)
+                    or len(line[0]) > USE_LEAD_MAX or len(line[1]) > USE_TEXT_MAX):
+                problems.append(f"{page}: bad line {line!r} (want [lead <= {USE_LEAD_MAX}, text <= {USE_TEXT_MAX}])")
+        if not str(entry.get("wiki", "")).startswith("https://oldschool.runescape.wiki/w/"):
+            problems.append(f"{page}: no wiki source")
+    if problems:
+        raise ValueError("tools/item-uses.json:\n  " + "\n  ".join(problems))
+    for page, entry in uses.items():
+        for record in pages[page]:
+            record["use"] = [list(line) for line in entry["uses"]]
+        stats.review["item pages with curated uses (tools/item-uses.json)"][page] += len(pages[page])
+        if entry.get("unsure"):
+            stats.review["curated item uses marked unsure"][page] += 1
+
+
 class Requirements:
     """The snapshot's reqs table. Each requirement string is parsed once; composites refer to their parts by index."""
 
@@ -1704,8 +1744,9 @@ def build_gather(raw, stats, items, npcs, npc_index, drops):
     return gather
 
 
-def build(raw, generated, rules=None):
-    """The snapshot dict and the build statistics, from the raw downloads and the shop rules (none by default)."""
+def build(raw, generated, rules=None, uses=None):
+    """The snapshot dict and the build statistics, from the raw downloads, the shop rules and the curated item uses
+    (none by default)."""
     stats = Stats()
     items = build_items(raw, stats)
     drop_sources = {norm_name(r["page_name"]) for r in raw["dropsline"]}
@@ -1719,6 +1760,7 @@ def build(raw, generated, rules=None):
     gather = build_gather(raw, stats, items, npcs, npc_index, drops)
     records = sort_stubs(items, stock, recipes, drops, gather)
     records = drop_unused_interface_items(records, stock, recipes, drops, gather, stats)
+    apply_uses(records, uses or {}, stats)
     stats.join_how = items.how
     stats.ambiguous = items.ambiguous
     stats.review["item names with several equally good records (the first is used)"] = items.ambiguous
@@ -1843,6 +1885,9 @@ def check(snapshot):
             problems.append(f"items[{i}].stub is not 1")
         if "eq" in item and (len(item["eq"]["ab"]) != 5 or len(item["eq"]["db"]) != 5):
             problems.append(f"items[{i}].eq bonus arrays are not length 5")
+        if "use" in item and not all(isinstance(line, list) and len(line) == 2
+                                     and all(isinstance(s, str) and s for s in line) for line in item["use"]):
+            problems.append(f"items[{i}].use is not a list of [lead, text] strings")
     for i, npc in enumerate(npcs):
         empty_values(npc, f"npcs[{i}]")
         if npc.get("k") not in ("npc", "other"):
@@ -2265,7 +2310,7 @@ def main():
     meta = load_meta()
     # Pictures are dated in THIRD_PARTY_NOTICES.md; `generated` stays the date of the game data.
     generated = max((v["retrieved"] for k, v in meta.items() if "retrieved" in v and k != "npc-images"), default="")
-    snapshot, stats = build(raw, generated, load_rules())
+    snapshot, stats = build(raw, generated, load_rules(), load_uses())
     problems = check(snapshot)
     if problems:
         raise SystemExit("Snapshot failed its integrity check:\n  " + "\n  ".join(problems[:50]))
