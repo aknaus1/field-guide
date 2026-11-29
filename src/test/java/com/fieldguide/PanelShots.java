@@ -194,6 +194,15 @@ public class PanelShots
 			panel.open(new GuideData.Ref(false, data.itemForId(1391)));
 			open(panel, "Shops");
 			shot(panel, "10-battlestaff", report);
+			// A shopkeeper's page: the stock rows' flip lines at the made-up prices.
+			int bob = 0;
+			while (!data.shops[bob].name.startsWith("Bob's Brilliant Axes"))
+			{
+				bob++;
+			}
+			panel.open(new GuideData.Ref(true, data.shops[bob].owner));
+			open(panel, data.shops[bob].name);
+			shot(panel, "19-bob-store", report);
 			panel.open(new GuideData.Ref(true, npc(data, "Goblin")));
 			open(panel, "Locations");
 			shot(panel, "06-goblin", report);

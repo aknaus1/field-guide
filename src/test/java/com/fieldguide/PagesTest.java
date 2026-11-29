@@ -855,6 +855,33 @@ public class PagesTest
 		}
 	}
 
+	@Test
+	public void storePagesShowTheFlipOnEachStockRow()
+	{
+		int shop = -1;
+		for (int s = 0; s < data.shops.length && shop < 0; s++)
+		{
+			shop = data.shops[s].name.startsWith("Bob's Brilliant Axes") ? s : -1;
+		}
+		// Bob's steel axe: 200 gp at 2% per unit, 210 on the GE; his other stock has no price here.
+		CONTEXT.prices.put(1353, 210L);
+		CONTEXT.later = new ArrayList<>();
+		try
+		{
+			Section<?> stock = open(pages.page(new GuideData.Ref(true, data.shops[shop].owner)), data.shops[shop].name);
+			assertFalse(String.join("\n", texts(stock, new ArrayList<>())).contains("Flip:"));
+			CONTEXT.later.forEach(Runnable::run);
+			String text = String.join("\n", texts(stock, new ArrayList<>()));
+			assertTrue(text, text.contains("Flip: buy down to 1 left, +8 gp"));
+			assertEquals(text, 1, text.split("Flip:", -1).length - 1);
+		}
+		finally
+		{
+			CONTEXT.later = null;
+			CONTEXT.prices.remove(1353);
+		}
+	}
+
 	/** A section's header: the first part of the block at its top, above the short view. */
 	private static JPanel header(Section<?> section)
 	{

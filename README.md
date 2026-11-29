@@ -23,7 +23,8 @@ Every item and NPC name on a page opens its own page. The arrows beside the sear
   beats the GE. Items with nothing to add skip the section.
 - **Shops** that sell the item in any currency, showing the price your account pays (quest and diary discounts
   included) and what you still need where you can't buy yet. Sort by price or travel time, or pick one region.
-  Coin shops that undercut the GE show how far to buy the stock down and still profit selling there.
+  Coin shops that undercut the GE show how far to buy the stock down and still profit selling there, here and
+  on the shopkeeper's page.
 - **Recipes both ways:** what makes the item and what it's used in. Each row shows its cost and profit at GE prices
   and the levels you still need. **Only levels I have** hides the rest.
 - **Drops** with quantity, rarity and the kills for a 50% and 90% chance at that rate (hover for 99%).
