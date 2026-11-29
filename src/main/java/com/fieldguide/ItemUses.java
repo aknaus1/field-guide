@@ -3,7 +3,6 @@ package com.fieldguide;
 import com.fieldguide.GuideData.Equipment;
 import com.fieldguide.GuideData.Gather;
 import com.fieldguide.GuideData.Item;
-import com.fieldguide.GuideData.Recipe;
 import com.fieldguide.GuideData.Stock;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -15,27 +14,26 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * What an item is for. An item with curated lines (tools/item-uses.json, bundled in the snapshot) shows those; any
- * other is read from the snapshot alone: the recipes it goes into or is a tool for, the gathering methods that use it
- * up and the shops that take it as currency, each a count. Both also get the slot it is worn in with the bonus it
- * ranks best on there, and its high alch against its Grand Exchange price.
+ * What stands out about an item: only what the rest of its page doesn't already show. An item with curated lines
+ * (tools/item-uses.json, bundled in the snapshot) shows those, less a "Made from" or "Get it" line the page's own
+ * sections already cover; any other gets the gathering methods that use it up and the shops that take it as currency,
+ * each a count. Both also get a worn item's rank in its slot when it is near the top, and a high alch that beats
+ * selling on the Grand Exchange.
  */
 final class ItemUses
 {
-	/** One line: the lead word, shown brighter, then the rest; {@code usedIn} when the Used in section lists them. */
+	/** One line: the lead word, shown brighter, then the rest. */
 	static final class Use
 	{
 		final String lead;
 		final String text;
 		final String tip;
-		final boolean usedIn;
 
-		Use(String lead, String text, String tip, boolean usedIn)
+		Use(String lead, String text, String tip)
 		{
 			this.lead = lead;
 			this.text = text;
 			this.tip = tip;
-			this.usedIn = usedIn;
 		}
 
 		@Override
@@ -51,7 +49,9 @@ final class ItemUses
 		"ranged strength", "magic damage", "prayer"};
 	/** Which bonus wins a tie between equal ranks: strength and accuracy, then defence, prayer last. */
 	private static final int[] PREFERENCE = {10, 1, 0, 2, 4, 11, 3, 12, 9, 5, 6, 7, 8, 13};
-	private static final int SKILLS_SHOWN = 3;
+	/** A wear rank stands out at this place or better, shared by no more than this many items. */
+	static final int TOP_RANK = 5;
+	static final int MAX_TIE = 5;
 
 	private final GuideData data;
 	/** Per slot, each item name's best value of every bonus; built the first time an item of that slot is shown. */
@@ -65,8 +65,8 @@ final class ItemUses
 	}
 
 	/**
-	 * The lines that need no prices, in order: the curated lines, wear, then for an item without curated lines
-	 * ingredient, tool, used up and currency, and an untraded high alch when there are others.
+	 * The lines that need no prices, in order: the curated lines the page doesn't already cover, wear, then for an
+	 * item without curated lines used up and currency. Empty when nothing stands out.
 	 */
 	List<Use> of(int index)
 	{
@@ -76,49 +76,40 @@ final class ItemUses
 		{
 			for (String[] note : item.notes)
 			{
-				uses.add(new Use(note[0], ": " + note[1], "Field Guide's own note, checked against the Wiki", false));
+				if (!covered(note[0], index))
+				{
+					uses.add(new Use(note[0], ": " + note[1], "Field Guide's own note, checked against the Wiki"));
+				}
 			}
 		}
-		if (item.equipment != null)
+		Use wear = item.equipment == null ? null : wear(item);
+		if (wear != null)
 		{
-			uses.add(wear(item));
+			uses.add(wear);
 		}
 		if (item.notes == null)
 		{
 			counts(index, uses);
 		}
-		// Alch value alone isn't a use: the header already shows it, so it only joins other lines.
-		if (!uses.isEmpty() && alchs(item) && !priced(item))
-		{
-			uses.add(value(item.highAlch, 0, 0, false));
-		}
 		return uses;
 	}
 
-	/** The count lines: ingredient, tool, used up and currency. */
+	/** Whether a curated line only repeats one of the page's sections: Made by, or every way to get the item. */
+	private boolean covered(String lead, int index)
+	{
+		boolean made = data.itemMadeBy[index].length > 0;
+		if ("Made from".equals(lead))
+		{
+			return made;
+		}
+		return "Get it".equals(lead) && (made || data.itemDrops[index].length > 0
+			|| data.itemGathering[index].length > 0 || data.itemStock[index].length > 0);
+	}
+
+	/** The count lines the page has no section for: used up by gathering, and currency. */
 	private void counts(int index, List<Use> uses)
 	{
-		List<Object[][]> materialIn = new ArrayList<>();
-		List<Object[][]> toolIn = new ArrayList<>();
-		for (int r : data.itemUsedIn[index])
-		{
-			Recipe recipe = data.recipes[r];
-			boolean material = false;
-			for (double[] m : recipe.materials)
-			{
-				material |= (int) m[0] == index;
-			}
-			(material ? materialIn : toolIn).add(recipe.skillRows);
-		}
-		if (!materialIn.isEmpty())
-		{
-			uses.add(skills("Ingredient", " in " + count(materialIn.size(), "recipe"), materialIn, true));
-		}
-		if (!toolIn.isEmpty())
-		{
-			uses.add(skills("Tool", " for " + count(toolIn.size(), "recipe"), toolIn, true));
-		}
-		List<Object[][]> usedUp = new ArrayList<>();
+		List<Object[]> usedUp = new ArrayList<>();
 		for (Gather g : data.gather)
 		{
 			if (g.materials != null)
@@ -128,7 +119,7 @@ final class ItemUses
 					if ((int) m[0] == index)
 					{
 						// The first skill is the gathering one; later ones are extra requirements.
-						usedUp.add(new Object[][]{g.skillRows[0]});
+						usedUp.add(g.skillRows[0]);
 						break;
 					}
 				}
@@ -136,7 +127,7 @@ final class ItemUses
 		}
 		if (!usedUp.isEmpty())
 		{
-			uses.add(skills("Used up", " by " + count(usedUp.size(), "gathering method"), usedUp, false));
+			uses.add(skills(" by " + count(usedUp.size(), "gathering method"), usedUp));
 		}
 		Set<Integer> shops = new HashSet<>();
 		Set<Integer> wares = new HashSet<>();
@@ -156,7 +147,7 @@ final class ItemUses
 		if (!shops.isEmpty())
 		{
 			uses.add(new Use("Currency", " at " + count(shops.size(), "shop") + ", for " + count(wares.size(), "item"),
-				"Shops that take this as payment, and how many different items they sell for it", false));
+				"Shops that take this as payment, and how many different items they sell for it"));
 		}
 	}
 
@@ -166,35 +157,28 @@ final class ItemUses
 		return item.highAlch != null && item.highAlch > 0;
 	}
 
-	/** Whether RuneLite can price the item, so its high alch line waits for the Grand Exchange price. */
+	/** Whether RuneLite can price the item, so a high alch that beats the Grand Exchange can be found. */
 	static boolean priced(Item item)
 	{
 		return item.tradeable == 1 && item.iconId() > 0;
 	}
 
 	/**
-	 * The high alch line. Unpriced, just the value; priced, against the GE price ({@code ge}) and, when its price is
-	 * known, the Nature rune the spell uses up. A price of 0 is one RuneLite doesn't know.
+	 * The high alch line when alching beats selling at the GE price ({@code ge}), after the Nature rune the spell uses
+	 * up when its price is known; null otherwise, as the header already shows both values. A price of 0 is one
+	 * RuneLite doesn't know.
 	 */
-	static Use value(int highAlch, long ge, long nature, boolean priced)
+	static Use alchProfit(int highAlch, long ge, long nature)
 	{
-		String alch = Ui.num(highAlch) + " gp";
-		if (!priced)
-		{
-			return new Use("High alch", ": " + alch, "What the High Level Alchemy spell gives for it", false);
-		}
-		if (ge <= 0)
-		{
-			return new Use("High alch", ": " + alch + "; no GE price known", "RuneLite has no Grand Exchange price for it",
-				false);
-		}
 		long gain = highAlch - ge - Math.max(0, nature);
-		String rune = nature > 0 ? ", after a nature rune" : " (nature rune not counted)";
-		String text = gain == 0 ? ": the same as selling on the GE" : ": " + Ui.num(Math.abs(gain)) + " gp "
-			+ (gain > 0 ? "more" : "less") + " than selling on the GE";
-		return new Use("High alch", text + (gain == 0 ? "" : rune), "High alch " + alch + ", GE price "
-			+ Ui.num(ge) + " gp" + (nature > 0 ? ", nature rune " + Ui.num(nature) + " gp" : "")
-			+ ", from RuneLite's Grand Exchange prices, before GE tax", false);
+		if (ge <= 0 || gain <= 0)
+		{
+			return null;
+		}
+		return new Use("High alch", ": " + Ui.num(gain) + " gp more than selling on the GE"
+			+ (nature > 0 ? ", after a nature rune" : " (nature rune not counted)"), "High alch " + Ui.num(highAlch)
+			+ " gp, GE price " + Ui.num(ge) + " gp" + (nature > 0 ? ", nature rune " + Ui.num(nature) + " gp" : "")
+			+ ", from RuneLite's Grand Exchange prices, before GE tax");
 	}
 
 	/** The Nature rune that High Level Alchemy uses up: the record on its own Wiki page; -1 if the data has none. */
@@ -216,15 +200,46 @@ final class ItemUses
 	}
 
 	/**
-	 * The wear line: the slot, then the bonus the item ranks best on among the slot's items that give that bonus at
-	 * all (for a weapon or ammo, an attack or strength bonus), with its rank among every item of the slot. Ranks
-	 * count names, so look-alike versions count once.
+	 * The wear line when the item stands out in its slot ({@link #standout}) on the bonus it ranks best on among
+	 * the slot's items that give that bonus at all (for a weapon or ammo, an attack or strength bonus); null otherwise,
+	 * as Equipment bonuses already shows the slot and every bonus. Ranks count names, so look-alike versions count once.
 	 */
 	Use wear(Item item)
 	{
+		int[] r = rank(item);
+		if (r == null || !standout(r[1], r[2], r[3]))
+		{
+			return null;
+		}
 		Equipment eq = item.equipment;
-		String key = "2h".equals(eq.slot) ? "weapon" : Ui.text(eq.slot);
-		String slot = "2h".equals(eq.slot) ? "two-handed weapon" : key.isEmpty() ? "equipment" : key;
+		double own = bonuses(eq)[r[0]];
+		String key = slotKey(eq);
+		String amount = r[0] == 12 ? "+" + Ui.qty(own) + "%" : "+" + Ui.num((long) own);
+		return new Use("Wear", ": " + (r[3] > 0 ? "joint " : "") + (r[1] == 1 ? "" : ordinal(r[1]) + " ") + "best "
+			+ BONUSES[r[0]] + " of "
+			+ Ui.num(r[4]) + " " + (key.isEmpty() ? "equipment" : key) + " slot items (" + amount + ")",
+			"Its rank by this one bonus among every item worn in the " + (key.isEmpty() ? "same" : key) + " slot"
+				+ ("weapon".equals(key) ? " (two-handed weapons included)" : "") + ", each name once. Equal bonuses"
+				+ " share a rank.");
+	}
+
+	/**
+	 * Whether a rank is worth a line: shared with fewer than {@link #MAX_TIE} other items, and the best in the slot or
+	 * in the top {@link #TOP_RANK} and the top tenth of the items that give the bonus.
+	 */
+	static boolean standout(int rank, int giving, int tied)
+	{
+		return tied < MAX_TIE && (rank == 1 || rank <= TOP_RANK && rank * 10 <= giving);
+	}
+
+	/**
+	 * The item's best rank in its slot: {bonus, rank, items giving that bonus, other items sharing the rank, items in
+	 * the slot}; null when it gives no bonus.
+	 */
+	int[] rank(Item item)
+	{
+		Equipment eq = item.equipment;
+		String key = slotKey(eq);
 		Map<String, double[]> pool = slots.computeIfAbsent(key, this::pool);
 		double[] own = bonuses(eq);
 		// A weapon or ammo is ranked on what it attacks with, unless it gives no attack bonus at all.
@@ -233,10 +248,8 @@ final class ItemUses
 		{
 			attacks |= offence(b) && own[b] > 0 && (key.equals("weapon") || key.equals("ammo"));
 		}
-		int best = -1;
+		int[] best = null;
 		double share = 2;
-		int rank = 0;
-		boolean joint = false;
 		for (int b : PREFERENCE)
 		{
 			if (own[b] <= 0 || attacks && !offence(b))
@@ -259,24 +272,17 @@ final class ItemUses
 			double s = (higher + 1.0) / (giving + 1);
 			if (s < share)
 			{
-				best = b;
 				share = s;
-				rank = higher + 1;
-				joint = equal > 0;
+				best = new int[]{b, higher + 1, giving + 1, equal, pool.size()};
 			}
 		}
-		if (best < 0)
-		{
-			return new Use("Wear", ": " + slot + ", no combat bonuses", null, false);
-		}
-		String amount = best == 12 ? "+" + Ui.qty(own[best]) + "%" : "+" + Ui.num((long) own[best]);
-		String of = Ui.num(pool.size()) + " " + (key.isEmpty() ? "equipment" : key) + " slot items";
-		return new Use("Wear", ": " + slot + ", for " + role(best, own) + ". " + amount + " " + BONUSES[best]
-			+ " ranks " + (joint ? "joint " : "") + ordinal(rank) + " of " + of,
-			"Its rank by this one bonus among every item worn in the " + (key.isEmpty() ? "same" : key) + " slot"
-				+ ("weapon".equals(key) ? " (two-handed weapons included)" : "") + ", each name once. Equal bonuses"
-				+ " share a rank. The bonus shown is the one it ranks best on among the items that give it"
-				+ (attacks ? " (attack and strength bonuses only, for a weapon or ammo)." : "."), false);
+		return best;
+	}
+
+	/** The slot a pool is keyed by: two-handed weapons rank with the rest. */
+	private static String slotKey(Equipment eq)
+	{
+		return "2h".equals(eq.slot) ? "weapon" : Ui.text(eq.slot);
 	}
 
 	/** Each item name of a slot with its best value of every bonus. */
@@ -286,7 +292,7 @@ final class ItemUses
 		for (Item item : data.items)
 		{
 			Equipment eq = item.equipment;
-			if (eq != null && key.equals("2h".equals(eq.slot) ? "weapon" : Ui.text(eq.slot)))
+			if (eq != null && key.equals(slotKey(eq)))
 			{
 				double[] bonuses = bonuses(eq);
 				double[] best = pool.computeIfAbsent(item.name, n -> bonuses.clone());
@@ -321,61 +327,24 @@ final class ItemUses
 	}
 
 	/**
-	 * The combat style a bonus serves; melee strength names the attack type the item gives most. An attack bonus
-	 * that another style's attack matches names every such style, as the rank alone can't choose between them.
+	 * The used up line with the gathering skills its methods are in, the most used first, each with its level range:
+	 * "Fishing 20–70, Hunter 9". The tooltip gives every skill's count.
 	 */
-	private static String role(int bonus, double[] own)
-	{
-		double melee = Math.max(own[0], Math.max(own[1], own[2]));
-		if (bonus == 10)
-		{
-			int type = own[1] >= own[0] && own[1] >= own[2] ? 1 : own[0] >= own[2] ? 0 : 2;
-			return own[type] > 0 ? "melee (" + BONUSES[type].split(" ")[0] + ")" : "melee";
-		}
-		if (bonus <= 4)
-		{
-			List<String> styles = new ArrayList<>();
-			for (Object[] style : new Object[][]{{melee, "melee"}, {own[4], "ranged"}, {own[3], "magic"}})
-			{
-				if ((double) style[0] >= own[bonus])
-				{
-					styles.add((String) style[1]);
-				}
-			}
-			return styles.size() == 3 ? "every style" : String.join(" and ", styles);
-		}
-		return bonus == 12 ? "magic" : bonus == 11 ? "ranged" : bonus == 13 ? "prayer" : "defence";
-	}
-
-	/**
-	 * A count line with the skills its rows need, the most used first, each with its level range: "Herblore 3–81,
-	 * Cooking 10–68, 2 more skills, 1 with no skill". The tooltip gives every skill's count.
-	 */
-	private static Use skills(String lead, String text, List<Object[][]> rows, boolean usedIn)
+	private static Use skills(String text, List<Object[]> rows)
 	{
 		Map<String, int[]> bySkill = new HashMap<>();
-		int none = 0;
-		for (Object[][] skillRows : rows)
+		for (Object[] row : rows)
 		{
-			if (skillRows == null || skillRows.length == 0)
+			// A level of 0 or less is one the Wiki doesn't give.
+			int level = ((Number) row[1]).intValue();
+			// Count, lowest and highest known level.
+			int[] s = bySkill.computeIfAbsent(Access.title(String.valueOf(row[0])),
+				k -> new int[]{0, Integer.MAX_VALUE, -1});
+			s[0]++;
+			if (level > 0)
 			{
-				none++;
-				continue;
-			}
-			Set<String> seen = new HashSet<>();
-			for (Object[] row : skillRows)
-			{
-				// A few recipes spell a skill in lower case; a level of 0 or less is one the Wiki doesn't give.
-				String name = Access.title(String.valueOf(row[0]));
-				int level = ((Number) row[1]).intValue();
-				// Count, lowest and highest known level.
-				int[] s = bySkill.computeIfAbsent(name, k -> new int[]{0, Integer.MAX_VALUE, -1});
-				s[0] += seen.add(name) ? 1 : 0;
-				if (level > 0)
-				{
-					s[1] = Math.min(s[1], level);
-					s[2] = Math.max(s[2], level);
-				}
+				s[1] = Math.min(s[1], level);
+				s[2] = Math.max(s[2], level);
 			}
 		}
 		List<Map.Entry<String, int[]>> sorted = bySkill.entrySet().stream()
@@ -383,28 +352,13 @@ final class ItemUses
 				.thenComparing(Map.Entry::getKey))
 			.collect(Collectors.toList());
 		List<String> parts = new ArrayList<>();
-		for (int i = 0; i < Math.min(SKILLS_SHOWN, sorted.size()); i++)
+		for (Map.Entry<String, int[]> e : sorted)
 		{
-			int[] s = sorted.get(i).getValue();
-			parts.add(sorted.get(i).getKey() + (s[2] < 0 ? "" : " " + (s[1] == s[2] ? s[1] : s[1] + "–" + s[2])));
+			int[] s = e.getValue();
+			parts.add(e.getKey() + (s[2] < 0 ? "" : " " + (s[1] == s[2] ? s[1] : s[1] + "–" + s[2])));
 		}
-		if (sorted.size() > SKILLS_SHOWN)
-		{
-			parts.add(count(sorted.size() - SKILLS_SHOWN, "more skill"));
-		}
-		if (none > 0 && !sorted.isEmpty())
-		{
-			parts.add(none + " with no skill");
-		}
-		List<String> tip = sorted.stream().map(e -> e.getKey() + " " + Ui.num(e.getValue()[0]))
-			.collect(Collectors.toList());
-		if (none > 0)
-		{
-			tip.add("no skill " + Ui.num(none));
-		}
-		// One recipe can need several skills, so the counts can add up to more than the total.
-		return new Use(lead, text + (parts.isEmpty() ? "" : ": " + String.join(", ", parts)),
-			("Per skill: " + String.join(", ", tip) + "." + (usedIn ? " Click to see them in Used in." : "")), usedIn);
+		return new Use("Used up", text + ": " + String.join(", ", parts), "Per skill: " + sorted.stream()
+			.map(e -> e.getKey() + " " + Ui.num(e.getValue()[0])).collect(Collectors.joining(", ")) + ".");
 	}
 
 	private static String count(int n, String noun)

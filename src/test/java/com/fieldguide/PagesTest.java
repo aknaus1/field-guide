@@ -281,7 +281,7 @@ public class PagesTest
 		// A closed section builds no rows but still shows its count; an empty one is left out.
 		assertTrue(find(section(hammer, "Dropped by"), Ui.Row.class, new ArrayList<>()).isEmpty());
 		assertEquals("38", count(hammer, "Dropped by"));
-		assertEquals(List.of("Uses", "Shops", "Used in", "Dropped by"), titles(hammer));
+		assertEquals(List.of("Shops", "Used in", "Dropped by"), titles(hammer));
 
 		// Opening another section leaves the open one open; closing one leaves the others.
 		open(hammer, "Used in");
@@ -309,7 +309,7 @@ public class PagesTest
 		JPanel staff = fresh.page(staffRef);
 		Section<?> madeBy = section(staff, "Made by");
 		assertEquals("1", count(staff, "Made by"));
-		assertTrue(isOpen(madeBy) && isOpen(section(staff, "Uses")) && isOpen(section(staff, "Equipment bonuses")));
+		assertTrue(isOpen(madeBy) && isOpen(section(staff, "Equipment bonuses")));
 		assertTrue(isOpen(section(staff, "Shops")));
 		assertFalse(isOpen(section(staff, "Used in")));
 		assertEquals(3, header(madeBy).getComponentCount());
@@ -320,45 +320,58 @@ public class PagesTest
 		// Built again for the same visit, the closed ones stay closed; a new visit opens them again.
 		JPanel staffAgain = fresh.page(staffRef);
 		assertFalse(isOpen(section(staffAgain, "Made by")) || isOpen(section(staffAgain, "Equipment bonuses")));
-		assertTrue(isOpen(section(staffAgain, "Uses")) && isOpen(section(staffAgain, "Shops")));
+		assertTrue(isOpen(section(staffAgain, "Shops")));
 		click(header(section(staffAgain, "Made by")));
 		assertTrue(isOpen(section(staffAgain, "Made by")));
 		JPanel staffNew = fresh.page(new GuideData.Ref(false, data.itemForId(1391)));
 		assertTrue(isOpen(section(staffNew, "Made by")) && isOpen(section(staffNew, "Equipment bonuses")));
 
 		// Single-row sections come first, under the header card; the rest keep page order.
-		assertEquals(List.of("Uses", "Equipment bonuses", "Made by", "Shops", "Used in", "Dropped by"), titles(staff));
+		assertEquals(List.of("Equipment bonuses", "Made by", "Shops", "Used in", "Dropped by"), titles(staff));
 		assertEquals(List.of("Uses", "Used in", "Shops", "Dropped by"),
 			titles(fresh.page(new GuideData.Ref(false, data.itemForId(6571)))));
 	}
 
 	@Test
-	public void usesSummaryOpensUsedIn()
+	public void usesSummaryShowsOnlyWhatStandsOut()
 	{
 		Pages fresh = new Pages(data, itemManager, router, opened::add, CONTEXT);
-		// A saw has no curated lines, so it gets the count lines.
-		JPanel saw = fresh.page(new GuideData.Ref(false, data.itemForId(8794)));
-		Section<?> uses = section(saw, "Uses");
-		assertTrue(isOpen(uses));
-		String text = String.join("\n", texts(uses, new ArrayList<>()));
-		assertTrue(text, text.contains("Tool</font> for 578 recipes"));
-		assertFalse(isOpen(section(saw, "Used in")));
-		// The tool line opens Used in; Shops stays open.
-		click(find(uses, Ui.Row.class, new ArrayList<>()).get(0));
-		assertTrue(isOpen(section(saw, "Used in")));
-		assertTrue(isOpen(section(saw, "Shops")));
-		// Curated lines lead the hammer's Uses, in place of its count lines.
-		String hammer = String.join("\n", texts(section(fresh.page(new GuideData.Ref(false, data.itemForId(2347))),
+		// Used in already lists a saw's and a hammer's recipes, and Shops where to buy a hammer, so neither has a Uses
+		// section; nor has a book with nothing to say.
+		for (int id : new int[]{8794, 2347, 24051})
+		{
+			assertFalse(titles(fresh.page(new GuideData.Ref(false, data.itemForId(id)))).contains("Uses"));
+		}
+		// Curated lines lead the air rune's Uses, less the one Made by already covers.
+		String rune = String.join("\n", texts(section(fresh.page(new GuideData.Ref(false, data.itemForId(556))),
 			"Uses"), new ArrayList<>()));
-		assertTrue(hammer, hammer.contains("Smithing</font>: Needed at an anvil"));
-		assertFalse(hammer, hammer.contains("Tool</font>"));
+		assertTrue(rune, rune.contains("Spells</font>: Used by every elemental combat spell"));
+		assertFalse(rune, rune.contains("Runecraft</font>"));
 
-		// The whip's alch line fills in from the GE price; this test's nature rune has none.
-		String whip = String.join("\n", texts(section(pages.page(new GuideData.Ref(false, data.itemForId(4151))),
+		// The whip alchs for far less than its GE price, so it gets no alch row.
+		String whip = String.join("\n", texts(section(fresh.page(new GuideData.Ref(false, data.itemForId(4151))),
 			"Uses"), new ArrayList<>()));
-		assertTrue(whip, whip.contains("1,428,000 gp less than selling on the GE (nature rune not counted)"));
-		// With nothing to say, there is no section.
-		assertFalse(titles(pages.page(new GuideData.Ref(false, data.itemForId(24051)))).contains("Uses"));
+		assertFalse(whip, whip.contains("High alch"));
+
+		// A rune platebody under its alch value gets the profit row once the price comes in.
+		int plate = data.itemForId(1127);
+		CONTEXT.prices.put(1127, data.items[plate].highAlch - 1000L);
+		CONTEXT.later = new ArrayList<>();
+		try
+		{
+			Section<?> uses = section(fresh.page(new GuideData.Ref(false, plate)), "Uses");
+			int before = find(uses, Ui.Row.class, new ArrayList<>()).size();
+			CONTEXT.later.forEach(Runnable::run);
+			List<Ui.Row> rows = find(uses, Ui.Row.class, new ArrayList<>());
+			assertEquals(before + 1, rows.size());
+			String text = String.join("\n", texts(rows.get(rows.size() - 1), new ArrayList<>()));
+			assertTrue(text, text.contains("1,000 gp more than selling on the GE (nature rune not counted)"));
+		}
+		finally
+		{
+			CONTEXT.later = null;
+			CONTEXT.prices.remove(1127);
+		}
 	}
 
 	/** The titles of a page's sections, in order; every part of the page is shown, so none leaves a gap. */

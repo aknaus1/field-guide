@@ -167,19 +167,6 @@ final class Section<T> extends JPanel
 		return single;
 	}
 
-	/** Opens the section, unless it is open already, and scrolls it into view: for a link from elsewhere on the page. */
-	void bringUp()
-	{
-		if (!isOpen())
-		{
-			toggle();
-		}
-		else
-		{
-			reveal();
-		}
-	}
-
 	/**
 	 * For a section of no group that is built again (the start page's lists): it starts closed if one with its title
 	 * was closed, and records its own opening and closing in {@code closed}.

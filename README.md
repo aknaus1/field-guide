@@ -18,8 +18,9 @@ Every item and NPC name on a page opens its own page. The arrows beside the sear
 ## Features
 
 - **Item pages** show the GE price, value, high alch, weight, buy limit, examine text and equipment bonuses.
-- **Uses** say what an item is for. Some items have hand-written notes; for the rest you get the recipes it goes
-  into, where it's worn and how it ranks in that slot, and whether high alching beats the GE.
+- **Uses** sum up what stands out about an item, and only what the rest of the page doesn't show: hand-written
+  notes for some items, the bait or currency it's used as, gear near the top of its slot, and high alching when it
+  beats the GE. Items with nothing to add skip the section.
 - **Shops** that sell the item in any currency, showing the price your account pays (quest and diary discounts
   included) and what you still need where you can't buy yet. Sort by price or travel time, or pick one region.
 - **Recipes both ways:** what makes the item and what it's used in. Each row shows its cost and profit at GE prices

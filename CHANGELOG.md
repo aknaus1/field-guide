@@ -16,10 +16,11 @@ First release.
   that sell it in any currency, sorted by price or travel time and filtered by region; the recipes that make it
   and use it; the monsters that drop it, with quantity and rarity; and how to gather it (Fishing, Hunter,
   Mining, Woodcutting and Thieving), with level and XP.
-- **Uses:** item pages open with what the item is for: hand-written notes for 244 items (`tools/item-uses.json`,
-  checked against the Wiki), and for the rest the recipes it's an ingredient or tool in (by skill), gathering
-  methods that use it up and shops that take it as currency. Worn items show their slot and how they rank there
-  on their best bonus, and high alch is set against the GE price.
+- **Uses:** item pages open with what stands out about the item, and only what the rest of the page doesn't
+  show: hand-written notes for 241 items (`tools/item-uses.json`, checked against the Wiki), less any line Made by,
+  Shops, Gathering or Dropped by already covers; for the rest, the gathering methods that use it up and the shops
+  that take it as currency. Worn items near the top of their slot show their rank there, and high alch shows when
+  it beats the GE price. Items with nothing to add have no Uses section.
 - **Recipe profit:** Made by and Used in rows show what one make costs and earns at GE prices, before GE tax
   ("Cost 9,300 · Profit +2,700 · 31 gp/xp"), and name the parts with no GE price. Turn off with **Show recipe
   profit**.
