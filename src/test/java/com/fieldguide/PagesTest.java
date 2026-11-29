@@ -828,6 +828,33 @@ public class PagesTest
 		}
 	}
 
+	@Test
+	public void shopRowsShowHowFarToBuyDownToFlipOnTheGe()
+	{
+		// A steel axe at 210 gp on the GE, 206 after tax; the shops sell it for 200 at 2% (Bob's) or 1% per unit.
+		int axe = data.itemForId(1353);
+		assertFalse(pageText(false, axe).contains("Flip:"));
+		CONTEXT.prices.put(1353, 210L);
+		CONTEXT.later = new ArrayList<>();
+		try
+		{
+			JPanel page = pages.page(new GuideData.Ref(false, axe));
+			Section<?> shops = open(page, "Shops");
+			assertFalse(String.join("\n", texts(shops, new ArrayList<>())).contains("Flip:"));
+			CONTEXT.later.forEach(Runnable::run);
+			String text = String.join("\n", texts(shops, new ArrayList<>()));
+			assertTrue(text, text.contains("Flip: buy down to 1 left, +8 gp"));
+			assertTrue(text, text.contains("Flip: buy all 3, +12 gp"));
+			// The 300 gp Armoury and the 640 gp shop make nothing.
+			assertEquals(text, 3, text.split("Flip:", -1).length - 1);
+		}
+		finally
+		{
+			CONTEXT.later = null;
+			CONTEXT.prices.remove(1353);
+		}
+	}
+
 	/** A section's header: the first part of the block at its top, above the short view. */
 	private static JPanel header(Section<?> section)
 	{

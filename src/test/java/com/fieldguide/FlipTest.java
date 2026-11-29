@@ -1,0 +1,72 @@
+package com.fieldguide;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+import org.junit.Test;
+
+/** Buying from a shop to sell on the GE, worked by hand against the Wiki's shop calculator. */
+public class FlipTest
+{
+	@Test
+	public void theTaxIsTwoPercentRoundedDownAndCapped()
+	{
+		assertEquals(49, Flip.afterTax(49));
+		assertEquals(49, Flip.afterTax(50));
+		assertEquals(98, Flip.afterTax(100));
+		assertEquals(10_000_000_000L - 5_000_000, Flip.afterTax(10_000_000_000L));
+	}
+
+	@Test
+	public void thePriceRisesByDeltaPerMilleOfValueAndStopsAtFiveTimesIt()
+	{
+		// The Wiki calculator's own case: 50 gp at 100%, 3% per unit, 5 below default stock costs 57.
+		assertEquals(57, Flip.unitPrice(50, 50, 30, 5));
+		// Bob's Brilliant Axes: a 200 gp steel axe, 2% per unit.
+		assertEquals(200, Flip.unitPrice(200, 200, 20, 0));
+		assertEquals(204, Flip.unitPrice(200, 200, 20, 1));
+		// A shop at 130% of a 100 gp item, 1% per unit.
+		assertEquals(131, Flip.unitPrice(130, 100, 10, 1));
+		assertEquals(630, Flip.unitPrice(130, 100, 10, 900));
+	}
+
+	@Test
+	public void itBuysWhileAUnitStillSellsForMoreAfterTax()
+	{
+		// Sells for 210, 206 after tax: units cost 200, 204, 208.
+		Flip flip = Flip.of(200, 200, 3, 20, 210);
+		assertEquals(2, flip.bought);
+		assertEquals(1, flip.left);
+		assertEquals(6 + 2, flip.profit);
+		assertEquals("Flip: buy down to 1 left, +8 gp", flip.text());
+		assertTrue(flip.tip(210, 20), flip.tip(210, 20).contains("raises the price by 2% of the item's value"));
+
+		Flip all = Flip.of(200, 200, 3, 10, 210);
+		assertEquals(0, all.left);
+		assertEquals("Flip: buy all 3, +12 gp", all.text());
+	}
+
+	@Test
+	public void noProfitOrUnknownPricesGiveNothing()
+	{
+		assertNull(Flip.of(200, 200, 3, 20, 204));
+		assertNull(Flip.of(200, 200, 3, 20, 0));
+		assertNull(Flip.of(200, 200, GuideData.UNKNOWN, 20, 1000));
+		assertNull(Flip.of(200, 200, 0, 20, 1000));
+	}
+
+	@Test
+	public void endlessStockOrAnUnknownRiseOnlyGivesTheFirstUnit()
+	{
+		Flip endless = Flip.of(200, 200, GuideData.INFINITE, 20, 1000);
+		assertTrue(endless.endless);
+		assertEquals("Flip: +780 gp each, never runs out", endless.text());
+
+		Flip unknown = Flip.of(200, 200, 50, 0, 1000);
+		assertTrue(unknown.unknownRise);
+		assertFalse(unknown.endless);
+		assertEquals("Flip: +780 gp on the first", unknown.text());
+		assertTrue(Flip.of(200, null, 50, 20, 1000).unknownRise);
+	}
+}

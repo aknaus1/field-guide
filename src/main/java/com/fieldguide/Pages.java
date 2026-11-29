@@ -439,6 +439,8 @@ final class Pages
 		Comparator<ShopRow> byPrice = Comparator.comparingInt((ShopRow r) -> access.offer(data, r.stock).status.ordinal())
 			.thenComparingInt(r -> access.offer(data, r.stock).price)
 			.thenComparing(r -> r.shop.name);
+		// The item's GE price for the rows' flip lines: 0 when there is none, -1 until RuneLite answers.
+		long[] ge = {-1};
 		Section<ShopRow> section = section("Shops", () ->
 		{
 			int chosen = region == null ? 0 : region.getSelectedIndex();
@@ -449,7 +451,7 @@ final class Pages
 			rows.sort(sort != null && sort.getSelectedIndex() == 1
 				? Comparator.comparingInt(ShopRow::ticks).thenComparing(byPrice) : byPrice);
 			return rows;
-		}, this::shopRow, "No shops sell this")
+		}, r -> shopRow(r, ge[0]), "No shops sell this")
 			.filter(r -> r.shop.name + " " + r.place.label + " " + Ui.text(r.place.region), false, "Filter shops")
 			.controls(sort, region)
 			.extra(routeAll(points));
@@ -475,11 +477,25 @@ final class Pages
 		{
 			region.addActionListener(e -> section.firstPage());
 		}
+		if (!all.isEmpty() && Margin.priceable(data.items[item]))
+		{
+			context.gePrice(data.items[item].iconId(), p ->
+			{
+				ge[0] = Math.max(0, p);
+				if (p > 0)
+				{
+					section.refill();
+				}
+			});
+		}
 		return section.refill();
 	}
 
-	/** A shop row: the name and travel time, then the place and the price. A click opens the shopkeeper. */
-	private JComponent shopRow(ShopRow row)
+	/**
+	 * A shop row: the name and travel time, then the place and the price, and what flipping it to the GE makes at
+	 * GE price {@code ge} (see {@link Flip}). A click opens the shopkeeper.
+	 */
+	private JComponent shopRow(ShopRow row, long ge)
 	{
 		JPanel center = Ui.list(2);
 		JComponent east = row.point != null ? route(row.point, row.trip)
@@ -496,6 +512,11 @@ final class Pages
 			where.setToolTipText(full);
 		}
 		center.add(Ui.line(where, price));
+		JLabel flip = flip(row.stock, ge);
+		if (flip != null)
+		{
+			center.add(flip);
+		}
 		JLabel access = access(row.stock);
 		if (access != null)
 		{
@@ -528,6 +549,28 @@ final class Pages
 			label.setToolTipText(Ui.num(offer.price) + " " + name);
 		}
 		return label;
+	}
+
+	/**
+	 * What buying a stock row in coins to sell on the GE at {@code ge} makes, for a player the shop doesn't turn away;
+	 * null when it makes nothing or a price isn't known.
+	 */
+	private JLabel flip(Stock stock, long ge)
+	{
+		Access.Offer offer = context.access().offer(data, stock);
+		if (ge <= 0 || offer.status == Access.Status.LOCKED || offer.currency < 0
+			|| !"Coins".equals(data.items[offer.currency].name))
+		{
+			return null;
+		}
+		Flip flip = Flip.of(offer.price, data.items[stock.item].value, stock.stock, stock.delta, ge);
+		if (flip == null)
+		{
+			return null;
+		}
+		JLabel label = Ui.label(flip.text(), Margin.PROFIT, true);
+		label.setToolTipText(flip.tip(ge, stock.delta));
+		return Ui.cap(label, Ui.INNER - 16);
 	}
 
 	/** Notes the skills a stock row's requirements check. */
