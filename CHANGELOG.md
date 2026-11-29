@@ -5,10 +5,6 @@ what the Plugin Hub shows.
 
 ## Unreleased
 
-- README rewritten in Best Gear Setup's style: shorter feature bullets, the settings named, account tracking
-  described, a Best Gear Setup section, and a lookup GIF and page screenshots (`docs/images/`;
-  `*.gif` marked binary).
-
 ## 0.1.0 (in progress)
 
 First release.
@@ -62,3 +58,4 @@ First release.
   header, open or closed. Sections show a page of rows at a time (**Page size**, 5 by default), with a filter box
   on longer lists.
 - All data is a bundled OSRS Wiki snapshot: the plugin makes no network requests.
+- README with a lookup GIF, page screenshots (`docs/images/`), the settings named and a Best Gear Setup section.
