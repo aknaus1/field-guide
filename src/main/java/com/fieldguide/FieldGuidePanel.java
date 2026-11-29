@@ -8,6 +8,7 @@ import java.awt.GridLayout;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import javax.swing.JComponent;
@@ -37,6 +38,8 @@ final class FieldGuidePanel extends PluginPanel
 	private final Body body = new Body();
 	private final JScrollPane scroll = new JScrollPane(body);
 	private final List<Ref> history = new ArrayList<>();
+	/** The start page's sections the user closed, so they stay closed when it is built again. */
+	private final Set<String> closedOnStart = new HashSet<>();
 	private int position = -1;
 	/** The page at {@code position}, kept while search results cover it so its travel times aren't asked again. */
 	private JComponent page;
@@ -251,7 +254,7 @@ final class FieldGuidePanel extends PluginPanel
 		if (!marked.isEmpty())
 		{
 			start.add(new Section<>("Bookmarks", null, context.rowsPerPage(), () -> marked, this::result, "")
-				.filter(this::label, false, "Filter bookmarks").refill());
+				.filter(this::label, false, "Filter bookmarks").remember(closedOnStart).refill());
 		}
 		if (!recent.isEmpty())
 		{
@@ -262,7 +265,7 @@ final class FieldGuidePanel extends PluginPanel
 			});
 			clear.setToolTipText("Forget these pages");
 			start.add(new Section<>("Recent", null, Bookmarks.MAX_RECENT, () -> recent, this::result, "")
-				.extra(Ui.line(Ui.label("The last pages you opened", Ui.DIM, true), clear)).refill());
+				.extra(Ui.line(Ui.label("The last pages you opened", Ui.DIM, true), clear)).remember(closedOnStart).refill());
 		}
 		return start;
 	}

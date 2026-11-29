@@ -151,8 +151,8 @@ final class Pages
 	}
 
 	/**
-	 * Takes the empty sections out (the list layout would keep a gap for a hidden one) and moves the sections that are
-	 * always open up under the header card. Otherwise page order is kept.
+	 * Takes the empty sections out (the list layout would keep a gap for a hidden one) and moves the sections with a
+	 * single row, which start open, up under the header card. Otherwise page order is kept.
 	 */
 	private static JPanel arrange(JPanel page)
 	{
@@ -163,7 +163,7 @@ final class Pages
 		{
 			if (part.isVisible())
 			{
-				(!(part instanceof Section) ? top : ((Section<?>) part).pinned() ? pinned : rest).add(part);
+				(!(part instanceof Section) ? top : ((Section<?>) part).single() ? pinned : rest).add(part);
 			}
 		}
 		page.removeAll();
@@ -196,7 +196,7 @@ final class Pages
 		return new Section<>(kind, group, context.rowsPerPage(), rows, build, empty);
 	}
 
-	/** A section holding one block of content, such as a stats table. */
+	/** A section holding one block of content, such as a stats table; it starts open. */
 	private JComponent fixed(String kind, Supplier<JComponent> content)
 	{
 		return new Section<Supplier<JComponent>>(kind, group, 1, () -> List.of(content),
@@ -272,7 +272,7 @@ final class Pages
 	}
 
 	/**
-	 * What the item is for (see {@link ItemUses}), one line each, always open; null when nothing is known. A high
+	 * What the item is for (see {@link ItemUses}), one line each, starting open; null when nothing is known. A high
 	 * alch line joins other uses only, and for a tradeable item fills in once RuneLite gives the prices.
 	 */
 	private JComponent uses(Item item, int index, List<Section<?>> usedIn)
@@ -1102,8 +1102,8 @@ final class Pages
 	}
 
 	/**
-	 * A monster's combat stats, with a drop-down when its versions differ. It is one block, so it is always open, but it
-	 * folds to its level tiles.
+	 * A monster's combat stats, with a drop-down when its versions differ. It is one block, so it starts open, and its
+	 * level tiles stay in view under the header when it is closed.
 	 */
 	private JComponent combatStats(Npc npc, Version[] fought)
 	{
@@ -1111,7 +1111,7 @@ final class Pages
 			Arrays.stream(fought).map(v -> v.name == null || v.name.isEmpty() ? "Default" : v.name).toArray(String[]::new));
 		Supplier<Version> chosen = () -> fought[pick == null ? 0 : Math.max(0, pick.getSelectedIndex())];
 		Section<Version> section = new Section<>("Combat stats", group, 1,
-			() -> List.of(chosen.get()), CombatStats::view, "");
+			() -> List.of(chosen.get()), CombatStats::details, "");
 		// Best Gear Setup, when it is on, can open on the version shown.
 		JComponent best = !context.bestSetupInstalled() ? null : new Ui.Flat("Best setup", null,
 			"Find the best gear for this monster in Best Gear Setup", () ->
@@ -1122,7 +1122,7 @@ final class Pages
 					context.bestSetup(v.ids[0], npc.name, v.combat == null ? 0 : v.combat);
 				}
 			});
-		section.noCount().folds(CombatStats::levels).controls(pick, best);
+		section.noCount().brief(CombatStats::levels).controls(pick, best);
 		if (pick != null)
 		{
 			pick.addActionListener(e -> section.refill());
