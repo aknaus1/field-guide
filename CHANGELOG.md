@@ -5,6 +5,9 @@ what the Plugin Hub shows.
 
 ## Unreleased
 
+- **Store flips:** Shops rows in coins show how far to buy the stock down and still profit selling on the GE
+  after its 2% tax ("Flip: buy down to 7 left, +2,340 gp"), from the Wiki's per-unit price rise.
+
 ## 0.1.0 (in progress)
 
 First release.

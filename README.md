@@ -23,6 +23,7 @@ Every item and NPC name on a page opens its own page. The arrows beside the sear
   beats the GE. Items with nothing to add skip the section.
 - **Shops** that sell the item in any currency, showing the price your account pays (quest and diary discounts
   included) and what you still need where you can't buy yet. Sort by price or travel time, or pick one region.
+  Coin shops that undercut the GE show how far to buy the stock down and still profit selling there.
 - **Recipes both ways:** what makes the item and what it's used in. Each row shows its cost and profit at GE prices
   and the levels you still need. **Only levels I have** hides the rest.
 - **Drops** with quantity, rarity and the kills for a 50% and 90% chance at that rate (hover for 99%).
@@ -64,7 +65,7 @@ work together:
 - All data is bundled, so the plugin makes no network requests (the **Wiki** button only opens your browser).
 - The data is a snapshot of the [Old School RuneScape Wiki](https://oldschool.runescape.wiki/) and can lag behind
   game updates. The start page shows its date.
-- Prices come from RuneLite and follow its price setting. Recipe profit is before GE tax.
+- Prices come from RuneLite and follow its price setting. Recipe profit is before GE tax; shop flips are after it.
 
 ## Support
 
