@@ -5,6 +5,10 @@ what the Plugin Hub shows.
 
 ## Unreleased
 
+- **NPC pictures:** NPC pages and search, bookmark and recent rows show the NPC drawn from its game model in
+  place of the plain figure, which stays until the picture is drawn. NPCs with no game id (tracked kebbits and
+  other NPCs the game never shows) use the Wiki's picture, bundled as a small thumbnail in the snapshot.
+
 ## 0.1.0 (in progress)
 
 First release.

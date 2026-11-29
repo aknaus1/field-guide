@@ -801,7 +801,7 @@ final class Ui
 		return img;
 	}
 
-	/** A plain head-and-shoulders figure for NPCs: the client has no NPC image API. */
+	/** A plain head-and-shoulders figure: an NPC's picture until its model is drawn, or for good if it has none. */
 	private static BufferedImage drawNpcIcon()
 	{
 		BufferedImage img = new BufferedImage(36, 32, BufferedImage.TYPE_INT_ARGB);

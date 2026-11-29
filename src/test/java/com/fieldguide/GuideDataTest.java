@@ -65,7 +65,17 @@ public class GuideDataTest
 		assertEquals(5917, data.recipes.length);
 		assertEquals(40059, data.drops.length);
 		assertEquals(635, data.gather.length);
+		assertEquals(558, Arrays.stream(data.npcs).filter(n -> n.image != null).count());
 		assertNotNull(data.generated);
+	}
+
+	@Test
+	public void npcsWithoutGameIdsCarryTheWikiPicture()
+	{
+		GuideData.Npc kebbit = data.npcs[npcNamed("Razor-backed kebbit")];
+		assertNotNull(kebbit.image);
+		assertEquals(NpcIcons.WIDTH, NpcIcons.bundled(kebbit.image).getWidth());
+		assertNull("an NPC with a game model gets none", data.npcs[npcNamed("Wild kebbit")].image);
 	}
 
 	@Test

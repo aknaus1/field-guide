@@ -14,6 +14,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.function.Consumer;
 import java.util.function.LongConsumer;
 import javax.inject.Inject;
+import javax.swing.JLabel;
 import javax.swing.SwingUtilities;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.ChatMessageType;
@@ -118,6 +119,8 @@ public class FieldGuidePlugin extends Plugin
 	private NavigationButton navButton;
 	/** EDT: the bookmarked and recent pages, read from the config once the snapshot has loaded. */
 	private Bookmarks bookmarks;
+	/** NPC pictures from the game's models; one per start, stopped at shutdown. */
+	private NpcIcons npcIcons;
 
 	@Provides
 	FieldGuideConfig provideConfig(ConfigManager configManager)
@@ -128,6 +131,7 @@ public class FieldGuidePlugin extends Plugin
 	@Override
 	protected void startUp()
 	{
+		npcIcons = new NpcIcons(client, clientThread);
 		panel = new FieldGuidePanel(itemManager, new Router(), new Settings());
 		navButton = NavigationButton.builder()
 			.tooltip("Field Guide")
@@ -201,6 +205,8 @@ public class FieldGuidePlugin extends Plugin
 		navButton = null;
 		panel = null;
 		bookmarks = null;
+		npcIcons.stop();
+		npcIcons = null;
 		data = null;
 		members = null;
 		routing.forget();
@@ -627,6 +633,13 @@ public class FieldGuidePlugin extends Plugin
 		public boolean recipeProfit()
 		{
 			return config.recipeProfit();
+		}
+
+		@Override
+		public JLabel npcIcon(GuideData.Npc npc)
+		{
+			NpcIcons icons = npcIcons;
+			return icons == null ? Ui.npcIcon() : icons.icon(npc);
 		}
 
 		@Override

@@ -25,6 +25,7 @@ import urllib.parse
 import urllib.request
 
 API = "https://oldschool.runescape.wiki/api.php"
+WIKI_FILES = "https://oldschool.runescape.wiki/images/"
 CONTACT_ENV = "FIELD_GUIDE_WIKI_CONTACT"
 MAXLAG = 5
 ATTEMPTS = 5
@@ -124,6 +125,30 @@ def get_json(params, tool, timeout=90, sleep=time.sleep, opener=urllib.request.u
         return data
     raise WikiError("Wiki API retries exhausted")
 
+
+
+def get_bytes(url, tool, timeout=90, sleep=time.sleep, opener=urllib.request.urlopen):
+    """A file the Wiki serves itself (an image thumbnail), with the same User-Agent and retries as get_json."""
+    global REQUESTS
+    if not url.startswith(WIKI_FILES):
+        raise WikiError(f"Not a Wiki file URL: {url}")
+    request = urllib.request.Request(url, headers={"User-Agent": user_agent(tool)})
+    for attempt in range(ATTEMPTS):
+        last = attempt == ATTEMPTS - 1
+        REQUESTS += 1
+        try:
+            with opener(request, timeout=timeout) as response:
+                return response.read()
+        except urllib.error.HTTPError as error:
+            if (error.code == 429 or error.code >= 500) and not last:
+                sleep(retry_after(error.headers, attempt))
+                continue
+            raise
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            if last:
+                raise
+            sleep(5 * (attempt + 1))
+    raise WikiError("Wiki file retries exhausted")
 
 def bucket_rows(query, tool, **kwargs):
     """Rows of a bucket query; anything but a list of objects is an error, never an empty result."""

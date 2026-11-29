@@ -115,6 +115,9 @@ final class GuideData
 		Version[] versions;
 		@SerializedName("loc")
 		Location[] locations;
+		/** The Wiki's picture as a base64 PNG, for an NPC with no game id (so no model the client can draw). */
+		@SerializedName("img")
+		String image;
 
 		boolean isOther()
 		{

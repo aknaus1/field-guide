@@ -12,6 +12,7 @@ docs/snapshot-format.md; records refer to each other by array index.
 Wiki content is untrusted data: it is parsed with regular expressions and json, never evaluated.
 """
 import argparse
+import base64
 import collections
 import gzip
 import html
@@ -72,7 +73,8 @@ DATASETS = {
 # A refresh smaller than this is a broken download; the previous cache is kept.
 MINIMUM = {"infobox_item": 10000, "infobox_bonuses": 3000, "infobox_monster": 1000, "infobox_npc": 3000,
            "locline": 3000, "storeline": 5000, "infobox_shop": 300, "map": 1000, "recipe": 1000,
-           "dropsline": 20000, "pages-locline": 500, "pages-npc": 2000, "categories-sellers": 300, "redirects": 50, "pages-shops": 1}
+           "dropsline": 20000, "pages-locline": 500, "pages-npc": 2000, "categories-sellers": 300, "redirects": 50, "pages-shops": 1,
+           "npc-images": 100}
 
 # --- Shop rules (docs/snapshot-format.md, "Generator rules") ------------------------------------------------
 MODE_CURRENCIES = {"league points", "deadman points", "speedrun points", "event points"}
@@ -213,6 +215,53 @@ def per_title(name, titles, refresh, fetch):
     return data
 
 
+
+# The panel's NPC icon (NpcIcons.WIDTH x HEIGHT): Wiki pictures are fetched as thumbnails that fit it.
+NPC_IMAGE_BOX = (36, 32)
+NPC_IMAGE_PAUSE = 0.25
+INFOBOX_IMAGE = re.compile(r"\|\s*image1?\s*=\s*\[\[\s*File\s*:\s*([^|\]]+)", re.I)
+PNG = b"\x89PNG\r\n\x1a\n"
+
+
+def npc_image_files(raw):
+    """The infobox picture of each NPC page whose infoboxes give no game id (so the client has no model to
+    draw), by normalised page name."""
+    has_ids = collections.defaultdict(bool)
+    for row in raw["infobox_monster"]:
+        has_ids[row["page_name"]] |= bool(parse_ids(row.get("id")))
+    for row in raw["infobox_npc"]:
+        has_ids[row["page_name"]] |= bool(parse_ids(row.get("npc_id")))
+    texts = {**raw.get("pages-locline", {}), **raw.get("pages-npc", {})}
+    files = {}
+    for page, has in has_ids.items():
+        found = None if has else INFOBOX_IMAGE.search(texts.get(page) or "")
+        if found:
+            files[norm_name(page)] = found.group(1).strip().replace("_", " ")
+    return files
+
+
+def fetch_npc_images(files):
+    """Each Wiki file as a base64 PNG thumbnail fitted to NPC_IMAGE_BOX; None where the Wiki has no such file."""
+    out = {}
+    for i in range(0, len(files), 50):
+        batch = files[i:i + 50]
+        data = wiki_api.get_json({"action": "query", "prop": "imageinfo", "iiprop": "url",
+                                  "iiurlwidth": NPC_IMAGE_BOX[0], "iiurlheight": NPC_IMAGE_BOX[1],
+                                  "formatversion": 2, "titles": "|".join("File:" + f for f in batch)}, TOOL)
+        renamed = {n["to"]: n["from"] for n in data.get("query", {}).get("normalized", [])}
+        for page in query_page_list(data):
+            title = renamed.get(page["title"], page["title"]).split(":", 1)[1]
+            info = page.get("imageinfo") or [{}]
+            url = info[0].get("thumburl")
+            image = wiki_api.get_bytes(url, TOOL) if url else None
+            out[title] = base64.b64encode(image).decode("ascii") if image and image.startswith(PNG) else None
+            if url:
+                time.sleep(NPC_IMAGE_PAUSE)
+        time.sleep(wiki_api.BATCH_PAUSE)
+    for title in files:
+        out.setdefault(title, None)
+    return out
+
 def fetch_redirects(titles):
     """Where each title redirects ("Page" or "Page#Fragment"), or None when it is not a redirect. Titles that
     can't be page names are answered None without a request, so the cache never sees them as missing."""
@@ -262,6 +311,9 @@ def download(refresh, only=()):
     # The other monster and NPC pages give their location in the infobox ({{Map}} in map=, and location=).
     rest = sorted(npc_pages - set(titles))
     raw["pages-npc"] = per_title("pages-npc", rest, refresh, fetch_wikitext)
+    # NPCs without a game id have no model the client can draw; their Wiki picture is bundled instead.
+    files = sorted(set(npc_image_files(raw).values()))
+    raw["npc-images"] = per_title("npc-images", files, refresh, fetch_npc_images)
     # Seller categories flag other-mode, beta and discontinued shops.
     sellers = sorted({r["sold_by"] for r in raw["storeline"] if r.get("sold_by")})
     raw["categories-sellers"] = per_title("categories-sellers", sellers, refresh, fetch_categories)
@@ -877,6 +929,7 @@ def build_npcs(raw, stats, drop_sources):
     for row in raw["infobox_npc"]:
         pages[norm_name(row["page_name"])].append(("npc", row))
     stats.fetched["npcs"] = len(raw["infobox_monster"]) + len(raw["infobox_npc"])
+    files, images = npc_image_files(raw), raw.get("npc-images", {})
     npcs, index = [], {}
     for page in sorted(pages):
         # Monster infoboxes first, each in the page's own order: the page's first default version is the main one.
@@ -913,9 +966,15 @@ def build_npcs(raw, stats, drop_sources):
             seen[key] = entry
             versions.append(entry)
         record["ver"] = versions
+        image = images.get(files.get(page)) if not any("ids" in v for v in versions) else None
+        if image:
+            record["img"] = image
         index[page] = len(npcs)
         npcs.append(record)
     stats.kept["npcs"] = sum(len(n["ver"]) for n in npcs)
+    stats.counts["NPC pictures bundled (no game id)"] = sum(1 for n in npcs if "img" in n)
+    stats.counts["NPCs without a game id or picture"] = sum(1 for n in npcs if "img" not in n
+                                                             and not any("ids" in v for v in n["ver"]))
     for page in sorted(set(drop_sources) - set(index)):
         index[page] = len(npcs)
         npcs.append({"n": page, "p": page, "k": "other"})
@@ -1755,6 +1814,8 @@ def check(snapshot):
         empty_values(npc, f"npcs[{i}]")
         if npc.get("k") not in ("npc", "other"):
             problems.append(f"npcs[{i}].k is {npc.get('k')!r}")
+        if "img" in npc and not base64.b64decode(npc["img"]).startswith(PNG):
+            problems.append(f"npcs[{i}].img is not a base64 PNG")
         for j, version in enumerate(npc.get("ver", [])):
             for key, value in version.get("st", {}).items():
                 kind = STAT_TYPES.get(key)
@@ -1992,6 +2053,8 @@ def report(snapshot, stats, meta, build_seconds, out_path):
               ("stubs", sum(1 for i in items if i.get("stub"))),
               ("npcs, kind npc", kinds["npc"]), ("npcs, kind other", kinds["other"]),
               ("npc versions", sum(len(n.get("ver", [])) for n in snapshot["npcs"])),
+              ("npcs with a bundled Wiki picture (no game id)", stats.counts["NPC pictures bundled (no game id)"]),
+              ("npcs with neither a game id nor a picture", stats.counts["NPCs without a game id or picture"]),
               ("npc locations", len(locations)), ("location points", sum(len(l.get("pts", [])) for l in locations)),
               ("shops", len(snapshot["shops"])), ("shop places", len(places)),
               ("stock rows", len(snapshot["stock"])), ("recipes", len(snapshot["recipes"])),
@@ -2167,7 +2230,8 @@ def main():
     raw = download(args.refresh, args.refresh_table)
     start = time.monotonic()
     meta = load_meta()
-    generated = max((v["retrieved"] for v in meta.values() if "retrieved" in v), default="")
+    # Pictures are dated in THIRD_PARTY_NOTICES.md; `generated` stays the date of the game data.
+    generated = max((v["retrieved"] for k, v in meta.items() if "retrieved" in v and k != "npc-images"), default="")
     snapshot, stats = build(raw, generated, load_rules())
     problems = check(snapshot)
     if problems:

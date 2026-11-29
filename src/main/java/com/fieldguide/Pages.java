@@ -86,6 +86,12 @@ final class Pages
 		{
 			return true;
 		}
+
+		/** The NPC's picture, drawn from its game model once loaded; the placeholder figure until then. EDT. */
+		default JLabel npcIcon(GuideData.Npc npc)
+		{
+			return Ui.npcIcon();
+		}
 	}
 
 	static final String WIKI = "https://oldschool.runescape.wiki/w/";
@@ -1067,7 +1073,7 @@ final class Pages
 			pair(facts, "Hitpoints", dash(stats[0].hitpoints));
 		}
 		String kind = npc.isOther() ? "Drop source" : npc.members == 1 ? "Members" : "Free-to-play";
-		page.add(card(npc.isOther() ? null : Ui.npcIcon(), npc.name, npc.members,
+		page.add(card(npc.isOther() ? null : context.npcIcon(npc), npc.name, npc.members,
 			npc.page != null && !npc.page.equals(npc.name) ? npc.page + DOT + kind : kind, npc.examine,
 			npc.page == null ? null : wikiUrl(npc.page, null), facts));
 		Version[] fought = npc.versions == null ? new Version[0] : Arrays.stream(npc.versions)

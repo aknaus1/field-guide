@@ -72,6 +72,8 @@ no value; don't write `null` or `""`. The two big tables are positional arrays.
       // "q": spawn count, one per LocLine coordinate (before de-duplicating pts). Omitted for infobox-only
       // places (an infobox map gives places, and polygons become one centroid) and for bucket-only rows cut at 100.
       // A location with only a text location has no map/pl/pts.
+      // "img": the Wiki's infobox picture as a base64 PNG thumbnail that fits 36x32, only for an NPC whose
+      // versions have no ids (the client can draw the others from their game models). Omitted if none.
     }
   ],
 
