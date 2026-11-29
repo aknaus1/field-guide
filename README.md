@@ -39,9 +39,10 @@ Every item and NPC name on a page opens its own page. The arrows beside the sear
 
 ![An item page (Rune scimitar), an NPC page (Vorkath's Combat stats, Locations and Drops) and the start page with recent lookups](https://raw.githubusercontent.com/aknaus1/field-guide/main/docs/images/pages.png)
 
-Click a section's header to open or close it, and keep as many open as you like. Long lists come a page at a time
-with a filter box. **Settings** covers where **Lookup** appears, **Page size**, **Show recipe profit**,
-**Dim members content** and **Remember recent lookups**.
+Each page opens its first list and every section with a single row. Click any section's header to open or close
+it, and keep as many open as you like. Long lists come a page at a time with a filter box. **Settings** covers
+where **Lookup** appears, **Page size** (5 rows by default), **Show recipe profit**, **Dim members content** and
+**Remember recent lookups**.
 
 ## Routing with Shortest Path
 

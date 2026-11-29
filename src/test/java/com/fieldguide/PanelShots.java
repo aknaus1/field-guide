@@ -218,12 +218,8 @@ public class PanelShots
 			find(panel, JComboBox.class).get(0).setSelectedIndex(1);
 			shot(panel, "48-stats-angry-bear-level-40", report);
 			panel.open(new GuideData.Ref(true, npc(data, "Vorkath")));
-			JPanel statsHeader = find(panel, JPanel.class).stream()
-				.filter(p -> p.getParent() instanceof Section && p.getParent().getComponent(0) == p)
-				.findFirst().orElseThrow();
-			statsHeader.dispatchEvent(new MouseEvent(statsHeader, MouseEvent.MOUSE_CLICKED,
-				0, 0, 5, 5, 1, false, MouseEvent.BUTTON1));
-			shot(panel, "49-stats-vorkath-folded", report);
+			close(panel, "Combat stats");
+			shot(panel, "49-stats-vorkath-closed", report);
 
 			context.members = false;
 			panel.refresh();
@@ -305,6 +301,8 @@ public class PanelShots
 					0, 0, 5, 5, 1, false, MouseEvent.BUTTON1));
 			}
 			shot(panel, "24-start-bookmarks", report);
+			close(panel, "Bookmarks");
+			shot(panel, "27-start-bookmarks-closed", report);
 		});
 		Files.write(OUT.resolve("layout-bookmarks.txt"), report.toString().getBytes(StandardCharsets.UTF_8));
 	}
@@ -388,11 +386,19 @@ public class PanelShots
 	}
 
 	/** Opens the section with this title, as a click on its header does. */
+	/** Closes a section by its title, as a click on its header does, unless it is closed already. */
+	private static void close(Component panel, String title)
+	{
+		Section<?> section = open(panel, title);
+		JPanel header = header(section);
+		header.dispatchEvent(new MouseEvent(header, MouseEvent.MOUSE_CLICKED, 0, 0, 5, 5, 1, false, MouseEvent.BUTTON1));
+	}
+
 	private static Section<?> open(Component panel, String title)
 	{
 		for (Section<?> section : find(panel, Section.class))
 		{
-			JPanel header = (JPanel) section.getComponent(0);
+			JPanel header = header(section);
 			if (title.equals(((JLabel) header.getComponent(0)).getText()))
 			{
 				if (section.getComponent(1).isVisible())
@@ -528,5 +534,11 @@ public class PanelShots
 				collect(child, type, out);
 			}
 		}
+	}
+
+	/** A section's header: the first part of the block at its top, above the short view. */
+	private static JPanel header(Section<?> section)
+	{
+		return (JPanel) ((JPanel) section.getComponent(0)).getComponent(0);
 	}
 }
