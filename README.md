@@ -3,8 +3,6 @@
 Look up any item or NPC without leaving RuneLite. See where to buy it, how to make it, what drops it, where to find
 it and the quickest way there.
 
-![Searching for the Abyssal whip, opening its page, then following Dropped by to the Abyssal demon](https://raw.githubusercontent.com/aknaus1/field-guide/main/docs/images/lookup.gif)
-
 ## Getting started
 
 1. Install **Field Guide** from the Plugin Hub.
@@ -37,7 +35,7 @@ Every item and NPC name on a page opens its own page. The arrows beside the sear
 - **Members content** has a star for free-to-play and logged-out players, and is faded on a free-to-play account.
 - **Works with Best Gear Setup** and **Shortest Path** (see below).
 
-![An item page (Rune scimitar), an NPC page (Vorkath's Combat stats, Locations and Drops) and the start page with recent lookups](https://raw.githubusercontent.com/aknaus1/field-guide/main/docs/images/pages.png)
+![An item page (Rune scimitar), an NPC page (Vorkath's Combat stats, Locations and Drops) and the start page with a bookmark and recent lookups](https://raw.githubusercontent.com/aknaus1/field-guide/main/docs/images/pages.png)
 
 Each page opens its first list and every section with a single row. Click any section's header to open or close
 it, and keep as many open as you like. Long lists come a page at a time with a filter box. **Settings** covers

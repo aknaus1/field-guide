@@ -5,6 +5,8 @@ what the Plugin Hub shows.
 
 ## Unreleased
 
+- README: lookup GIF removed; page screenshots captured again without an orange tint at the edges.
+
 ## 0.1.0 (in progress)
 
 First release.
