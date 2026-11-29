@@ -6,8 +6,10 @@ import java.awt.Cursor;
 import java.awt.GridLayout;
 import java.awt.Rectangle;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -22,16 +24,17 @@ import net.runelite.client.ui.components.IconTextField;
 
 /**
  * One section of a page, shared by every list: a raised card whose header (a chevron, title and row count) opens and
- * closes it, then optional controls (drop-downs, a filter box, a route line), one page of rows and a pager. The open
+ * closes it, then optional controls (drop-downs, a filter box, a route line), one page of rows and a pager. An open
  * section has an orange strip down its left and an orange chevron.
- * The sections of a page form a {@link Group}: at most one is open, the top one to start with. A section of a group
- * with no rows is left out of the page, and one with a single row is always open. Rows stay data until their page is
- * shown: a closed section builds none, and its on-open hook (such as asking for travel times) runs only when it is
- * first open. EDT only.
+ * The sections of a page form a {@link Group}: each opens and closes on its own, so any number can be open, and the
+ * top one starts open. A section of a group with no rows is left out of the page, and one with a single row is always
+ * open. Rows stay data until their page is shown: a closed section builds none, and its on-open hook (such as asking
+ * for travel times) runs only when it is first open. A section that is always open may instead fold to a short view
+ * of its rows ({@link #folds}). EDT only.
  */
 final class Section<T> extends JPanel
 {
-	/** The page's sections, of which this may be the open one; null for a section that is always open. */
+	/** The page's sections, which keeps whether this one is open; null for a section that is always open. */
 	private final Group group;
 	private final JPanel header = new JPanel(new BorderLayout(6, 0));
 	/** Whether the header opens and closes the section, settled by the rows at the first fill. */
@@ -59,6 +62,9 @@ final class Section<T> extends JPanel
 	private Runnable onOpen;
 	private boolean opened;
 	private int page;
+	/** The short view a folding section shows its rows as while folded; null for one that doesn't fold. */
+	private Function<T, JComponent> brief;
+	private boolean folded;
 
 	Section(String titleText, Group group, int pageSize, Supplier<List<T>> source, Function<T, JComponent> build,
 		String empty)
@@ -158,6 +164,13 @@ final class Section<T> extends JPanel
 		}
 	}
 
+	/** Lets an always-open section fold to {@code brief}, a short view of each row, with its controls still shown. */
+	Section<T> folds(Function<T, JComponent> brief)
+	{
+		this.brief = brief;
+		return this;
+	}
+
 	/** For content that isn't a list of rows. */
 	Section<T> noCount()
 	{
@@ -196,10 +209,22 @@ final class Section<T> extends JPanel
 				Ui.hover(header, Ui.CARD, this::toggle);
 				group.claim(this);
 			}
+			else if (brief != null)
+			{
+				header.add(chevron, BorderLayout.WEST);
+				header.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+				header.setToolTipText("Show more or less");
+				Ui.hover(header, Ui.CARD, () ->
+				{
+					folded = !folded;
+					refill();
+				});
+			}
 		}
 		boolean open = !collapsible || group.isOpen(this);
-		chevron.setIcon(open ? Ui.OPEN : Ui.CLOSED);
-		title.setFont(open ? FontManager.getRunescapeBoldFont() : FontManager.getRunescapeFont());
+		boolean full = open && !(brief != null && folded);
+		chevron.setIcon(full ? Ui.OPEN : Ui.CLOSED);
+		title.setFont(full ? FontManager.getRunescapeBoldFont() : FontManager.getRunescapeFont());
 		if (open && !opened)
 		{
 			opened = true;
@@ -224,7 +249,7 @@ final class Section<T> extends JPanel
 			rows.removeAll();
 			for (int i = page * pageSize; i < Math.min(shown.size(), (page + 1) * pageSize); i++)
 			{
-				rows.add(build.apply(shown.get(i)));
+				rows.add((full ? build : brief).apply(shown.get(i)));
 			}
 			if (shown.isEmpty())
 			{
@@ -269,57 +294,62 @@ final class Section<T> extends JPanel
 			{
 				return;
 			}
-			// Closing the section above moved this one up; lay out first so the bounds are current.
+			// Opening this section just grew it; lay out first so the bounds are current.
 			view.validate();
 			scrollRectToVisible(new Rectangle(0, 0, getWidth(), Math.min(getHeight(), view.getHeight())));
 		});
 	}
 
-	/** The sections of one page: opening one closes the one that was open. */
+	/** The sections of one page and which of them are open; each opens and closes without touching the others. */
 	static final class Group
 	{
-		/** Start with the top section that opens and closes open. */
-		static final int TOP = -2;
-
 		private final List<Section<?>> sections = new ArrayList<>();
-		private int open;
+		/** The positions on the page of the open sections. */
+		private final Set<Integer> open;
+		/** Whether the top section that opens and closes is still to be opened, at its first fill. */
+		private boolean top;
 
-		/** {@code open} is the position on the page of the section to start open, -1 for none, or {@link #TOP}. */
-		Group(int open)
+		/** A page whose top section that opens and closes starts open. */
+		Group()
 		{
-			this.open = open;
+			open = new HashSet<>();
+			top = true;
 		}
 
-		/** The position of the open section, -1 for none, or {@link #TOP} while no section has claimed it. */
-		int open()
+		/** For the same page built again (a setting changed): the same sections start open. */
+		Group again()
 		{
-			return open;
+			Group again = new Group();
+			again.open.addAll(open);
+			again.top = top;
+			return again;
 		}
 
 		/** Sections that open and close call this at their first fill, in page order; the first one starts open. */
 		private void claim(Section<?> section)
 		{
-			if (open == TOP)
+			if (top)
 			{
-				open = sections.indexOf(section);
+				top = false;
+				open.add(sections.indexOf(section));
 			}
 		}
 
 		private boolean isOpen(Section<?> section)
 		{
-			return open >= 0 && open < sections.size() && sections.get(open) == section;
+			return open.contains(sections.indexOf(section));
 		}
 
 		private void toggle(Section<?> section)
 		{
-			Section<?> was = open >= 0 && open < sections.size() ? sections.get(open) : null;
-			open = was == section ? -1 : sections.indexOf(section);
-			if (was != null && was != section)
+			int at = sections.indexOf(section);
+			boolean opening = open.add(at);
+			if (!opening)
 			{
-				was.refill();
+				open.remove(at);
 			}
 			section.refill();
-			if (was != section)
+			if (opening)
 			{
 				section.reveal();
 			}

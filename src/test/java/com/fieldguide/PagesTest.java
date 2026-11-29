@@ -211,12 +211,20 @@ public class PagesTest
 		return section;
 	}
 
-	/** Opens every section in turn; each closes the one before, but the rows it built stay in the page. */
+	/** Opens every section that is closed, as clicks on their headers do; then all of them are open at once. */
 	private static JPanel openAll(JPanel page)
 	{
-		for (Section<?> section : find(page, Section.class, new ArrayList<Section>()))
+		List<Section> sections = find(page, Section.class, new ArrayList<Section>());
+		for (Section<?> section : sections)
 		{
-			click((JPanel) section.getComponent(0));
+			if (!isOpen(section))
+			{
+				click((JPanel) section.getComponent(0));
+			}
+		}
+		for (Section<?> section : sections)
+		{
+			assertTrue(!section.isVisible() || isOpen(section));
 		}
 		return page;
 	}
@@ -261,7 +269,7 @@ public class PagesTest
 	}
 
 	@Test
-	public void topSectionStartsOpenAndOneOpensAtATime()
+	public void topSectionStartsOpenAndEachOpensOnItsOwn()
 	{
 		Pages fresh = new Pages(data, itemManager, router, opened::add, CONTEXT);
 		GuideData.Ref ref = new GuideData.Ref(false, data.itemForId(2347));
@@ -275,12 +283,20 @@ public class PagesTest
 		assertEquals("38", count(hammer, "Dropped by"));
 		assertEquals(List.of("Uses", "Shops", "Used in", "Dropped by"), titles(hammer));
 
+		// Opening another section leaves the open one open; closing one leaves the others.
 		open(hammer, "Used in");
-		assertFalse(isOpen(shops));
+		assertTrue(isOpen(shops));
 		assertTrue(isOpen(usedIn));
+		open(hammer, "Dropped by");
+		assertTrue(isOpen(shops) && isOpen(usedIn) && isOpen(section(hammer, "Dropped by")));
+		click((JPanel) shops.getComponent(0));
+		assertFalse(isOpen(shops));
+		assertTrue(isOpen(usedIn) && isOpen(section(hammer, "Dropped by")));
 
-		// Built again for the same visit (a setting changed), the page keeps its open section.
-		assertTrue(isOpen(section(fresh.page(ref), "Used in")));
+		// Built again for the same visit (a setting changed), the page keeps its open sections.
+		JPanel rebuilt = fresh.page(ref);
+		assertFalse(isOpen(section(rebuilt, "Shops")));
+		assertTrue(isOpen(section(rebuilt, "Used in")) && isOpen(section(rebuilt, "Dropped by")));
 		JPanel again = fresh.page(new GuideData.Ref(false, data.itemForId(2347)));
 		assertTrue(isOpen(section(again, "Shops")));
 		assertFalse(isOpen(section(again, "Used in")));
@@ -312,10 +328,10 @@ public class PagesTest
 		String text = String.join("\n", texts(uses, new ArrayList<>()));
 		assertTrue(text, text.contains("Tool</font> for 578 recipes"));
 		assertFalse(isOpen(section(saw, "Used in")));
-		// The tool line opens Used in, which closes Shops.
+		// The tool line opens Used in; Shops stays open.
 		click(find(uses, Ui.Row.class, new ArrayList<>()).get(0));
 		assertTrue(isOpen(section(saw, "Used in")));
-		assertFalse(isOpen(section(saw, "Shops")));
+		assertTrue(isOpen(section(saw, "Shops")));
 		// Curated lines lead the hammer's Uses, in place of its count lines.
 		String hammer = String.join("\n", texts(section(fresh.page(new GuideData.Ref(false, data.itemForId(2347))),
 			"Uses"), new ArrayList<>()));
@@ -367,9 +383,28 @@ public class PagesTest
 		String text = String.join("\n", texts(stats, new ArrayList<>()));
 		assertTrue(text, text.contains("732") && text.contains("750") && text.contains("+240"));
 		assertTrue(text, text.contains("Fire 40%") && text.contains("7 × 7"));
-		assertTrue(text, text.contains("Immune to poison, venom, cannons, thralls."));
+		// Immunities and attack styles are chips, one label each.
+		assertTrue(text, text.contains("Immune to\nPoison\nVenom\nCannons\nThralls"));
+		assertTrue(text, text.contains("Style\nSlash\nMagic\nRanged\nDragonfire"));
+		assertTrue(text, text.contains("Aggressive stats") && text.contains("Defensive stats") && text.contains("lowest"));
 		assertTrue(text, text.contains("Dragonfire Bomb/Special"));
 		assertFalse(text.contains("Best setup"));
+
+		// Its header folds it to the level tiles and back, keeping the drop-down; it starts unfolded.
+		click((JPanel) stats.getComponent(0));
+		String folded = String.join("\n", texts(stats, new ArrayList<>()));
+		assertTrue(folded, folded.contains("732") && folded.contains("750"));
+		assertFalse(folded, folded.contains("Defensive stats") || folded.contains("Max hit"));
+		assertEquals(versions.size(), find(stats, JComboBox.class, new ArrayList<JComboBox>()).size());
+		if (!versions.isEmpty())
+		{
+			// Another version stays folded.
+			versions.get(0).setSelectedIndex(0);
+			assertFalse(String.join("\n", texts(stats, new ArrayList<>())).contains("Defensive stats"));
+		}
+		click((JPanel) stats.getComponent(0));
+		assertTrue(String.join("\n", texts(stats, new ArrayList<>())).contains("Defensive stats"));
+		assertTrue(isOpen(stats));
 
 		// With Best Gear Setup on, the section offers it for the version shown.
 		CONTEXT.bestSetup = true;

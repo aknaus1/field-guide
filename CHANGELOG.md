@@ -27,8 +27,8 @@ First release.
   with **Best setup**, and Best Gear Setup results can be looked up here. Both need Best Gear Setup 1.1.5 or later.
 - Members content is marked for free-to-play and logged-out players, and faded on a free-to-play account
   (**Dim members content**).
-- Sections open one at a time and show a page of rows at a time (**Page size**, 5 by default), with a filter
-  box on longer lists.
+- Sections open and close on their own, so any number can be open at once, and show a page of rows at a time
+  (**Page size**, 5 by default), with a filter box on longer lists.
 - All data is a bundled OSRS Wiki snapshot: the plugin makes no network requests.
 - **Shop access:** shop rows show the price your account pays and say what you still need ("Needs Lunar
   Diplomacy"), the discount you get ("Discount: Lumbridge & Draynor elite diary") or what can't be checked. Your
@@ -70,3 +70,7 @@ First release.
   other NPCs the game never shows) use the Wiki's picture, bundled as a small thumbnail in the snapshot.
 - Search no longer lists the Wiki's `(interface item)` pictures that no shop, recipe or drop uses, such as the
   Hunter guide's 12 "Kebbit" pictures; the snapshot leaves out all 311. Construction furniture keeps its 287.
+- **Combat stats** are drawn rather than listed: level tiles with skill icons, an accuracy and strength table by
+  style, defence bars with the lowest in green, a bar for each max hit, and attack styles and immunities as chips.
+  Its header folds it down to the level tiles (open to start with).
+- Fixed: a negative combat XP bonus no longer reads "+-100%".

@@ -10,7 +10,6 @@ import com.fieldguide.GuideData.Place;
 import com.fieldguide.GuideData.Recipe;
 import com.fieldguide.GuideData.Ref;
 import com.fieldguide.GuideData.Shop;
-import com.fieldguide.GuideData.Stats;
 import com.fieldguide.GuideData.Stock;
 import com.fieldguide.GuideData.Version;
 import java.awt.BorderLayout;
@@ -106,9 +105,9 @@ final class Pages
 	private final Consumer<Ref> open;
 	private final Context context;
 	private final ItemUses uses;
-	/** The sections of the page being built, and which one is open. */
-	private Section.Group group = new Section.Group(-1);
-	/** The last page asked for: built again for the same visit, it keeps its open section. */
+	/** The sections of the page being built, and which are open. */
+	private Section.Group group = new Section.Group();
+	/** The last page asked for: built again for the same visit, it keeps its open sections. */
 	private Ref shown;
 	/** GE prices by game id that recipe rows got on this page, so rows built again fill at once. */
 	private final Map<Integer, Long> gePrices = new HashMap<>();
@@ -125,10 +124,10 @@ final class Pages
 		uses = new ItemUses(data);
 	}
 
-	/** A page with its top section open; the same visit built again (a setting changed) keeps its open section. */
+	/** A page with its top section open; the same visit built again (a setting changed) keeps its open sections. */
 	JPanel page(Ref ref)
 	{
-		group = new Section.Group(ref == shown ? group.open() : Section.Group.TOP);
+		group = ref == shown ? group.again() : new Section.Group();
 		shown = ref;
 		gePrices.clear();
 		checked.clear();
@@ -1102,14 +1101,17 @@ final class Pages
 		return page;
 	}
 
-	/** A monster's combat stats, with a drop-down when its versions differ. Always open: it is one block. */
+	/**
+	 * A monster's combat stats, with a drop-down when its versions differ. It is one block, so it is always open, but it
+	 * folds to its level tiles.
+	 */
 	private JComponent combatStats(Npc npc, Version[] fought)
 	{
 		JComboBox<String> pick = fought.length < 2 ? null : Ui.combo("Show another version's stats",
 			Arrays.stream(fought).map(v -> v.name == null || v.name.isEmpty() ? "Default" : v.name).toArray(String[]::new));
 		Supplier<Version> chosen = () -> fought[pick == null ? 0 : Math.max(0, pick.getSelectedIndex())];
 		Section<Version> section = new Section<>("Combat stats", group, 1,
-			() -> List.of(chosen.get()), Pages::stats, "");
+			() -> List.of(chosen.get()), CombatStats::view, "");
 		// Best Gear Setup, when it is on, can open on the version shown.
 		JComponent best = !context.bestSetupInstalled() ? null : new Ui.Flat("Best setup", null,
 			"Find the best gear for this monster in Best Gear Setup", () ->
@@ -1120,131 +1122,12 @@ final class Pages
 					context.bestSetup(v.ids[0], npc.name, v.combat == null ? 0 : v.combat);
 				}
 			});
-		section.noCount().controls(pick, best);
+		section.noCount().folds(CombatStats::levels).controls(pick, best);
 		if (pick != null)
 		{
 			pick.addActionListener(e -> section.refill());
 		}
 		return section.refill();
-	}
-
-	private static JComponent stats(Version version)
-	{
-		Stats s = version.stats;
-		JPanel box = Ui.list(4);
-		List<String> levels = new ArrayList<>();
-		pair(levels, "Combat", dash(version.combat));
-		pair(levels, "Hitpoints", dash(version.hitpoints));
-		pair(levels, "Attack", dash(s.attack));
-		pair(levels, "Strength", dash(s.strength));
-		pair(levels, "Defence", dash(s.defence));
-		pair(levels, "Magic", dash(s.magic));
-		pair(levels, "Ranged", dash(s.ranged));
-		box.add(Ui.pairs(2, levels));
-
-		List<String> offence = new ArrayList<>();
-		bonus(offence, "Attack", s.attackBonus, "");
-		bonus(offence, "Strength", s.strengthBonus, "");
-		bonus(offence, "Magic", s.magicBonus, "");
-		bonus(offence, "Magic dmg", s.magicDamageBonus, "%");
-		bonus(offence, "Ranged", s.rangedBonus, "");
-		bonus(offence, "Ranged str", s.rangedStrengthBonus, "");
-		List<String> defence = new ArrayList<>();
-		bonus(defence, "Stab", s.stabDefence, "");
-		bonus(defence, "Slash", s.slashDefence, "");
-		bonus(defence, "Crush", s.crushDefence, "");
-		bonus(defence, "Magic", s.magicDefence, "");
-		bonus(defence, "Light", s.lightRangedDefence, "");
-		bonus(defence, "Standard", s.standardRangedDefence, "");
-		bonus(defence, "Heavy", s.heavyRangedDefence, "");
-		for (List<String> list : List.of(offence, defence))
-		{
-			if (!list.isEmpty())
-			{
-				box.add(Ui.rule());
-				box.add(Ui.label(list == offence ? "Aggressive stats" : "Defensive stats", Color.WHITE, true));
-				box.add(Ui.pairs(2, list));
-			}
-		}
-
-		List<String> facts = new ArrayList<>();
-		if (s.speed != null)
-		{
-			pair(facts, "Attack speed", s.speed + " (" + Ui.qty(Math.round(s.speed * 6) / 10.0) + "s)");
-		}
-		yes(facts, "Aggressive", s.aggressive, s.aggressiveNote);
-		yes(facts, "Poisonous", s.poisonous, s.poisonousNote);
-		if (s.elementalWeakness != null)
-		{
-			pair(facts, "Weakness", s.elementalWeakness
-				+ (s.elementalWeaknessPercent == null ? "" : " " + s.elementalWeaknessPercent + "%"));
-		}
-		if (s.size != null)
-		{
-			pair(facts, "Size", s.size + " × " + s.size);
-		}
-		if (s.slayerLevel != null)
-		{
-			pair(facts, "Slayer level", String.valueOf(s.slayerLevel));
-		}
-		if (s.slayerXp != null && s.slayerXp > 0)
-		{
-			pair(facts, "Slayer XP", Ui.qty(s.slayerXp));
-		}
-		if (s.xpBonus != null)
-		{
-			pair(facts, "XP bonus", "+" + Ui.qty(s.xpBonus) + "%");
-		}
-		List<String> immune = new ArrayList<>();
-		for (Object[] flag : new Object[][]{{s.poisonImmune, "poison"}, {s.venomImmune, "venom"},
-			{s.cannonImmune, "cannons"}, {s.thrallImmune, "thralls"}})
-		{
-			if ((int) flag[0] == 1)
-			{
-				immune.add((String) flag[1]);
-			}
-		}
-		if (s.maxHit != null || s.style != null || !facts.isEmpty() || !immune.isEmpty())
-		{
-			box.add(Ui.rule());
-		}
-		// Max hits and styles can list several attacks, so they wrap rather than share a line.
-		for (String[] line : new String[][]{{"Max hit", s.maxHit}, {"Style", s.style}})
-		{
-			if (line[1] != null)
-			{
-				box.add(Ui.wrapped("<font color='" + String.format("#%06x", Ui.DIM.getRGB() & 0xFFFFFF) + "'>" + line[0]
-					+ "</font>&nbsp; " + Ui.esc(line[1]), Ui.TEXT, Ui.INNER - 12));
-			}
-		}
-		if (!facts.isEmpty())
-		{
-			box.add(Ui.pairs(1, facts));
-		}
-		if (!immune.isEmpty() || s.venomPoisons == 1)
-		{
-			String text = immune.isEmpty() ? "" : "Immune to " + String.join(", ", immune) + ".";
-			box.add(Ui.wrapped(Ui.esc((text + (s.venomPoisons == 1 ? " Venom only poisons it." : "")).trim()),
-				Ui.DIM, Ui.INNER - 12));
-		}
-		return box;
-	}
-
-	private static void bonus(List<String> cells, String name, Integer value, String unit)
-	{
-		if (value != null)
-		{
-			pair(cells, name, signed(value) + unit);
-		}
-	}
-
-	/** A yes-or-no fact the Wiki only marks when yes: its note when it says more, else "Yes"; left out otherwise. */
-	private static void yes(List<String> cells, String name, int flag, String note)
-	{
-		if (note != null || flag == 1)
-		{
-			pair(cells, name, note != null ? note : "Yes");
-		}
 	}
 
 	private static JComponent versions(Version[] stats)
@@ -1604,18 +1487,18 @@ final class Pages
 		return URLEncoder.encode(text.replace(' ', '_'), StandardCharsets.UTF_8).replace("%2F", "/");
 	}
 
-	private static <T> void pair(List<T> cells, T name, T value)
+	static <T> void pair(List<T> cells, T name, T value)
 	{
 		cells.add(name);
 		cells.add(value);
 	}
 
-	private static String signed(int n)
+	static String signed(int n)
 	{
 		return n < 0 ? String.valueOf(n) : "+" + n;
 	}
 
-	private static String dash(Integer n)
+	static String dash(Integer n)
 	{
 		return n == null ? "–" : String.valueOf(n);
 	}
