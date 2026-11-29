@@ -60,6 +60,9 @@ final class GuideData
 		Integer buyLimit;
 		@SerializedName("eq")
 		Equipment equipment;
+		/** Curated lines saying what the item is for, each {lead, text}; null for most items. */
+		@SerializedName("use")
+		String[][] notes;
 		int stub;
 
 		/** The game item id for icons, or -1 for records without ids (stubs and some infobox items). */

@@ -1,0 +1,3601 @@
+{
+ "_comment": "What an item is for, hand-written for the Uses section of its page. Keyed by Wiki item page; every version of the page shares the note. Each line is [lead, text]: a short label and one sentence in our own words (never copied from the Wiki), checked against the page in wiki. See 'Curated item uses' in tools/wiki_data.py.",
+ "items": {
+  "Abyssal tentacle": {
+   "uses": [
+    [
+     "Combat",
+     "A one-handed slash weapon at Attack 75, stronger than the abyssal whip."
+    ],
+    [
+     "Made from",
+     "An abyssal whip and a kraken tentacle; after 10,000 attacks the whip is used up and only the kraken tentacle is left."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Abyssal_tentacle",
+   "unsure": false
+  },
+  "Abyssal whip": {
+   "uses": [
+    [
+     "Combat",
+     "A fast one-handed slash weapon at Attack 70, widely used for Slayer and melee training."
+    ],
+    [
+     "Upgrades",
+     "Add a kraken tentacle for the abyssal tentacle, or a frozen or volcanic whip mix to recolour it."
+    ],
+    [
+     "Get it",
+     "Dropped by abyssal demons (Slayer 85), and can come from the Abyssal Sire's Unsired."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Abyssal_whip",
+   "unsure": false
+  },
+  "Adamantite bar": {
+   "uses": [
+    [
+     "Smithing",
+     "Smiths adamant weapons and armour from Smithing 70."
+    ],
+    [
+     "Made from",
+     "One adamantite ore and six coal, smelted at Smithing 70."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Adamantite_bar",
+   "unsure": false
+  },
+  "Adamantite ore": {
+   "uses": [
+    [
+     "Smithing",
+     "With six coal, smelts into an adamantite bar at Smithing 70."
+    ],
+    [
+     "Get it",
+     "Mined from adamantite rocks from Mining 70."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Adamantite_ore",
+   "unsure": false
+  },
+  "Air battlestaff": {
+   "uses": [
+    [
+     "Magic",
+     "Stands in for air runes and autocasts standard combat spells; needs Magic 30 and Attack 30."
+    ],
+    [
+     "Made from",
+     "Attach an air orb to a battlestaff at Crafting 66."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Air_battlestaff",
+   "unsure": false
+  },
+  "Air rune": {
+   "uses": [
+    [
+     "Spells",
+     "Used by every elemental combat spell from Wind Strike up, most standard teleports, and some enchant spells."
+    ],
+    [
+     "Runecraft",
+     "Crafted at the Air Altar south of Falador from Runecraft 1; also part of mist, dust and smoke runes."
+    ],
+    [
+     "Tip",
+     "A staff of air or an air battlestaff stands in for air runes when casting."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Air_rune",
+   "unsure": false
+  },
+  "Amethyst": {
+   "uses": [
+    [
+     "Crafting",
+     "Cut with a chisel into bolt tips (Crafting 83), arrowtips (85), javelin tips (87) or dart tips (89)."
+    ],
+    [
+     "Get it",
+     "Mined in the Mining Guild from Mining 92."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Amethyst",
+   "unsure": false
+  },
+  "Amulet of fury": {
+   "uses": [
+    [
+     "Combat",
+     "An amulet with bonuses to every combat style, including +8 Strength and +5 Prayer."
+    ],
+    [
+     "Made from",
+     "Enchant an onyx amulet with Lvl-6 Enchant at Magic 87."
+    ],
+    [
+     "Upgrade",
+     "Add a blood shard for the amulet of blood fury."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Amulet_of_fury",
+   "unsure": false
+  },
+  "Amulet of glory": {
+   "uses": [
+    [
+     "Teleports",
+     "Rub it to teleport to Edgeville, Karamja, Draynor Village or Al Kharid, one charge each."
+    ],
+    [
+     "Wear",
+     "Gives all-round combat bonuses, and more gems while mining when charged."
+    ],
+    [
+     "Made from",
+     "Enchant a dragonstone amulet at Magic 68; recharge it at the Fountain of Heroes in the Heroes' Guild."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Amulet_of_glory",
+   "unsure": false
+  },
+  "Amulet of strength": {
+   "uses": [
+    [
+     "Combat",
+     "An amulet with +10 Strength."
+    ],
+    [
+     "Made from",
+     "Enchant a ruby amulet with Lvl-3 Enchant at Magic 49."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Amulet_of_strength",
+   "unsure": false
+  },
+  "Amylase crystal": {
+   "uses": [
+    [
+     "Herblore",
+     "Turns a super energy potion into a stamina potion at Herblore 77, one crystal per dose."
+    ],
+    [
+     "Get it",
+     "Bought in packs from Grace in the Rogues' Den with marks of grace."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Amylase_crystal",
+   "unsure": false
+  },
+  "Anglerfish": {
+   "uses": [
+    [
+     "Food",
+     "Heals more as your Hitpoints level rises, and can heal above your maximum."
+    ],
+    [
+     "Cooking",
+     "Cooked from a raw anglerfish at Cooking 84."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Anglerfish",
+   "unsure": false
+  },
+  "Antifire potion": {
+   "uses": [
+    [
+     "Combat",
+     "Cuts dragonfire damage for 6 minutes; with an anti-dragon shield it blocks dragonfire completely."
+    ],
+    [
+     "Made from",
+     "A lantadyme potion (unf) and dragon scale dust, at Herblore 69."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Antifire_potion",
+   "unsure": false
+  },
+  "Antipoison": {
+   "uses": [
+    [
+     "Combat",
+     "Cures poison and keeps it off for 90 seconds."
+    ],
+    [
+     "Made from",
+     "A marrentill potion (unf) and unicorn horn dust, at Herblore 5."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Antipoison",
+   "unsure": false
+  },
+  "Armadyl chestplate": {
+   "uses": [
+    [
+     "Combat",
+     "Ranged body armour at Ranged 70 and Defence 70."
+    ],
+    [
+     "Get it",
+     "Dropped by Kree'arra in the God Wars Dungeon."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Armadyl_chestplate",
+   "unsure": false
+  },
+  "Armadyl godsword": {
+   "uses": [
+    [
+     "Combat",
+     "A two-handed sword at Attack 75 whose special attack hits very hard."
+    ],
+    [
+     "Made from",
+     "An Armadyl hilt from Kree'arra and a godsword blade."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Armadyl_godsword",
+   "unsure": false
+  },
+  "Ash sanctifier": {
+   "uses": [
+    [
+     "Prayer",
+     "Scatters demonic ashes from your kills for Prayer xp, using death rune charges."
+    ],
+    [
+     "Get it",
+     "A reward for the Hard Kourend & Kebos Diary, claimed from Tyss at the Dark Altar."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Ash_sanctifier",
+   "unsure": false
+  },
+  "Astral rune": {
+   "uses": [
+    [
+     "Lunar spells",
+     "Nearly every Lunar spell uses them: Plank Make, Tan Leather, Humidify, Vengeance and more."
+    ],
+    [
+     "Runecraft",
+     "Crafted at the Astral Altar on Lunar Isle from Runecraft 40, once Lunar Diplomacy is complete."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Astral_rune",
+   "unsure": false
+  },
+  "Attack potion": {
+   "uses": [
+    [
+     "Combat",
+     "Boosts Attack by 3 plus 10% of your level."
+    ],
+    [
+     "Made from",
+     "A guam potion (unf) and an eye of newt, at Herblore 3."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Attack_potion",
+   "unsure": false
+  },
+  "Ava's accumulator": {
+   "uses": [
+    [
+     "Combat",
+     "A Ranged 50 cape that picks up many of the arrows and bolts you fire and adds a little ranged accuracy."
+    ],
+    [
+     "Get it",
+     "Given for Animal Magnetism at Ranged 50; Ava in Draynor Manor sells more for 999 coins and 75 steel arrows."
+    ],
+    [
+     "Upgrade",
+     "Ava's assembler, made with Vorkath's head after Dragon Slayer II."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Ava's_accumulator",
+   "unsure": false
+  },
+  "Avantoe": {
+   "uses": [
+    [
+     "Herblore",
+     "Made into an avantoe potion (unf) for fishing potions (Herblore 50) and super energy (52)."
+    ],
+    [
+     "Get it",
+     "Grown from avantoe seeds at Farming 50, or cleaned from grimy avantoe at Herblore 48."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Avantoe",
+   "unsure": false
+  },
+  "Babydragon bones": {
+   "uses": [
+    [
+     "Prayer",
+     "Bury for 30 Prayer xp, or offer them at an altar for more."
+    ],
+    [
+     "Get it",
+     "Dropped by baby dragons."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Babydragon_bones",
+   "unsure": false
+  },
+  "Ball of wool": {
+   "uses": [
+    [
+     "Crafting",
+     "Strings amulets, and Ned in Draynor Village makes rope from four."
+    ],
+    [
+     "Made from",
+     "Spun from wool on a spinning wheel at Crafting 1."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Ball_of_wool",
+   "unsure": false
+  },
+  "Bandos chestplate": {
+   "uses": [
+    [
+     "Combat",
+     "Melee body armour at Defence 65 that adds +4 Strength."
+    ],
+    [
+     "Get it",
+     "Dropped by General Graardor in the God Wars Dungeon."
+    ],
+    [
+     "Torva",
+     "Can be broken down at the Ancient Forge into three Bandosian components, which repair damaged Torva armour."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Bandos_chestplate",
+   "unsure": false
+  },
+  "Bandos godsword": {
+   "uses": [
+    [
+     "Combat",
+     "A two-handed sword at Attack 75 whose special attack lowers the target's stats by the damage dealt."
+    ],
+    [
+     "Made from",
+     "A Bandos hilt from General Graardor and a godsword blade."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Bandos_godsword",
+   "unsure": false
+  },
+  "Bandos tassets": {
+   "uses": [
+    [
+     "Combat",
+     "Melee leg armour at Defence 65 with +2 Strength."
+    ],
+    [
+     "Get it",
+     "Dropped by General Graardor in the God Wars Dungeon."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Bandos_tassets",
+   "unsure": false
+  },
+  "Barbarian rod": {
+   "uses": [
+    [
+     "Fishing",
+     "For barbarian fishing at Otto's Grotto and Mount Quidamortem; leaping trout needs Fishing 48, Agility and Strength 15."
+    ],
+    [
+     "Get it",
+     "Taken from under Otto's bed in his hut once he starts you on the fishing part of Barbarian Training."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Barbarian_rod",
+   "unsure": false
+  },
+  "Barrows gloves": {
+   "uses": [
+    [
+     "Combat",
+     "Gloves with bonuses to every attack and defence style."
+    ],
+    [
+     "Get it",
+     "Bought from the Culinaromancer's Chest for 130,000 coins once Recipe for Disaster is complete."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Barrows_gloves",
+   "unsure": false
+  },
+  "Battlestaff": {
+   "uses": [
+    [
+     "Crafting",
+     "Attach an elemental orb for a battlestaff of that element: water 54, earth 58, fire 62, air 66."
+    ],
+    [
+     "Get it",
+     "Sold by Zaff in Varrock, who also sells a daily batch that grows with each Varrock diary tier."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Battlestaff",
+   "unsure": false
+  },
+  "Berserker ring": {
+   "uses": [
+    [
+     "Combat",
+     "A ring that adds +4 Strength."
+    ],
+    [
+     "Get it",
+     "Dropped by Dagannoth Rex in the Waterbirth Island Dungeon."
+    ],
+    [
+     "Upgrade",
+     "Imbue it at Nightmare Zone, at Soul Wars or with an Emir's Arena scroll to double its bonuses."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Berserker_ring",
+   "unsure": false
+  },
+  "Big bones": {
+   "uses": [
+    [
+     "Prayer",
+     "Bury for 15 Prayer xp, or offer them at an altar for more."
+    ],
+    [
+     "Get it",
+     "Dropped by giants, such as hill giants."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Big_bones",
+   "unsure": false
+  },
+  "Black d'hide body": {
+   "uses": [
+    [
+     "Combat",
+     "Ranged body armour at Ranged 70 and Defence 40."
+    ],
+    [
+     "Made from",
+     "Crafted from three black dragon leathers with a needle and thread at Crafting 84."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Black_d'hide_body",
+   "unsure": false
+  },
+  "Black dragonhide": {
+   "uses": [
+    [
+     "Crafting",
+     "Tanned into black dragon leather for 20 coins, for black d'hide armour from Crafting 79."
+    ],
+    [
+     "Get it",
+     "Dropped by black dragons."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Black_dragonhide",
+   "unsure": false
+  },
+  "Blessed bone shards": {
+   "uses": [
+    [
+     "Prayer",
+     "Offered at the libation bowl at the Teomat, with blessed wine or blessed sunfire wine in it, for Prayer xp."
+    ],
+    [
+     "Made from",
+     "Made by breaking down blessed bones."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Blessed_bone_shards",
+   "unsure": false
+  },
+  "Blood rune": {
+   "uses": [
+    [
+     "Combat",
+     "Wave spells and the Ancient Magicks Blitz and Barrage spells, including Ice Barrage."
+    ],
+    [
+     "Enchanting",
+     "Enchants zenyte jewellery at Magic 93, and ruby bolts."
+    ],
+    [
+     "Runecraft",
+     "Crafted at the Blood Altar in Kourend or the True Blood Altar in Morytania, from Runecraft 77."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Blood_rune",
+   "unsure": false
+  },
+  "Blue dragon scale": {
+   "uses": [
+    [
+     "Herblore",
+     "Ground into dragon scale dust with a pestle and mortar."
+    ],
+    [
+     "Get it",
+     "Found on the ground near blue dragons, such as in Taverley Dungeon."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Blue_dragon_scale",
+   "unsure": false
+  },
+  "Blue dragonhide": {
+   "uses": [
+    [
+     "Crafting",
+     "Tanned into blue dragon leather for 20 coins, for blue d'hide armour from Crafting 66."
+    ],
+    [
+     "Get it",
+     "Dropped by blue dragons, such as those in Taverley Dungeon."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Blue_dragonhide",
+   "unsure": false
+  },
+  "Body rune": {
+   "uses": [
+    [
+     "Spells",
+     "Used by the standard curse spells Confuse, Weaken and Curse."
+    ],
+    [
+     "Runecraft",
+     "Crafted at the Body Altar from Runecraft 20."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Body_rune",
+   "unsure": false
+  },
+  "Bonecrusher": {
+   "uses": [
+    [
+     "Prayer",
+     "Crushes the bones of monsters you kill and gives Prayer xp for them, using ecto-token charges."
+    ],
+    [
+     "Get it",
+     "A free reward for the Hard Morytania Diary, claimed from a ghost disciple at the Ectofuntus with a Ghostspeak amulet or Morytania legs."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Bonecrusher",
+   "unsure": false
+  },
+  "Bones": {
+   "uses": [
+    [
+     "Prayer",
+     "Bury for 4.5 Prayer xp, the most basic way to train Prayer."
+    ],
+    [
+     "Spells",
+     "Bones to Bananas and Bones to Peaches turn them into food."
+    ],
+    [
+     "Get it",
+     "Dropped by most animal and human-like monsters, such as goblins and men."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Bones",
+   "unsure": false
+  },
+  "Bottomless compost bucket": {
+   "uses": [
+    [
+     "Farming",
+     "Holds up to 10,000 uses of one kind of compost; each bucket added counts as two uses."
+    ],
+    [
+     "Get it",
+     "Dropped by Hespori."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Bottomless_compost_bucket",
+   "unsure": false
+  },
+  "Bow string": {
+   "uses": [
+    [
+     "Fletching",
+     "Strings unfinished bows, from shortbows at Fletching 5 to magic longbows at 85."
+    ],
+    [
+     "Made from",
+     "Spun from flax at Crafting 10, or with the Lunar spell Spin Flax."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Bow_string",
+   "unsure": false
+  },
+  "Brimstone key": {
+   "uses": [
+    [
+     "Loot",
+     "Opens Konar's brimstone chest on Mount Karuulm."
+    ],
+    [
+     "Get it",
+     "Dropped by monsters on Slayer tasks given by Konar."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Brimstone_key",
+   "unsure": false
+  },
+  "Bronze axe": {
+   "uses": [
+    [
+     "Woodcutting",
+     "The basic axe, usable from Woodcutting 1."
+    ],
+    [
+     "Get it",
+     "Sold in general stores."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Bronze_axe",
+   "unsure": false
+  },
+  "Bronze bar": {
+   "uses": [
+    [
+     "Smithing",
+     "The first bar: smith bronze weapons, armour, nails and arrowtips from Smithing 1."
+    ],
+    [
+     "Made from",
+     "One copper ore and one tin ore, smelted at a furnace."
+    ],
+    [
+     "Sailing",
+     "Also goes into early bronze ship parts, such as keel parts and cannons."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Bronze_bar",
+   "unsure": false
+  },
+  "Bronze pickaxe": {
+   "uses": [
+    [
+     "Mining",
+     "The basic pickaxe, usable from Mining 1; worn or carried, it works the same."
+    ],
+    [
+     "Get it",
+     "Sold in mining shops and some general stores."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Bronze_pickaxe",
+   "unsure": false
+  },
+  "Bucket": {
+   "uses": [
+    [
+     "Also",
+     "Holds water, sand, milk, compost and more for many recipes and quests."
+    ],
+    [
+     "Get it",
+     "Sold in general stores."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Bucket",
+   "unsure": false
+  },
+  "Bucket of sand": {
+   "uses": [
+    [
+     "Crafting",
+     "Smelted with soda ash into molten glass."
+    ],
+    [
+     "Get it",
+     "Fill a bucket at a sandpit, or collect daily sand from Bert in Yanille after The Hand in the Sand."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Bucket_of_sand",
+   "unsure": false
+  },
+  "Cadantine": {
+   "uses": [
+    [
+     "Herblore",
+     "Made into a cadantine potion (unf) for super defence potions (Herblore 66)."
+    ],
+    [
+     "Get it",
+     "Grown from cadantine seeds at Farming 67, or cleaned from grimy cadantine at Herblore 65."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Cadantine",
+   "unsure": false
+  },
+  "Calquat tree seed": {
+   "uses": [
+    [
+     "Farming",
+     "Grown into a sapling in a plant pot, then planted in one of the three calquat patches from Farming 72."
+    ],
+    [
+     "Get it",
+     "Comes from seed bird nests, medium seed packs from Farming Guild contracts, Zulrah drops and the Miscellania farm."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Calquat_tree_seed",
+   "unsure": false
+  },
+  "Chaos rune": {
+   "uses": [
+    [
+     "Combat",
+     "The Bolt combat spells and Crumble Undead, and charging the Trident of the Seas."
+    ],
+    [
+     "Runecraft",
+     "Crafted at the Chaos Altar, reached from the Wilderness or through the Abyss, from Runecraft 35."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Chaos_rune",
+   "unsure": false
+  },
+  "Chisel": {
+   "uses": [
+    [
+     "Gems",
+     "Cuts uncut gems, from opal at Crafting 1 to onyx at 67 and zenyte at 89."
+    ],
+    [
+     "Bolt tips",
+     "Cuts cut gems into bolt tips for Fletching, from opal at 11 to onyx at 73."
+    ],
+    [
+     "Other",
+     "Also needed for limestone bricks, kebbit bolts and the toxic blowpipe. It is never used up."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Chisel",
+   "unsure": false
+  },
+  "Clay": {
+   "uses": [
+    [
+     "Crafting",
+     "Mixed with water into soft clay for pottery."
+    ],
+    [
+     "Get it",
+     "Mined from clay rocks from Mining 1."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Clay",
+   "unsure": false
+  },
+  "Climbing boots": {
+   "uses": [
+    [
+     "Combat",
+     "Boots with +2 Strength, and needed to cross some mountain paths near Trollheim."
+    ],
+    [
+     "Get it",
+     "Sold by Tenzing, just west of Burthorpe, after Death Plateau."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Climbing_boots",
+   "unsure": false
+  },
+  "Coal": {
+   "uses": [
+    [
+     "Smithing",
+     "Smelted with other ores for every bar from steel up: 2 for steel, 4 mithril, 6 adamantite, 8 runite."
+    ],
+    [
+     "Get it",
+     "Mined from Mining 30. A coal bag carries extra, and the Blast Furnace halves the coal each bar needs."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Coal",
+   "unsure": false
+  },
+  "Coal bag": {
+   "uses": [
+    [
+     "Smithing",
+     "Holds 27 extra coal, 36 with a Smithing cape, for Blast Furnace and other smelting trips."
+    ],
+    [
+     "Get it",
+     "Bought from Prospector Percy at the Motherlode Mine for 100 golden nuggets."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Coal_bag",
+   "unsure": false
+  },
+  "Compost": {
+   "uses": [
+    [
+     "Farming",
+     "Lowers a crop's chance of disease and raises its yield."
+    ],
+    [
+     "Made from",
+     "Rot weeds or other low-level produce in a compost bin."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Compost",
+   "unsure": false
+  },
+  "Cooked karambwan": {
+   "uses": [
+    [
+     "Food",
+     "Heals 18 Hitpoints and can be eaten in the same tick as other food."
+    ],
+    [
+     "Made from",
+     "Cooked from a raw karambwan at Cooking 30, after Tai Bwo Wannai Trio."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Cooked_karambwan",
+   "unsure": false
+  },
+  "Copper ore": {
+   "uses": [
+    [
+     "Smithing",
+     "Smelted with one tin ore into a bronze bar at Smithing 1."
+    ],
+    [
+     "Get it",
+     "Mined from copper rocks from Mining 1."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Copper_ore",
+   "unsure": false
+  },
+  "Cosmic rune": {
+   "uses": [
+    [
+     "Enchanting",
+     "Every jewellery and crossbow bolt enchant spell uses it, from rings of recoil to amulets of fury."
+    ],
+    [
+     "Other spells",
+     "Also needed to charge orbs for battlestaves, and for some Lunar spells."
+    ],
+    [
+     "Runecraft",
+     "Crafted at the Cosmic Altar in Zanaris from Runecraft 27, after Lost City."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Cosmic_rune",
+   "unsure": false
+  },
+  "Cowhide": {
+   "uses": [
+    [
+     "Crafting",
+     "A tanner turns it into leather for 1 coin or hard leather for 3, for leather armour."
+    ],
+    [
+     "Get it",
+     "Dropped by cows."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Cowhide",
+   "unsure": false
+  },
+  "Crushed nest": {
+   "uses": [
+    [
+     "Herblore",
+     "The secondary for Saradomin brews (Herblore 81)."
+    ],
+    [
+     "Made from",
+     "Grind an empty bird nest with a pestle and mortar."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Crushed_nest",
+   "unsure": false
+  },
+  "Crystal key": {
+   "uses": [
+    [
+     "Loot",
+     "Opens the crystal chest in Taverley, which always gives an uncut dragonstone."
+    ],
+    [
+     "Made from",
+     "Join the loop half and the tooth half of a key."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Crystal_key",
+   "unsure": false
+  },
+  "Daeyalt essence": {
+   "uses": [
+    [
+     "Runecraft",
+     "Crafts runes like pure essence, for 50% more xp."
+    ],
+    [
+     "Get it",
+     "Mine daeyalt shards under Darkmeyer (Mining 60, Sins of the Father) and trade them to Noranna Tytanin."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Daeyalt_essence",
+   "unsure": false
+  },
+  "Dark fishing bait": {
+   "uses": [
+    [
+     "Fishing",
+     "Bait for dark crabs, caught with a lobster pot in the Wilderness from Fishing 85."
+    ],
+    [
+     "Get it",
+     "Dropped by Wilderness monsters such as ankou, dark warriors, bandits and mammoths; it also spawns in the Wilderness ruins."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Dark_fishing_bait",
+   "unsure": false
+  },
+  "Death rune": {
+   "uses": [
+    [
+     "Combat",
+     "Blast spells, Magic Dart, Iban Blast, and the Ancient Magicks Rush and Burst spells."
+    ],
+    [
+     "Also",
+     "Charges the Trident of the Seas and enchants onyx bolts."
+    ],
+    [
+     "Runecraft",
+     "Crafted at the Death Altar from Runecraft 65, after Mourning's End Part II."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Death_rune",
+   "unsure": false
+  },
+  "Diabolic worms": {
+   "uses": [
+    [
+     "Fishing",
+     "Another bait for anglerfish, from Fishing 82."
+    ],
+    [
+     "Get it",
+     "Dropped by the demon boss Yama, 90 at a time."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Diabolic_worms",
+   "unsure": false
+  },
+  "Dragon axe": {
+   "uses": [
+    [
+     "Woodcutting",
+     "An axe usable from Woodcutting 61; its special attack boosts Woodcutting by 3."
+    ],
+    [
+     "Get it",
+     "Dropped by the Dagannoth Kings."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Dragon_axe",
+   "unsure": false
+  },
+  "Dragon bones": {
+   "uses": [
+    [
+     "Prayer",
+     "Bury for 72 Prayer xp; a gilded altar, the Chaos Temple or the Ectofuntus give far more."
+    ],
+    [
+     "Get it",
+     "Dropped by adult dragons, such as green dragons in the Wilderness."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Dragon_bones",
+   "unsure": false
+  },
+  "Dragon boots": {
+   "uses": [
+    [
+     "Combat",
+     "Melee boots at Defence 60 with +4 Strength."
+    ],
+    [
+     "Get it",
+     "Dropped by spiritual mages in the God Wars Dungeon, which need Slayer 83."
+    ],
+    [
+     "Upgrade",
+     "Add a primordial crystal for primordial boots."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Dragon_boots",
+   "unsure": false
+  },
+  "Dragon dagger": {
+   "uses": [
+    [
+     "Combat",
+     "A fast stab weapon at Attack 60 whose special attack hits twice."
+    ],
+    [
+     "Poison",
+     "Can be coated with weapon poison for poisoned hits."
+    ],
+    [
+     "Get it",
+     "Sold in a few shops, such as Jukat's in Zanaris; wielding it needs Lost City."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Dragon_dagger",
+   "unsure": false
+  },
+  "Dragon defender": {
+   "uses": [
+    [
+     "Combat",
+     "An off-hand defender at Defence 60 with attack, defence and Strength bonuses."
+    ],
+    [
+     "Get it",
+     "Dropped by cyclopes in the Warriors' Guild basement once you have shown a rune defender."
+    ],
+    [
+     "Upgrade",
+     "Add an avernic defender hilt for the avernic defender."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Dragon_defender",
+   "unsure": false
+  },
+  "Dragon pickaxe": {
+   "uses": [
+    [
+     "Mining",
+     "A pickaxe usable from Mining 61; its special attack boosts Mining by 3."
+    ],
+    [
+     "Get it",
+     "Dropped by several bosses, such as the King Black Dragon."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Dragon_pickaxe",
+   "unsure": false
+  },
+  "Dragon scale dust": {
+   "uses": [
+    [
+     "Herblore",
+     "The secondary for weapon poison (Herblore 60) and antifire potions (69)."
+    ],
+    [
+     "Made from",
+     "Grind a blue dragon scale with a pestle and mortar."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Dragon_scale_dust",
+   "unsure": false
+  },
+  "Dragon scimitar": {
+   "uses": [
+    [
+     "Combat",
+     "A fast one-handed slash weapon at Attack 60."
+    ],
+    [
+     "Get it",
+     "Sold by Daga on Ape Atoll; wielding it needs Monkey Madness I."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Dragon_scimitar",
+   "unsure": false
+  },
+  "Dragon warhammer": {
+   "uses": [
+    [
+     "Combat",
+     "A crush weapon needing Strength 60; its special attack lowers the target's Defence by 30% when it deals damage."
+    ],
+    [
+     "Get it",
+     "Dropped by lizardman shamans."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Dragon_warhammer",
+   "unsure": false
+  },
+  "Dramen staff": {
+   "uses": [
+    [
+     "Fairy rings",
+     "Needed to use fairy rings, unless the Lumbridge & Draynor Elite Diary is done."
+    ],
+    [
+     "Made from",
+     "Cut from a dramen branch with a knife at Crafting 31, during Lost City."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Dramen_staff",
+   "unsure": false
+  },
+  "Dwarf weed": {
+   "uses": [
+    [
+     "Herblore",
+     "Made into a dwarf weed potion (unf) for ranging potions (Herblore 72)."
+    ],
+    [
+     "Get it",
+     "Grown from dwarf weed seeds at Farming 79, or cleaned from grimy dwarf weed at Herblore 70."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Dwarf_weed",
+   "unsure": false
+  },
+  "Earth rune": {
+   "uses": [
+    [
+     "Spells",
+     "Earth combat spells, several teleports, Lunar Plank Make, and enchanting diamond and dragonstone jewellery."
+    ],
+    [
+     "Runecraft",
+     "Crafted at the Earth Altar north-east of Varrock from Runecraft 9."
+    ],
+    [
+     "Tip",
+     "A staff of earth or an earth battlestaff stands in for earth runes when casting."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Earth_rune",
+   "unsure": false
+  },
+  "Ectophial": {
+   "uses": [
+    [
+     "Teleport",
+     "Teleports you to the Ectofuntus near Port Phasmatys, and refills itself after each teleport."
+    ],
+    [
+     "Get it",
+     "A reward from Ghosts Ahoy."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Ectophial",
+   "unsure": false
+  },
+  "Ensouled dragon head": {
+   "uses": [
+    [
+     "Prayer",
+     "Reanimated with Master Reanimation (Arceuus, Magic 90) for 1,560 Prayer xp."
+    ],
+    [
+     "Get it",
+     "Dropped by many dragons."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Ensouled_dragon_head",
+   "unsure": false
+  },
+  "Eye of newt": {
+   "uses": [
+    [
+     "Herblore",
+     "The secondary for attack potions (Herblore 3) and super attack potions (45)."
+    ],
+    [
+     "Get it",
+     "Sold by Betty in Port Sarim and by herblore shops such as Jatix's in Taverley."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Eye_of_newt",
+   "unsure": false
+  },
+  "Feather": {
+   "uses": [
+    [
+     "Fishing",
+     "Fly fishing for trout and salmon, and barbarian fishing, use feathers as bait."
+    ],
+    [
+     "Fletching",
+     "Attached to arrow shafts for headless arrows, and to unfinished bolts and dart tips."
+    ],
+    [
+     "Get it",
+     "Sold at fishing shops, and dropped by chickens."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Feather",
+   "unsure": false
+  },
+  "Fighter torso": {
+   "uses": [
+    [
+     "Combat",
+     "A melee body at Defence 40 with +4 Strength."
+    ],
+    [
+     "Get it",
+     "Bought with Honour points at Barbarian Assault."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Fighter_torso",
+   "unsure": false
+  },
+  "Fire cape": {
+   "uses": [
+    [
+     "Combat",
+     "A melee cape with +4 Strength and good defence, bettered only by the infernal cape."
+    ],
+    [
+     "Get it",
+     "Earned by defeating TzTok-Jad at the end of the TzHaar Fight Cave."
+    ],
+    [
+     "Inferno",
+     "Sacrifice it to enter the Inferno, whose reward is the infernal cape."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Fire_cape",
+   "unsure": false
+  },
+  "Fire rune": {
+   "uses": [
+    [
+     "Spells",
+     "Fire combat spells, Low and High Level Alchemy, Superheat Item and several enchant spells use it."
+    ],
+    [
+     "Runecraft",
+     "Crafted at the Fire Altar, north of Al Kharid and west of the Emir's Arena, from Runecraft 14."
+    ],
+    [
+     "Tip",
+     "A staff of fire or a fire battlestaff stands in for fire runes when casting."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Fire_rune",
+   "unsure": false
+  },
+  "Fish barrel": {
+   "uses": [
+    [
+     "Fishing",
+     "Holds up to 28 raw fish and fills as you fish."
+    ],
+    [
+     "Get it",
+     "From the Tempoross reward pool (1/400), or bought for 6,000 spirit flakes at Flakes 'n' Flotsam in the Ruins of Unkah."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Fish_barrel",
+   "unsure": false
+  },
+  "Fishing bait": {
+   "uses": [
+    [
+     "Fishing",
+     "Rod fishing for sardines, herring, pike and similar fish uses one bait per catch."
+    ],
+    [
+     "Get it",
+     "Sold in most fishing shops, such as Gerrant's Fishy Business in Port Sarim."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Fishing_bait",
+   "unsure": false
+  },
+  "Fishing rod": {
+   "uses": [
+    [
+     "Fishing",
+     "Bait fishing for sardines, herring and pike, using fishing bait."
+    ],
+    [
+     "Get it",
+     "Sold in fishing shops."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Fishing_rod",
+   "unsure": false
+  },
+  "Flax": {
+   "uses": [
+    [
+     "Crafting",
+     "Spun into a bow string on a spinning wheel at Crafting 10."
+    ],
+    [
+     "Get it",
+     "Picked from flax fields, such as the one south of Seers' Village."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Flax",
+   "unsure": false
+  },
+  "Fly fishing rod": {
+   "uses": [
+    [
+     "Fishing",
+     "Fly fishing for trout from Fishing 20 and salmon from 30, using feathers."
+    ],
+    [
+     "Get it",
+     "Sold in fishing shops."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Fly_fishing_rod",
+   "unsure": false
+  },
+  "Games necklace": {
+   "uses": [
+    [
+     "Teleports",
+     "Teleports to Burthorpe, Barbarian Outpost, the Corporeal Beast, Tears of Guthix and Wintertodt; 8 charges."
+    ],
+    [
+     "Made from",
+     "Enchant a sapphire necklace with Lvl-1 Enchant at Magic 7."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Games_necklace",
+   "unsure": false
+  },
+  "Gem bag": {
+   "uses": [
+    [
+     "Mining",
+     "Holds up to 60 of each uncut gem from sapphire to dragonstone while you mine."
+    ],
+    [
+     "Get it",
+     "Bought from Prospector Percy at the Motherlode Mine for 100 golden nuggets."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Gem_bag",
+   "unsure": false
+  },
+  "Glassblowing pipe": {
+   "uses": [
+    [
+     "Crafting",
+     "Blows molten glass into beer glasses, vials, orbs, lenses and lamps, from Crafting 1 to 87."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Glassblowing_pipe",
+   "unsure": false
+  },
+  "Goat horn dust": {
+   "uses": [
+    [
+     "Herblore",
+     "The secondary for combat potions (Herblore 36)."
+    ],
+    [
+     "Made from",
+     "Grind a goat horn, dropped by goats in the Kharidian Desert, with a pestle and mortar."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Goat_horn_dust",
+   "unsure": false
+  },
+  "Gold bar": {
+   "uses": [
+    [
+     "Crafting",
+     "Made into jewellery with a mould at a furnace, from gold rings at Crafting 5 up to zenyte pieces."
+    ],
+    [
+     "Made from",
+     "Gold ore smelted at Smithing 40; goldsmith gauntlets raise the xp."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Gold_bar",
+   "unsure": false
+  },
+  "Gold ore": {
+   "uses": [
+    [
+     "Smithing",
+     "Smelts into a gold bar at Smithing 40; goldsmith gauntlets give much more xp for it."
+    ],
+    [
+     "Get it",
+     "Mined from gold rocks from Mining 40."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Gold_ore",
+   "unsure": false
+  },
+  "Golden nugget": {
+   "uses": [
+    [
+     "Currency",
+     "Spent at Prospector Percy's shop on the prospector outfit, the coal bag and the gem bag."
+    ],
+    [
+     "Get it",
+     "Found in pay-dirt at the Motherlode Mine."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Golden_nugget",
+   "unsure": false
+  },
+  "Granite maul": {
+   "uses": [
+    [
+     "Combat",
+     "A two-handed crush weapon at Attack and Strength 50 whose special attack hits at once."
+    ],
+    [
+     "Get it",
+     "Dropped by gargoyles, which need Slayer 75."
+    ],
+    [
+     "Upgrade",
+     "Add an ornate maul handle to cut its special attack cost from 60% to 50%; a granite clamp only changes its look."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Granite_maul",
+   "unsure": false
+  },
+  "Green dragonhide": {
+   "uses": [
+    [
+     "Crafting",
+     "Tanned into green dragon leather for 20 coins, for green d'hide armour from Crafting 57."
+    ],
+    [
+     "Get it",
+     "Dropped by green dragons."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Green_dragonhide",
+   "unsure": false
+  },
+  "Guam leaf": {
+   "uses": [
+    [
+     "Herblore",
+     "Made into a guam potion (unf) for attack potions (Herblore 3)."
+    ],
+    [
+     "Get it",
+     "Grown from guam seeds at Farming 9, or cleaned from grimy guam at Herblore 3."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Guam_leaf",
+   "unsure": false
+  },
+  "Hammer": {
+   "uses": [
+    [
+     "Smithing",
+     "Needed at an anvil to smith bars into weapons, armour and more. It is never used up."
+    ],
+    [
+     "Construction",
+     "Needed, with a saw, to build furniture in your house."
+    ],
+    [
+     "Get it",
+     "Sold in general stores, and found on the ground in many places."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Hammer",
+   "unsure": false
+  },
+  "Harpoon": {
+   "uses": [
+    [
+     "Fishing",
+     "Harpoon fishing for tuna from Fishing 35, swordfish from 50 and sharks from 76."
+    ],
+    [
+     "Get it",
+     "Sold in fishing shops."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Harpoon",
+   "unsure": false
+  },
+  "Helm of Neitiznot": {
+   "uses": [
+    [
+     "Combat",
+     "A melee helm at Defence 55 with +3 Strength and +3 Prayer."
+    ],
+    [
+     "Get it",
+     "Sold by Mawnis Burowgar on Neitiznot after The Fremennik Isles."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Helm_of_Neitiznot",
+   "unsure": false
+  },
+  "Herb sack": {
+   "uses": [
+    [
+     "Herblore",
+     "Holds up to 30 of each grimy herb; while open, grimy herbs you pick or pick up go straight into it."
+    ],
+    [
+     "Get it",
+     "Bought for 250 Tithe Farm points or 750 Slayer reward points; buying it needs 58 Herblore."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Herb_sack",
+   "unsure": false
+  },
+  "Imcando hammer": {
+   "uses": [
+    [
+     "Smithing",
+     "Works as a hammer and can be worn, which frees an inventory space."
+    ],
+    [
+     "Made from",
+     "Crushing barronite deposits in Camdozaal (after Below Ice Mountain) can give a broken hammer; Ramarno repairs it for 1,250 shards."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Imcando_hammer",
+   "unsure": false
+  },
+  "Infernal cape": {
+   "uses": [
+    [
+     "Combat",
+     "The strongest melee cape, with +8 Strength."
+    ],
+    [
+     "Get it",
+     "Earned by finishing the Inferno, which you enter by giving up a fire cape."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Infernal_cape",
+   "unsure": false
+  },
+  "Irit leaf": {
+   "uses": [
+    [
+     "Herblore",
+     "Made into an irit potion (unf) for super attack (Herblore 45) and superantipoison (48)."
+    ],
+    [
+     "Get it",
+     "Grown from irit seeds at Farming 44, or cleaned from grimy irit at Herblore 40."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Irit_leaf",
+   "unsure": false
+  },
+  "Iron bar": {
+   "uses": [
+    [
+     "Smithing",
+     "Smiths iron weapons and armour from Smithing 15."
+    ],
+    [
+     "Made from",
+     "One iron ore; at a normal furnace half fail unless you wear a ring of forging."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Iron_bar",
+   "unsure": false
+  },
+  "Iron ore": {
+   "uses": [
+    [
+     "Smithing",
+     "Smelts into an iron bar at Smithing 15; at a normal furnace half fail unless you wear a ring of forging."
+    ],
+    [
+     "Steel",
+     "With two coal (one at the Blast Furnace), it smelts into a steel bar at Smithing 30."
+    ],
+    [
+     "Get it",
+     "Mined from iron rocks from Mining 15."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Iron_ore",
+   "unsure": false
+  },
+  "Jangerberries": {
+   "uses": [
+    [
+     "Herblore",
+     "The secondary for Zamorak brews (Herblore 78)."
+    ],
+    [
+     "Get it",
+     "Grown from jangerberry seeds in a bush patch from Farming 48."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Jangerberries",
+   "unsure": false
+  },
+  "Jug of blessed sunfire wine": {
+   "uses": [
+    [
+     "Prayer",
+     "Poured at the libation bowl with blessed bone shards for Prayer xp."
+    ],
+    [
+     "Made from",
+     "A jug of sunfire wine blessed at the exposed altar south of the Teomat in Varlamore."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Jug_of_blessed_sunfire_wine",
+   "unsure": false
+  },
+  "Knife": {
+   "uses": [
+    [
+     "Fletching",
+     "Cuts logs into arrow shafts, bows, crossbow stocks and shields."
+    ],
+    [
+     "Also",
+     "Slices food and other items in many recipes; it is never used up."
+    ],
+    [
+     "Get it",
+     "Sold in general stores."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Knife",
+   "unsure": false
+  },
+  "Lantadyme": {
+   "uses": [
+    [
+     "Herblore",
+     "Made into a lantadyme potion (unf) for antifire (Herblore 69) and magic potions (76)."
+    ],
+    [
+     "Get it",
+     "Grown from lantadyme seeds at Farming 73, or cleaned from grimy lantadyme at Herblore 67."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Lantadyme",
+   "unsure": false
+  },
+  "Larran's key": {
+   "uses": [
+    [
+     "Loot",
+     "Opens Larran's chests in the Wilderness."
+    ],
+    [
+     "Get it",
+     "Dropped by monsters killed on a Slayer task from Krystilia, the Wilderness Slayer master."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Larran's_key",
+   "unsure": false
+  },
+  "Law rune": {
+   "uses": [
+    [
+     "Teleports",
+     "Nearly every teleport spell and teleport tablet needs one or more."
+    ],
+    [
+     "Other spells",
+     "Also used by Telekinetic Grab and for enchanting diamond bolts."
+    ],
+    [
+     "Runecraft",
+     "Crafted at the Law Altar on Entrana from Runecraft 54; Entrana bans weapons and armour, but the Abyss route does not."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Law_rune",
+   "unsure": false
+  },
+  "Leather": {
+   "uses": [
+    [
+     "Crafting",
+     "Sewn with a needle and thread into leather armour, from gloves at Crafting 1."
+    ],
+    [
+     "Made from",
+     "Tanned from a cowhide for 1 coin."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Leather",
+   "unsure": false
+  },
+  "Limpwurt root": {
+   "uses": [
+    [
+     "Herblore",
+     "The secondary for strength potions (Herblore 12) and super strength potions (55)."
+    ],
+    [
+     "Get it",
+     "Grown in flower patches from Farming 26, and dropped by many monsters."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Limpwurt_root",
+   "unsure": false
+  },
+  "Lobster": {
+   "uses": [
+    [
+     "Food",
+     "Heals 12 Hitpoints."
+    ],
+    [
+     "Cooking",
+     "Cooked from a raw lobster at Cooking 40."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Lobster",
+   "unsure": false
+  },
+  "Lobster pot": {
+   "uses": [
+    [
+     "Fishing",
+     "Cage fishing for lobsters from Fishing 40, and dark crabs from 85 with dark fishing bait."
+    ],
+    [
+     "Get it",
+     "Sold in fishing shops."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Lobster_pot",
+   "unsure": false
+  },
+  "Log basket": {
+   "uses": [
+    [
+     "Woodcutting",
+     "Holds up to 28 logs and fills as you chop."
+    ],
+    [
+     "Get it",
+     "Bought from the Friendly Forester with anima-infused bark, plus some oak and willow logs."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Log_basket",
+   "unsure": false
+  },
+  "Logs": {
+   "uses": [
+    [
+     "Fletching",
+     "Fletch into arrow shafts, shortbows (Fletching 5) and longbows (10)."
+    ],
+    [
+     "Firemaking",
+     "Burn with a tinderbox from Firemaking 1, the first log for training."
+    ],
+    [
+     "Construction",
+     "A sawmill turns them into planks for 100 coins each."
+    ],
+    [
+     "Get it",
+     "Chopped from ordinary trees, found almost everywhere, from Woodcutting 1."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Logs",
+   "unsure": false
+  },
+  "Looting bag": {
+   "uses": [
+    [
+     "Wilderness",
+     "Stores items you pick up in the Wilderness; it can only be emptied at a bank."
+    ],
+    [
+     "Get it",
+     "Dropped by most Wilderness monsters, or bought for 10 Slayer reward points or 1 Last Man Standing point."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Looting_bag",
+   "unsure": false
+  },
+  "Magic logs": {
+   "uses": [
+    [
+     "Fletching",
+     "Magic shortbows at Fletching 80 and longbows at 85."
+    ],
+    [
+     "Firemaking",
+     "Burns from Firemaking 75."
+    ],
+    [
+     "Get it",
+     "Chopped from magic trees from Woodcutting 75."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Magic_logs",
+   "unsure": false
+  },
+  "Magic secateurs": {
+   "uses": [
+    [
+     "Farming",
+     "Adds 10% to the chance of extra crops from herbs, allotments, hops, grapes, bushes and more, when carried or worn."
+    ],
+    [
+     "Get it",
+     "A reward from Fairytale I - Growing Pains."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Magic_secateurs",
+   "unsure": false
+  },
+  "Magic shortbow": {
+   "uses": [
+    [
+     "Combat",
+     "A fast two-handed bow at Ranged 50; its special attack shoots two arrows in quick succession."
+    ],
+    [
+     "Made from",
+     "String a magic shortbow (u) with a bow string at Fletching 80."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Magic_shortbow",
+   "unsure": false
+  },
+  "Mahogany logs": {
+   "uses": [
+    [
+     "Construction",
+     "A sawmill turns them into mahogany planks for 1,500 coins each."
+    ],
+    [
+     "Get it",
+     "Chopped from mahogany trees from Woodcutting 50."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Mahogany_logs",
+   "unsure": false
+  },
+  "Mahogany plank": {
+   "uses": [
+    [
+     "Construction",
+     "Builds high-level furniture in your house, such as mahogany tables."
+    ],
+    [
+     "Made from",
+     "A sawmill makes one from mahogany logs for 1,500 coins."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Mahogany_plank",
+   "unsure": false
+  },
+  "Mahogany seed": {
+   "uses": [
+    [
+     "Farming",
+     "Grown into a sapling in a plantpot, then planted in a hardwood patch from Farming 55."
+    ],
+    [
+     "Get it",
+     "Comes from high seed packs from Farming Guild contracts, Hespori, seed bird nests and, rarely, the Miscellania farm."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Mahogany_seed",
+   "unsure": false
+  },
+  "Manta ray": {
+   "uses": [
+    [
+     "Food",
+     "Heals 22 Hitpoints."
+    ],
+    [
+     "Cooking",
+     "Cooked from a raw manta ray at Cooking 91."
+    ],
+    [
+     "Get it",
+     "Raw manta rays come from the Fishing Trawler, the Tempoross reward pool and drift net fishing at Fishing 90."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Manta_ray",
+   "unsure": false
+  },
+  "Maple logs": {
+   "uses": [
+    [
+     "Fletching",
+     "Maple shortbows at Fletching 50 and longbows at 55."
+    ],
+    [
+     "Firemaking",
+     "Burns from Firemaking 45."
+    ],
+    [
+     "Get it",
+     "Chopped from maple trees from Woodcutting 45."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Maple_logs",
+   "unsure": false
+  },
+  "Mark of Grace": {
+   "uses": [
+    [
+     "Currency",
+     "Spent at Grace's shop in the Rogues' Den on graceful clothing and amylase crystals."
+    ],
+    [
+     "Get it",
+     "Appears at random on rooftop and several other Agility courses as you run laps."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Mark_of_Grace",
+   "unsure": false
+  },
+  "Marrentill": {
+   "uses": [
+    [
+     "Herblore",
+     "Made into a marrentill potion (unf) for antipoison (Herblore 5)."
+    ],
+    [
+     "Get it",
+     "Grown from marrentill seeds at Farming 14, or cleaned from grimy marrentill at Herblore 5."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Marrentill",
+   "unsure": false
+  },
+  "Mind rune": {
+   "uses": [
+    [
+     "Combat",
+     "Used by the Strike spells, the first combat spells for training Magic, and by Magic Dart."
+    ],
+    [
+     "Runecraft",
+     "Crafted at the Mind Altar north of Falador from Runecraft 2."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Mind_rune",
+   "unsure": false
+  },
+  "Mithril bar": {
+   "uses": [
+    [
+     "Smithing",
+     "Smiths mithril weapons and armour from Smithing 50."
+    ],
+    [
+     "Made from",
+     "One mithril ore and four coal, smelted at Smithing 50."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Mithril_bar",
+   "unsure": false
+  },
+  "Mithril ore": {
+   "uses": [
+    [
+     "Smithing",
+     "With four coal, smelts into a mithril bar at Smithing 50."
+    ],
+    [
+     "Get it",
+     "Mined from mithril rocks from Mining 55."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Mithril_ore",
+   "unsure": false
+  },
+  "Molten glass": {
+   "uses": [
+    [
+     "Crafting",
+     "Blown into vials, orbs, lenses and more with a glassblowing pipe."
+    ],
+    [
+     "Made from",
+     "A bucket of sand and soda ash smelted at a furnace, or the Lunar spell Superglass Make."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Molten_glass",
+   "unsure": false
+  },
+  "Monkfish": {
+   "uses": [
+    [
+     "Food",
+     "Heals 16 Hitpoints."
+    ],
+    [
+     "Cooking",
+     "Cooked from a raw monkfish at Cooking 62."
+    ],
+    [
+     "Get it",
+     "Raw monkfish are netted at Piscatoris from Fishing 62, after Swan Song."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Monkfish",
+   "unsure": false
+  },
+  "Mort myre fungus": {
+   "uses": [
+    [
+     "Herblore",
+     "The secondary for super energy potions (Herblore 52)."
+    ],
+    [
+     "Get it",
+     "Grown on rotting logs in Mort Myre with the Bloom ability, after Nature Spirit."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Mort_myre_fungus",
+   "unsure": false
+  },
+  "Mossy key": {
+   "uses": [
+    [
+     "Loot",
+     "Unlocks Bryophyta's lair in the Varrock Sewers the first time, then opens her chest once per kill."
+    ],
+    [
+     "Get it",
+     "Dropped by moss giants."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Mossy_key",
+   "unsure": false
+  },
+  "Nature rune": {
+   "uses": [
+    [
+     "Alchemy",
+     "Each cast of Low or High Level Alchemy uses one, which makes it one of the most traded runes."
+    ],
+    [
+     "Other spells",
+     "Also needed for Superheat Item, Bones to Bananas and Bones to Peaches, and the Lunar Plank Make and Tan Leather."
+    ],
+    [
+     "Runecraft",
+     "Crafted at the Nature Altar from Runecraft 44."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Nature_rune",
+   "unsure": false
+  },
+  "Needle": {
+   "uses": [
+    [
+     "Crafting",
+     "Sews leather, dragonhide and snakeskin armour with thread."
+    ],
+    [
+     "Get it",
+     "Sold in crafting shops."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Needle",
+   "unsure": false
+  },
+  "Oak logs": {
+   "uses": [
+    [
+     "Construction",
+     "A sawmill turns them into oak planks for 250 coins each, for building in your house."
+    ],
+    [
+     "Fletching",
+     "Oak shortbows at Fletching 20 and longbows at 25; burns from Firemaking 15."
+    ],
+    [
+     "Get it",
+     "Chopped from oak trees from Woodcutting 15."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Oak_logs",
+   "unsure": false
+  },
+  "Oak plank": {
+   "uses": [
+    [
+     "Construction",
+     "Builds oak furniture in your house, such as oak larders and oak dungeon doors."
+    ],
+    [
+     "Made from",
+     "A sawmill makes one from oak logs for 250 coins."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Oak_plank",
+   "unsure": false
+  },
+  "Obsidian cape": {
+   "uses": [
+    [
+     "Combat",
+     "A cape with good defence bonuses."
+    ],
+    [
+     "Get it",
+     "Sold for Tokkul in the TzHaar equipment stores."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Obsidian_cape",
+   "unsure": false
+  },
+  "Occult necklace": {
+   "uses": [
+    [
+     "Combat",
+     "A Magic 70 amulet that raises magic damage by 5%."
+    ],
+    [
+     "Get it",
+     "Dropped by smoke devils and the Thermonuclear smoke devil, which need Slayer 93."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Occult_necklace",
+   "unsure": false
+  },
+  "Pestle and mortar": {
+   "uses": [
+    [
+     "Herblore",
+     "Grinds unicorn horns and bird nests into Herblore secondaries, and mixes herbs with swamp tar into herb tars."
+    ],
+    [
+     "Get it",
+     "Sold in herblore shops such as Jatix's in Taverley, and in a few general stores."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Pestle_and_mortar",
+   "unsure": false
+  },
+  "Plank": {
+   "uses": [
+    [
+     "Construction",
+     "Basic wooden furniture in your house, such as a crude chair at Construction 1, a bookcase at 4 and a bed at 20."
+    ],
+    [
+     "Made from",
+     "A sawmill operator turns logs into planks for 100 coins each, or cast the Lunar spell Plank Make."
+    ],
+    [
+     "Sailing",
+     "Also builds early ship parts, such as the cargo hold, helm and cannon."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Plank",
+   "unsure": false
+  },
+  "Plank sack": {
+   "uses": [
+    [
+     "Construction",
+     "Carries extra planks for Construction training and Mahogany Homes contracts."
+    ],
+    [
+     "Get it",
+     "Bought from Amy at Mahogany Homes for 350 carpenter points."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Plank_sack",
+   "unsure": false
+  },
+  "Plant cure": {
+   "uses": [
+    [
+     "Farming",
+     "Cures a diseased crop in a Farming patch."
+    ],
+    [
+     "Get it",
+     "Sold in farming shops."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Plant_cure",
+   "unsure": false
+  },
+  "Potato cactus": {
+   "uses": [
+    [
+     "Herblore",
+     "The secondary for magic potions (Herblore 76) and battlemage potions (80)."
+    ],
+    [
+     "Get it",
+     "Grown in a cactus patch from Farming 64."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Potato_cactus",
+   "unsure": false
+  },
+  "Prayer potion": {
+   "uses": [
+    [
+     "Combat",
+     "Each dose restores 7 Prayer points plus a quarter of your Prayer level."
+    ],
+    [
+     "Made from",
+     "A ranarr potion (unf) and snape grass, at Herblore 38."
+    ],
+    [
+     "Also",
+     "Barbarian Herblore adds caviar to a two-dose potion for a prayer mix, which also heals 6 Hitpoints."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Prayer_potion",
+   "unsure": false
+  },
+  "Pure essence": {
+   "uses": [
+    [
+     "Runecraft",
+     "Crafts every rune except soul runes; rune essence only makes air, mind, water, earth, fire and body runes."
+    ],
+    [
+     "Get it",
+     "Members mine it in the essence mine from Mining 30, reached through Aubury in Varrock and other wizards."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Pure_essence",
+   "unsure": false
+  },
+  "Rake": {
+   "uses": [
+    [
+     "Farming",
+     "Clears weeds from Farming patches."
+    ],
+    [
+     "Get it",
+     "Sold in farming shops and by most gardeners at Farming patches; one also spawns near the Keldagrim farming patch."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Rake",
+   "unsure": false
+  },
+  "Ranarr seed": {
+   "uses": [
+    [
+     "Farming",
+     "Grows ranarr weed in a herb patch from Farming 32."
+    ],
+    [
+     "Get it",
+     "Pickpocketed from master farmers and dropped by many monsters."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Ranarr_seed",
+   "unsure": false
+  },
+  "Ranarr weed": {
+   "uses": [
+    [
+     "Herblore",
+     "Made into a ranarr potion (unf) for prayer potions (Herblore 38) and defence potions (30)."
+    ],
+    [
+     "Get it",
+     "Grown from ranarr seeds at Farming 32, or cleaned from grimy ranarr at Herblore 25."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Ranarr_weed",
+   "unsure": false
+  },
+  "Ranging potion": {
+   "uses": [
+    [
+     "Combat",
+     "Boosts Ranged by 4 plus 10% of your level."
+    ],
+    [
+     "Made from",
+     "A dwarf weed potion (unf) and wine of Zamorak, at Herblore 72."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Ranging_potion",
+   "unsure": false
+  },
+  "Raw anglerfish": {
+   "uses": [
+    [
+     "Cooking",
+     "Cooked into an anglerfish at Cooking 84."
+    ],
+    [
+     "Get it",
+     "Caught with a fishing rod and sandworms at Port Piscarilius from Fishing 82."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Raw_anglerfish",
+   "unsure": false
+  },
+  "Raw karambwan": {
+   "uses": [
+    [
+     "Cooking",
+     "Cooked properly at Cooking 30 once Tinsay has shown you how after Tai Bwo Wannai Trio; otherwise it turns out poisonous."
+    ],
+    [
+     "Get it",
+     "Caught with a karambwan vessel and raw karambwanji from Fishing 65, after the fishing part of Tai Bwo Wannai Trio."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Raw_karambwan",
+   "unsure": false
+  },
+  "Raw lobster": {
+   "uses": [
+    [
+     "Cooking",
+     "Cook it at Cooking 40 into a lobster, a common food that heals 12 Hitpoints."
+    ],
+    [
+     "Get it",
+     "Caught with a lobster pot from Fishing 40, at Karamja, Catherby and other cage spots."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Raw_lobster",
+   "unsure": false
+  },
+  "Raw shark": {
+   "uses": [
+    [
+     "Cooking",
+     "Cooked into a shark, which heals 20 Hitpoints, at Cooking 80."
+    ],
+    [
+     "Get it",
+     "Caught with a harpoon from Fishing 76."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Raw_shark",
+   "unsure": false
+  },
+  "Red spiders' eggs": {
+   "uses": [
+    [
+     "Herblore",
+     "The secondary for restore potions (Herblore 22) and super restores (63)."
+    ],
+    [
+     "Get it",
+     "Found on the ground near red spiders in places like the Varrock Sewers, and dropped by cave bugs and spidines."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Red_spiders'_eggs",
+   "unsure": false
+  },
+  "Ring of dueling": {
+   "uses": [
+    [
+     "Teleports",
+     "Teleports to the Emir's Arena, Castle Wars, Ferox Enclave and the Fortis Colosseum; 8 charges."
+    ],
+    [
+     "Made from",
+     "Enchant an emerald ring with Lvl-2 Enchant at Magic 27."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Ring_of_dueling",
+   "unsure": false
+  },
+  "Ring of recoil": {
+   "uses": [
+    [
+     "Combat",
+     "Deals back part of the damage you take; it shatters after dealing 40 damage in total."
+    ],
+    [
+     "Made from",
+     "Enchant a sapphire ring with Lvl-1 Enchant at Magic 7."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Ring_of_recoil",
+   "unsure": false
+  },
+  "Ring of wealth": {
+   "uses": [
+    [
+     "Teleports",
+     "Charge at the Fountain of Rune to teleport to Miscellania, the Grand Exchange, Falador Park and Dondakan in Keldagrim."
+    ],
+    [
+     "Made from",
+     "Enchant a dragonstone ring with Lvl-5 Enchant at Magic 68."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Ring_of_wealth",
+   "unsure": false
+  },
+  "Rope": {
+   "uses": [
+    [
+     "Quests",
+     "Needed in many quests and to reach places such as the Lumbridge Swamp Caves."
+    ],
+    [
+     "Made from",
+     "Ned in Draynor Village makes it from four balls of wool."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Rope",
+   "unsure": false
+  },
+  "Rune axe": {
+   "uses": [
+    [
+     "Woodcutting",
+     "An axe usable from Woodcutting 41, faster than adamant."
+    ],
+    [
+     "Get it",
+     "Sold at Perry's Chop-chop Shop in the Woodcutting Guild."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Rune_axe",
+   "unsure": false
+  },
+  "Rune crossbow": {
+   "uses": [
+    [
+     "Combat",
+     "A crossbow at Ranged 61 that fires bolts up to runite, enchanted bolts included."
+    ],
+    [
+     "Made from",
+     "A runite crossbow (u) and a crossbow string, at Fletching 69."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Rune_crossbow",
+   "unsure": false
+  },
+  "Rune full helm": {
+   "uses": [
+    [
+     "Combat",
+     "A melee helm at Defence 40."
+    ],
+    [
+     "Made from",
+     "Smithed from two runite bars at Smithing 92."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Rune_full_helm",
+   "unsure": false
+  },
+  "Rune pickaxe": {
+   "uses": [
+    [
+     "Mining",
+     "A pickaxe usable from Mining 41, faster than adamant."
+    ],
+    [
+     "Get it",
+     "Sold by Nurmof in the Dwarven Mine."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Rune_pickaxe",
+   "unsure": false
+  },
+  "Rune platebody": {
+   "uses": [
+    [
+     "Combat",
+     "Melee body armour at Defence 40; wearing it needs Dragon Slayer I."
+    ],
+    [
+     "Made from",
+     "Smithed from five runite bars at Smithing 99."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Rune_platebody",
+   "unsure": false
+  },
+  "Rune platelegs": {
+   "uses": [
+    [
+     "Combat",
+     "Melee leg armour at Defence 40."
+    ],
+    [
+     "Made from",
+     "Smithed from three runite bars at Smithing 99."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Rune_platelegs",
+   "unsure": false
+  },
+  "Rune pouch": {
+   "uses": [
+    [
+     "Magic",
+     "Holds three kinds of rune in one space; upgrading it to a divine rune pouch (75 Crafting, thread of Elidinis) adds a fourth."
+    ],
+    [
+     "Get it",
+     "Bought for 750 Slayer reward points, with Mage Training Arena pizazz points, or as a note for 75 Last Man Standing points."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Rune_pouch",
+   "unsure": false
+  },
+  "Rune scimitar": {
+   "uses": [
+    [
+     "Combat",
+     "A fast one-handed slash weapon at Attack 40, the strongest scimitar in free-to-play."
+    ],
+    [
+     "Made from",
+     "Smithed from two runite bars at Smithing 90."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Rune_scimitar",
+   "unsure": false
+  },
+  "Runite bar": {
+   "uses": [
+    [
+     "Smithing",
+     "Smiths rune weapons and armour from Smithing 85."
+    ],
+    [
+     "Made from",
+     "One runite ore and eight coal, smelted at Smithing 85."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Runite_bar",
+   "unsure": false
+  },
+  "Runite ore": {
+   "uses": [
+    [
+     "Smithing",
+     "With 8 coal, smelts into a runite bar at Smithing 85."
+    ],
+    [
+     "Get it",
+     "Mined from runite rocks from Mining 85. The rocks are few and slow to respawn."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Runite_ore",
+   "unsure": false
+  },
+  "Salmon": {
+   "uses": [
+    [
+     "Food",
+     "Heals 9 Hitpoints."
+    ],
+    [
+     "Cooking",
+     "Cooked from a raw salmon at Cooking 25."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Salmon",
+   "unsure": false
+  },
+  "Saltpetre": {
+   "uses": [
+    [
+     "Farming",
+     "Mixed with compost to make supercompost or sulphurous fertiliser."
+    ],
+    [
+     "Get it",
+     "Dug from saltpetre deposits in Hosidius."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Saltpetre",
+   "unsure": false
+  },
+  "Sandworms": {
+   "uses": [
+    [
+     "Fishing",
+     "Bait for anglerfish at Port Piscarilius from Fishing 82."
+    ],
+    [
+     "Get it",
+     "Dig sandworm castings on the Piscarilius shore with a spade and buckets, from Hunter 15; Tynan's shop also sells them."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Sandworms",
+   "unsure": false
+  },
+  "Saradomin brew": {
+   "uses": [
+    [
+     "Combat",
+     "Each dose heals 2 plus 15% of your Hitpoints and boosts Defence, but drains Attack, Strength, Ranged and Magic."
+    ],
+    [
+     "Made from",
+     "A toadflax potion (unf) and a crushed bird's nest, at Herblore 81."
+    ],
+    [
+     "Tip",
+     "Pair it with super restores to undo the drain."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Saradomin_brew",
+   "unsure": false
+  },
+  "Saradomin sword": {
+   "uses": [
+    [
+     "Combat",
+     "A two-handed slash sword at Attack 70 whose special attack adds magic damage."
+    ],
+    [
+     "Get it",
+     "Dropped by Commander Zilyana in the God Wars Dungeon."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Saradomin_sword",
+   "unsure": false
+  },
+  "Seed box": {
+   "uses": [
+    [
+     "Farming",
+     "Stores several kinds of seed in one inventory space."
+    ],
+    [
+     "Get it",
+     "Bought for 250 points at the Tithe Farm."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Seed_box",
+   "unsure": false
+  },
+  "Seed dibber": {
+   "uses": [
+    [
+     "Farming",
+     "Plants seeds in Farming patches; not needed once the Barbarian Training farming lesson is done."
+    ],
+    [
+     "Get it",
+     "Sold in farming shops."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Seed_dibber",
+   "unsure": false
+  },
+  "Shark": {
+   "uses": [
+    [
+     "Food",
+     "Heals 20 Hitpoints when eaten."
+    ],
+    [
+     "Cooking",
+     "Cooked from a raw shark at Cooking 80."
+    ],
+    [
+     "Get it",
+     "Raw sharks are caught with a harpoon from Fishing 76."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Shark",
+   "unsure": false
+  },
+  "Silver ore": {
+   "uses": [
+    [
+     "Smithing",
+     "Smelts into a silver bar at Smithing 20, for tiaras, holy symbols and other silver items."
+    ],
+    [
+     "Get it",
+     "Mined from silver rocks from Mining 20."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Silver_ore",
+   "unsure": false
+  },
+  "Skills necklace": {
+   "uses": [
+    [
+     "Teleports",
+     "Teleports to the Fishing, Mining, Crafting, Cooks', Woodcutting and Farming Guilds."
+    ],
+    [
+     "Made from",
+     "Enchant a dragon necklace with Lvl-5 Enchant at Magic 68."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Skills_necklace",
+   "unsure": false
+  },
+  "Small fishing net": {
+   "uses": [
+    [
+     "Fishing",
+     "Net fishing for shrimps from Fishing 1 and anchovies from 15."
+    ],
+    [
+     "Get it",
+     "Sold in fishing shops such as Gerrant's in Port Sarim."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Small_fishing_net",
+   "unsure": false
+  },
+  "Snapdragon": {
+   "uses": [
+    [
+     "Herblore",
+     "Made into a snapdragon potion (unf) for super restores at Herblore 63."
+    ],
+    [
+     "Get it",
+     "Grown from snapdragon seeds at Farming 62, or cleaned from grimy snapdragon at Herblore 59."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Snapdragon",
+   "unsure": false
+  },
+  "Snapdragon seed": {
+   "uses": [
+    [
+     "Farming",
+     "Grows snapdragon in a herb patch from Farming 62."
+    ],
+    [
+     "Get it",
+     "Pickpocketed from master farmers and dropped by many monsters."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Snapdragon_seed",
+   "unsure": false
+  },
+  "Snape grass": {
+   "uses": [
+    [
+     "Herblore",
+     "The secondary for prayer potions (Herblore 38) and fishing potions (Herblore 50)."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Snape_grass",
+   "unsure": false
+  },
+  "Soda ash": {
+   "uses": [
+    [
+     "Crafting",
+     "Smelted with a bucket of sand into molten glass."
+    ],
+    [
+     "Made from",
+     "Made by burning seaweed on a fire."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Soda_ash",
+   "unsure": false
+  },
+  "Soft clay": {
+   "uses": [
+    [
+     "Crafting",
+     "Shaped on a potter's wheel into pots, bowls and other pottery."
+    ],
+    [
+     "Magic",
+     "Also needed to make magic tablets at a lectern in your house."
+    ],
+    [
+     "Made from",
+     "Clay mixed with water, or the Lunar spell Humidify."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Soft_clay",
+   "unsure": false
+  },
+  "Soul rune": {
+   "uses": [
+    [
+     "Spells",
+     "Used by higher Arceuus spells, the Tele Other spells and enchanting zenyte jewellery."
+    ],
+    [
+     "Runecraft",
+     "Crafted from dark essence fragments at the Soul Altar in Kourend from Runecraft 90."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Soul_rune",
+   "unsure": false
+  },
+  "Spade": {
+   "uses": [
+    [
+     "Digging",
+     "Digs for clue scroll steps, into the Barrows mounds, and clears Farming patches."
+    ],
+    [
+     "Get it",
+     "Sold in general stores and farming shops."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Spade",
+   "unsure": false
+  },
+  "Staff of fire": {
+   "uses": [
+    [
+     "Magic",
+     "Stands in for fire runes when casting, and autocasts standard combat spells."
+    ],
+    [
+     "Get it",
+     "Sold by Zaff in Varrock and other staff shops."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Staff_of_fire",
+   "unsure": false
+  },
+  "Stamina potion": {
+   "uses": [
+    [
+     "Run energy",
+     "Each dose restores 20% run energy and cuts how fast it drains by 70% for two minutes."
+    ],
+    [
+     "Made from",
+     "Add amylase crystals to a super energy potion, one per dose, at Herblore 77."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Stamina_potion",
+   "unsure": false
+  },
+  "Steel bar": {
+   "uses": [
+    [
+     "Smithing",
+     "Smiths steel weapons, armour and nails, and steel cannonballs."
+    ],
+    [
+     "Made from",
+     "One iron ore and two coal, smelted at Smithing 30."
+    ],
+    [
+     "Sailing",
+     "Also goes into steel ship parts, such as cannons, helms and anchors."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Steel_bar",
+   "unsure": false
+  },
+  "Steel cannonball": {
+   "uses": [
+    [
+     "Ammo",
+     "Fired by the dwarf multicannon, and by ship cannons in Sailing."
+    ],
+    [
+     "Made from",
+     "Smithed from steel bars with an ammo mould at Smithing 35, from partway through Dwarf Cannon; 4 per bar."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Steel_cannonball",
+   "unsure": false
+  },
+  "Strength potion": {
+   "uses": [
+    [
+     "Combat",
+     "Boosts Strength by 3 plus 10% of your level."
+    ],
+    [
+     "Made from",
+     "A tarromin potion (unf) and a limpwurt root, at Herblore 12."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Strength_potion",
+   "unsure": false
+  },
+  "Sunfire splinters": {
+   "uses": [
+    [
+     "Prayer",
+     "Mixed into a jug of wine to make sunfire wine, for Prayer training."
+    ],
+    [
+     "Get it",
+     "Hunted from sunlight antelopes (Hunter 72); also from Fortis Colosseum rewards and the Hueycoatl."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Sunfire_splinters",
+   "unsure": false
+  },
+  "Super attack": {
+   "uses": [
+    [
+     "Combat",
+     "Boosts Attack by 5 plus 15% of your level."
+    ],
+    [
+     "Made from",
+     "An irit potion (unf) and an eye of newt, at Herblore 45."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Super_attack",
+   "unsure": false
+  },
+  "Super combat potion": {
+   "uses": [
+    [
+     "Combat",
+     "Boosts Attack, Strength and Defence by 5 plus 15% each, all in one potion."
+    ],
+    [
+     "Made from",
+     "A torstol with a super attack, super strength and super defence potion, at Herblore 90."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Super_combat_potion",
+   "unsure": false
+  },
+  "Super defence": {
+   "uses": [
+    [
+     "Combat",
+     "Boosts Defence by 5 plus 15% of your level."
+    ],
+    [
+     "Made from",
+     "A cadantine potion (unf) and white berries, at Herblore 66."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Super_defence",
+   "unsure": false
+  },
+  "Super energy": {
+   "uses": [
+    [
+     "Run energy",
+     "Restores 20% run energy per dose."
+    ],
+    [
+     "Made from",
+     "An avantoe potion (unf) and a mort myre fungus, at Herblore 52; add amylase for a stamina potion."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Super_energy",
+   "unsure": false
+  },
+  "Super restore": {
+   "uses": [
+    [
+     "Combat",
+     "Each dose restores 8 plus a quarter of every drained skill and of your Prayer points."
+    ],
+    [
+     "Made from",
+     "A snapdragon potion (unf) and red spiders' eggs, at Herblore 63."
+    ],
+    [
+     "Tip",
+     "Drunk alongside Saradomin brews to undo the stats they drain."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Super_restore",
+   "unsure": false
+  },
+  "Super strength": {
+   "uses": [
+    [
+     "Combat",
+     "Boosts Strength by 5 plus 15% of your level."
+    ],
+    [
+     "Made from",
+     "A kwuarm potion (unf) and a limpwurt root, at Herblore 55."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Super_strength",
+   "unsure": false
+  },
+  "Supercompost": {
+   "uses": [
+    [
+     "Farming",
+     "Stronger than compost: a lower disease chance and a bigger yield."
+    ],
+    [
+     "Made from",
+     "Rot watermelons or other high-level produce in a compost bin, or treat compost with a compost potion."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Supercompost",
+   "unsure": false
+  },
+  "Superior dragon bones": {
+   "uses": [
+    [
+     "Prayer",
+     "Bury for 150 Prayer xp, which needs Prayer 70."
+    ],
+    [
+     "Get it",
+     "Dropped by Vorkath (two every kill) and, less often, by frost dragons."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Superior_dragon_bones",
+   "unsure": false
+  },
+  "Swordfish": {
+   "uses": [
+    [
+     "Food",
+     "Heals 14 Hitpoints."
+    ],
+    [
+     "Cooking",
+     "Cooked from a raw swordfish at Cooking 45."
+    ],
+    [
+     "Get it",
+     "Raw swordfish are caught with a harpoon from Fishing 50."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Swordfish",
+   "unsure": false
+  },
+  "Tackle box": {
+   "uses": [
+    [
+     "Fishing",
+     "Stores up to 35 kinds of fishing tools, bait and outfit pieces in one item; tools must be taken out to use."
+    ],
+    [
+     "Get it",
+     "From the Tempoross reward pool (1/400), or bought for 6,000 spirit flakes at Flakes 'n' Flotsam in the Ruins of Unkah."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Tackle_box",
+   "unsure": false
+  },
+  "Tarromin": {
+   "uses": [
+    [
+     "Herblore",
+     "Made into a tarromin potion (unf) for strength potions (Herblore 12)."
+    ],
+    [
+     "Get it",
+     "Grown from tarromin seeds at Farming 19, or cleaned from grimy tarromin at Herblore 11."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Tarromin",
+   "unsure": false
+  },
+  "Teak logs": {
+   "uses": [
+    [
+     "Construction",
+     "A sawmill turns them into teak planks for 500 coins each."
+    ],
+    [
+     "Get it",
+     "Chopped from teak trees from Woodcutting 35."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Teak_logs",
+   "unsure": false
+  },
+  "Teak plank": {
+   "uses": [
+    [
+     "Construction",
+     "Builds teak furniture in your house, such as teak tables and garden benches."
+    ],
+    [
+     "Made from",
+     "A sawmill makes one from teak logs for 500 coins."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Teak_plank",
+   "unsure": false
+  },
+  "Teak seed": {
+   "uses": [
+    [
+     "Farming",
+     "Grown into a sapling in a plantpot, then planted in a hardwood patch from Farming 35."
+    ],
+    [
+     "Get it",
+     "Found in seed bird nests and seed packs, from the Wintertodt reward cart, and as drops from wyverns, Hespori and other monsters."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Teak_seed",
+   "unsure": false
+  },
+  "Thread": {
+   "uses": [
+    [
+     "Crafting",
+     "Used with a needle to sew leather and dragonhide armour; each thread lasts several items."
+    ],
+    [
+     "Get it",
+     "Sold in crafting shops."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Thread",
+   "unsure": false
+  },
+  "Tin ore": {
+   "uses": [
+    [
+     "Smithing",
+     "Smelted with one copper ore into a bronze bar at Smithing 1."
+    ],
+    [
+     "Get it",
+     "Mined from tin rocks from Mining 1."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Tin_ore",
+   "unsure": false
+  },
+  "Tinderbox": {
+   "uses": [
+    [
+     "Firemaking",
+     "Lights logs into fires and is kept each time, though a few Construction builds use one up."
+    ],
+    [
+     "Also",
+     "Lights Construction burners, lanterns and other light sources."
+    ],
+    [
+     "Get it",
+     "Sold in general stores."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Tinderbox",
+   "unsure": false
+  },
+  "Toadflax": {
+   "uses": [
+    [
+     "Herblore",
+     "Made into a toadflax potion (unf) for agility potions (Herblore 34) and Saradomin brews (81)."
+    ],
+    [
+     "Get it",
+     "Grown from toadflax seeds at Farming 38, or cleaned from grimy toadflax at Herblore 30."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Toadflax",
+   "unsure": false
+  },
+  "Tokkul": {
+   "uses": [
+    [
+     "Currency",
+     "Spent in the TzHaar city shops on obsidian weapons and armour, gems, ores and runes."
+    ],
+    [
+     "Get it",
+     "Dropped by TzHaar, given for the Fight Caves and the Inferno, and paid when you sell to the TzHaar shops."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Tokkul",
+   "unsure": false
+  },
+  "Torstol": {
+   "uses": [
+    [
+     "Herblore",
+     "Added to the three super potions for a super combat potion at Herblore 90, and used in Zamorak brews."
+    ],
+    [
+     "Get it",
+     "Grown from torstol seeds at Farming 85, or cleaned from grimy torstol at Herblore 75."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Torstol",
+   "unsure": false
+  },
+  "Toxic blowpipe": {
+   "uses": [
+    [
+     "Combat",
+     "A fast two-handed ranged weapon at Ranged 75 that fires darts and can envenom its target."
+    ],
+    [
+     "Charges",
+     "Load it with darts and Zulrah's scales; it uses up both as it fires."
+    ],
+    [
+     "Made from",
+     "Cut from a tanzanite fang with a chisel at Fletching 78."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Toxic_blowpipe",
+   "unsure": false
+  },
+  "Trident of the Seas": {
+   "uses": [
+    [
+     "Combat",
+     "A powered staff at Magic 75 with a built-in spell that hits harder as your Magic rises."
+    ],
+    [
+     "Charges",
+     "Each charge takes a death rune, a chaos rune, 5 fire runes and 10 coins; it holds up to 2,500."
+    ],
+    [
+     "Get it",
+     "Dropped by cave krakens and the Kraken boss, which need Slayer 87."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Trident_of_the_Seas",
+   "unsure": false
+  },
+  "Trout": {
+   "uses": [
+    [
+     "Food",
+     "Heals 7 Hitpoints."
+    ],
+    [
+     "Cooking",
+     "Cooked from a raw trout at Cooking 15."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Trout",
+   "unsure": false
+  },
+  "Tuna": {
+   "uses": [
+    [
+     "Food",
+     "Heals 10 Hitpoints."
+    ],
+    [
+     "Cooking",
+     "Cooked from a raw tuna at Cooking 30."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Tuna",
+   "unsure": false
+  },
+  "Ultracompost": {
+   "uses": [
+    [
+     "Farming",
+     "The strongest compost."
+    ],
+    [
+     "Made from",
+     "Add volcanic ash to supercompost, by the bucket or by the binful."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Ultracompost",
+   "unsure": false
+  },
+  "Uncut diamond": {
+   "uses": [
+    [
+     "Crafting",
+     "Cut with a chisel at Crafting 43 into a diamond, for amulets of power, rings of life and bolt tips."
+    ],
+    [
+     "Get it",
+     "Found at random while mining, from gem rocks, and in many monsters' drops."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Uncut_diamond",
+   "unsure": false
+  },
+  "Uncut dragonstone": {
+   "uses": [
+    [
+     "Crafting",
+     "Cut with a chisel at Crafting 55 into a dragonstone, for glories, skills necklaces and rings of wealth."
+    ],
+    [
+     "Get it",
+     "Always found in the Taverley and elven crystal chests, and dropped by a few bosses and revenants."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Uncut_dragonstone",
+   "unsure": false
+  },
+  "Uncut emerald": {
+   "uses": [
+    [
+     "Crafting",
+     "Cut with a chisel at Crafting 27 into an emerald, for jewellery and bolt tips."
+    ],
+    [
+     "Get it",
+     "Found at random while mining, from gem rocks, and in many monsters' drops."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Uncut_emerald",
+   "unsure": false
+  },
+  "Uncut onyx": {
+   "uses": [
+    [
+     "Crafting",
+     "Cut with a chisel at Crafting 67 into an onyx, for fury amulets and other onyx jewellery."
+    ],
+    [
+     "Get it",
+     "Sold for Tokkul in the TzHaar gem stores, and a rare drop."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Uncut_onyx",
+   "unsure": false
+  },
+  "Uncut ruby": {
+   "uses": [
+    [
+     "Crafting",
+     "Cut with a chisel at Crafting 34 into a ruby, for jewellery and bolt tips."
+    ],
+    [
+     "Get it",
+     "Found at random while mining, from gem rocks, and in many monsters' drops."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Uncut_ruby",
+   "unsure": false
+  },
+  "Uncut sapphire": {
+   "uses": [
+    [
+     "Crafting",
+     "Cut with a chisel at Crafting 20 into a sapphire, for jewellery and bolt tips."
+    ],
+    [
+     "Get it",
+     "Found at random while mining, from gem rocks, and in many monsters' drops."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Uncut_sapphire",
+   "unsure": false
+  },
+  "Unicorn horn": {
+   "uses": [
+    [
+     "Herblore",
+     "Ground with a pestle and mortar into unicorn horn dust, for antipoison and superantipoison."
+    ],
+    [
+     "Get it",
+     "Dropped by unicorns."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Unicorn_horn",
+   "unsure": false
+  },
+  "Unidentified minerals": {
+   "uses": [
+    [
+     "Currency",
+     "Traded at the Mining Guild Mineral Exchange, for items such as expert mining gloves."
+    ],
+    [
+     "Get it",
+     "Found at random while mining in the Mining Guild."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Unidentified_minerals",
+   "unsure": false
+  },
+  "Vial of water": {
+   "uses": [
+    [
+     "Herblore",
+     "Most unfinished potions start with a herb added to a vial of water."
+    ],
+    [
+     "Get it",
+     "Fill an empty vial at a fountain, sink or other water source."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Vial_of_water",
+   "unsure": false
+  },
+  "Volcanic ash": {
+   "uses": [
+    [
+     "Farming",
+     "Turns supercompost into ultracompost, and goes into compost potions."
+    ],
+    [
+     "Get it",
+     "Mined from ash piles on Fossil Island from Mining 22."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Volcanic_ash",
+   "unsure": false
+  },
+  "Water rune": {
+   "uses": [
+    [
+     "Spells",
+     "Water combat spells, several teleports, and enchanting sapphire and dragonstone jewellery."
+    ],
+    [
+     "Runecraft",
+     "Crafted at the Water Altar in Lumbridge Swamp from Runecraft 5."
+    ],
+    [
+     "Tip",
+     "A staff of water or a water battlestaff stands in for water runes when casting."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Water_rune",
+   "unsure": false
+  },
+  "Watering can": {
+   "uses": [
+    [
+     "Farming",
+     "Waters allotment, flower and hops patches and tree seedlings in plantpots; watering a patch lowers its disease chance."
+    ],
+    [
+     "Get it",
+     "Sold in farming shops; refill it at any water source."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Watering_can",
+   "unsure": false
+  },
+  "White berries": {
+   "uses": [
+    [
+     "Herblore",
+     "The secondary for defence potions (Herblore 30) and super defence potions (Herblore 66)."
+    ],
+    [
+     "Get it",
+     "Picked from white berry bushes grown from Farming 59."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/White_berries",
+   "unsure": false
+  },
+  "Willow logs": {
+   "uses": [
+    [
+     "Fletching",
+     "Willow shortbows at Fletching 35 and longbows at 40."
+    ],
+    [
+     "Firemaking",
+     "Burns from Firemaking 30."
+    ],
+    [
+     "Get it",
+     "Chopped from willow trees, which grow by water such as at Draynor Village, from Woodcutting 30."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Willow_logs",
+   "unsure": false
+  },
+  "Wine of Zamorak": {
+   "uses": [
+    [
+     "Herblore",
+     "The secondary for ranging potions (Herblore 72) and bastion potions (80)."
+    ],
+    [
+     "Get it",
+     "Taken with Telekinetic Grab at the Chaos Temple north of Falador; the ground-floor monks attack whoever takes it."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Wine_of_Zamorak",
+   "unsure": false
+  },
+  "Wrath rune": {
+   "uses": [
+    [
+     "Combat",
+     "Used by the Surge spells, the strongest standard elemental spells."
+    ],
+    [
+     "Runecraft",
+     "Crafted at the Wrath Altar from Runecraft 95, after Dragon Slayer II."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Wrath_rune",
+   "unsure": false
+  },
+  "Yew logs": {
+   "uses": [
+    [
+     "Fletching",
+     "Yew shortbows at Fletching 65 and longbows at 70."
+    ],
+    [
+     "Firemaking",
+     "Burns from Firemaking 60."
+    ],
+    [
+     "Get it",
+     "Chopped from yew trees from Woodcutting 60."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Yew_logs",
+   "unsure": false
+  },
+  "Zenyte shard": {
+   "uses": [
+    [
+     "Crafting",
+     "Fuse with a cut onyx at the wall of flame under the Ape Atoll temple, at Crafting 70, to make an uncut zenyte."
+    ],
+    [
+     "Get it",
+     "Dropped by demonic gorillas in the Crash Site Cavern, after Monkey Madness II."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Zenyte_shard",
+   "unsure": false
+  },
+  "Zulrah's scales": {
+   "uses": [
+    [
+     "Charges",
+     "Charges the toxic blowpipe, serpentine helm, toxic staff of the dead and trident of the swamp; also makes anti-venom."
+    ],
+    [
+     "Get it",
+     "Dropped by Zulrah, cut from sacred eels, or gained by dismantling Zulrah's uniques."
+    ]
+   ],
+   "wiki": "https://oldschool.runescape.wiki/w/Zulrah's_scales",
+   "unsure": false
+  }
+ }
+}

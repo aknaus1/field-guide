@@ -15,9 +15,10 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * What an item is for, read from the snapshot alone: the slot it is worn in and the bonus it ranks best on there,
- * the recipes it goes into or is a tool for, the gathering methods that use it up, the shops that take it as
- * currency, and its high alch against its Grand Exchange price. Each line is a count or a rank, never a verdict.
+ * What an item is for. An item with curated lines (tools/item-uses.json, bundled in the snapshot) shows those; any
+ * other is read from the snapshot alone: the recipes it goes into or is a tool for, the gathering methods that use it
+ * up and the shops that take it as currency, each a count. Both also get the slot it is worn in with the bonus it
+ * ranks best on there, and its high alch against its Grand Exchange price.
  */
 final class ItemUses
 {
@@ -64,17 +65,39 @@ final class ItemUses
 	}
 
 	/**
-	 * The lines that need no prices, in order: wear, ingredient, tool, used up, currency, and an untraded high alch
-	 * when there are others.
+	 * The lines that need no prices, in order: the curated lines, wear, then for an item without curated lines
+	 * ingredient, tool, used up and currency, and an untraded high alch when there are others.
 	 */
 	List<Use> of(int index)
 	{
 		Item item = data.items[index];
 		List<Use> uses = new ArrayList<>();
+		if (item.notes != null)
+		{
+			for (String[] note : item.notes)
+			{
+				uses.add(new Use(note[0], ": " + note[1], "Field Guide's own note, checked against the Wiki", false));
+			}
+		}
 		if (item.equipment != null)
 		{
 			uses.add(wear(item));
 		}
+		if (item.notes == null)
+		{
+			counts(index, uses);
+		}
+		// Alch value alone isn't a use: the header already shows it, so it only joins other lines.
+		if (!uses.isEmpty() && alchs(item) && !priced(item))
+		{
+			uses.add(value(item.highAlch, 0, 0, false));
+		}
+		return uses;
+	}
+
+	/** The count lines: ingredient, tool, used up and currency. */
+	private void counts(int index, List<Use> uses)
+	{
 		List<Object[][]> materialIn = new ArrayList<>();
 		List<Object[][]> toolIn = new ArrayList<>();
 		for (int r : data.itemUsedIn[index])
@@ -135,12 +158,6 @@ final class ItemUses
 			uses.add(new Use("Currency", " at " + count(shops.size(), "shop") + ", for " + count(wares.size(), "item"),
 				"Shops that take this as payment, and how many different items they sell for it", false));
 		}
-		// Alch value alone isn't a use: the header already shows it, so it only joins other lines.
-		if (!uses.isEmpty() && alchs(item) && !priced(item))
-		{
-			uses.add(value(item.highAlch, 0, 0, false));
-		}
-		return uses;
 	}
 
 	/** Whether the item has a high alch value worth a line. */
