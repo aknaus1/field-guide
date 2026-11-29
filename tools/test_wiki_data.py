@@ -635,6 +635,41 @@ class CacheMetaTest(unittest.TestCase):
                                     json.loads(meta.read_text(encoding="utf-8"))["pages-shops"]["retrieved"])
 
 
+class NpcImageTest(unittest.TestCase):
+    RAW = {
+        "infobox_monster": [{"page_name": "Goblin", "id": "3029"}],
+        "infobox_npc": [{"page_name": "Razor-backed kebbit", "npc_id": ""},
+                        {"page_name": "Polar kebbit", "npc_id": None},
+                        {"page_name": "Nameless", "npc_id": ""}],
+        "pages-locline": {"Razor-backed kebbit": "{{Infobox NPC|name = Razor-backed kebbit\n"
+                                                 "|image = [[File:Razor-backed kebbit.png|250px]]\n|id = No}}"},
+        "pages-npc": {"Goblin": "|image = [[File:Goblin.png]]",
+                      "Polar kebbit": "|image1 = [[File: Polar_kebbit.png|120px]]",
+                      "Nameless": "{{Infobox NPC|name = Nameless}}"},
+    }
+
+    def test_only_pages_without_game_ids_take_their_infobox_picture(self):
+        self.assertEqual({"Razor-backed kebbit": "Razor-backed kebbit.png", "Polar kebbit": "Polar kebbit.png"},
+                         wiki_data.npc_image_files(self.RAW))
+
+    def test_thumbnails_are_fetched_as_base64_png_and_missing_files_are_none(self):
+        answer = {"query": {"normalized": [{"from": "File:Polar kebbit.png", "to": "File:Polar Kebbit.png"}],
+                            "pages": [{"title": "File:Razor-backed kebbit.png",
+                                       "imageinfo": [{"thumburl": "https://oldschool.runescape.wiki/images/t.png"}]},
+                                      {"title": "File:Polar Kebbit.png", "missing": True},
+                                      {"title": "File:Gif.png",
+                                       "imageinfo": [{"thumburl": "https://oldschool.runescape.wiki/images/g.gif"}]}]}}
+        files = {"https://oldschool.runescape.wiki/images/t.png": wiki_data.PNG + b"rest",
+                 "https://oldschool.runescape.wiki/images/g.gif": b"GIF89a"}
+        with mock.patch.object(wiki_data.wiki_api, "get_json", return_value=answer), \
+                mock.patch.object(wiki_data.wiki_api, "get_bytes", side_effect=lambda url, tool: files[url]), \
+                mock.patch.object(wiki_data.time, "sleep"):
+            images = wiki_data.fetch_npc_images(["Gif.png", "Polar kebbit.png", "Razor-backed kebbit.png"])
+        self.assertEqual(wiki_data.PNG + b"rest", wiki_data.base64.b64decode(images["Razor-backed kebbit.png"]))
+        self.assertIsNone(images["Polar kebbit.png"])
+        self.assertIsNone(images["Gif.png"])
+
+
 class GatherTest(unittest.TestCase):
     def setUp(self):
         self.snapshot, self.stats = wiki_data.build(gather_fixture(), "2026-11-24T12:00:00Z")

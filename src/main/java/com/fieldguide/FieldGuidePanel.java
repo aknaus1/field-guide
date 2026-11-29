@@ -216,7 +216,7 @@ final class FieldGuidePanel extends PluginPanel
 				combat = combat == null ? version.combat : combat;
 			}
 			kind = npc.isOther() ? "Drop source" : combat != null ? "NPC · combat " + combat : "NPC";
-			icon = npc.isOther() ? Ui.noIcon() : Ui.npcIcon();
+			icon = npc.isOther() ? Ui.noIcon() : context.npcIcon(npc);
 		}
 		else
 		{

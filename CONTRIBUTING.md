@@ -64,13 +64,15 @@ python -I tools/wiki_data.py --refresh-table infobox_monster  # download one tab
 Downloads need `FIELD_GUIDE_WIKI_CONTACT` set to your email address or repository URL; the scripts put it in
 the User-Agent, as the [MediaWiki API etiquette](https://www.mediawiki.org/wiki/API:Etiquette) asks.
 `tools/wiki_api.py` sends requests one at a time with `maxlag`, follows the server's retry instructions, and
-stops the run on an API error rather than overwriting a cache file.
+stops the run on an API error rather than overwriting a cache file. NPCs whose Wiki pages give no game id also
+get their infobox picture, fetched as a small thumbnail (`npc-images` in the cache); those pictures are Jagex's,
+not CC BY-NC-SA (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 
 The snapshot is written to `tools/out/`. After regenerating:
 
 1. Read the new `tools/coverage-report.md` for anything that looks wrong.
 2. Copy the snapshot over the one in `src/main/resources/com/fieldguide/`.
-3. Update the record counts `GuideDataTest` pins, and the retrieval date in
+3. Update the record counts `GuideDataTest` pins, and the retrieval dates and NPC picture count in
    [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and its `META-INF` copy.
 
 ## Releasing

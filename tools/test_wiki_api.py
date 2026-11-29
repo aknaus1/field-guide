@@ -148,5 +148,11 @@ class WikiApiTest(unittest.TestCase):
             self.assertEqual(fresh, json.loads(path.read_text(encoding="utf-8")))
 
 
+    def test_files_are_fetched_only_from_the_wiki(self):
+        with mock.patch.dict(os.environ, {wiki_api.CONTACT_ENV: "https://example.org/repo"}):
+            with self.assertRaises(wiki_api.WikiError):
+                wiki_api.get_bytes("https://example.org/image.png", "test")
+
+
 if __name__ == "__main__":
     unittest.main()
