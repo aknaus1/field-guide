@@ -5,11 +5,6 @@ what the Plugin Hub shows.
 
 ## Unreleased
 
-- **Sections:** every section's header opens and closes it, including single-row sections, Combat stats, search
-  results, Bookmarks and Recent; those start open, and a closed Bookmarks or Recent stays closed when the start page
-  is built again. A section can show a short view under its header, open or closed: Combat stats keeps its level
-  tiles in view (in place of folding down to them).
-
 ## 0.1.0 (in progress)
 
 First release.
@@ -41,7 +36,7 @@ First release.
   curated from the Wiki in `tools/shop-rules.json`; a requirement it can't check is never assumed met.
 - **NPC pages:** a Combat stats card for each version, drawn as level tiles with skill icons, an accuracy and
   strength table by style, defence bars with the lowest in green, a bar for each max hit, and attack styles and
-  immunities as chips (its header folds it down to the level tiles); locations with spawn counts, drops by drop
+  immunities as chips (its level tiles stay in view when it's closed); locations with spawn counts, drops by drop
   table, the shop the NPC runs and what can be gathered from it.
 - **NPC pictures:** NPC pages and rows show the NPC drawn from its game model. NPCs with no game id (tracked
   kebbits and other NPCs the game never shows) use the Wiki's picture, bundled as a small thumbnail.
@@ -57,6 +52,9 @@ First release.
   and again whenever that changes); Best Gear Setup's **No GE** uses it.
 - Members content is marked for free-to-play and logged-out players, and faded on a free-to-play account
   (**Dim members content**).
-- Sections open and close on their own, so any number can be open at once, and show a page of rows at a time
-  (**Page size**, 5 by default), with a filter box on longer lists.
+- Every section opens and closes from its header, on its own, so any number can be open at once. Each page opens
+  its first list and every single-row section; search results, Bookmarks and Recent start open, and a closed
+  Bookmarks or Recent stays closed when the start page is built again. A section can show a short view under its
+  header, open or closed. Sections show a page of rows at a time (**Page size**, 5 by default), with a filter box
+  on longer lists.
 - All data is a bundled OSRS Wiki snapshot: the plugin makes no network requests.
