@@ -67,3 +67,7 @@ First release.
   other NPCs the game never shows) use the Wiki's picture, bundled as a small thumbnail in the snapshot.
 - Search no longer lists the Wiki's `(interface item)` pictures that no shop, recipe or drop uses, such as the
   Hunter guide's 12 "Kebbit" pictures; the snapshot leaves out all 311. Construction furniture keeps its 287.
+- **Combat stats** are drawn rather than listed: level tiles with skill icons, an accuracy and strength table by
+  style, defence bars with the lowest in green, a bar for each max hit, and attack styles and immunities as chips.
+  Its header folds it down to the level tiles (open to start with).
+- Fixed: a negative combat XP bonus no longer reads "+-100%".

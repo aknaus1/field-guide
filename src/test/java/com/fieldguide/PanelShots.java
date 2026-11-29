@@ -8,6 +8,7 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Graphics2D;
+import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -204,6 +205,25 @@ public class PanelShots
 			shot(panel, "13-raw-lobster", report);
 			panel.open(new GuideData.Ref(true, npc(data, "Crimson swift")));
 			shot(panel, "14-crimson-swift", report);
+			// Combat stats edge cases: 4-digit levels, a 10000 defence, a long style, unlisted max hit, blank
+			// ranged defence, and a version picked from the drop-down.
+			String[][] fights = {{"Durial321", "43"}, {"The Shaikahan", "44"}, {"Death spawn", "45"},
+				{"Guard (Deadman Mode)", "46"}, {"Angry bear", "47"}};
+			for (String[] fight : fights)
+			{
+				panel.open(new GuideData.Ref(true, npc(data, fight[0])));
+				shot(panel, fight[1] + "-stats-" + fight[0].toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("-$", ""), report);
+			}
+			panel.open(new GuideData.Ref(true, npc(data, "Angry bear")));
+			find(panel, JComboBox.class).get(0).setSelectedIndex(1);
+			shot(panel, "48-stats-angry-bear-level-40", report);
+			panel.open(new GuideData.Ref(true, npc(data, "Vorkath")));
+			JPanel statsHeader = find(panel, JPanel.class).stream()
+				.filter(p -> p.getParent() instanceof Section && p.getParent().getComponent(0) == p)
+				.findFirst().orElseThrow();
+			statsHeader.dispatchEvent(new MouseEvent(statsHeader, MouseEvent.MOUSE_CLICKED,
+				0, 0, 5, 5, 1, false, MouseEvent.BUTTON1));
+			shot(panel, "49-stats-vorkath-folded", report);
 
 			context.members = false;
 			panel.refresh();
@@ -281,8 +301,8 @@ public class PanelShots
 			while (find(panel, Ui.Flat.class).get(0).isEnabled())
 			{
 				Ui.Flat back = find(panel, Ui.Flat.class).get(0);
-				back.dispatchEvent(new java.awt.event.MouseEvent(back, java.awt.event.MouseEvent.MOUSE_CLICKED,
-					0, 0, 5, 5, 1, false, java.awt.event.MouseEvent.BUTTON1));
+				back.dispatchEvent(new MouseEvent(back, MouseEvent.MOUSE_CLICKED,
+					0, 0, 5, 5, 1, false, MouseEvent.BUTTON1));
 			}
 			shot(panel, "24-start-bookmarks", report);
 		});
@@ -379,8 +399,8 @@ public class PanelShots
 				{
 					return section;
 				}
-				header.dispatchEvent(new java.awt.event.MouseEvent(header, java.awt.event.MouseEvent.MOUSE_CLICKED,
-					0, 0, 5, 5, 1, false, java.awt.event.MouseEvent.BUTTON1));
+				header.dispatchEvent(new MouseEvent(header, MouseEvent.MOUSE_CLICKED,
+					0, 0, 5, 5, 1, false, MouseEvent.BUTTON1));
 				return section;
 			}
 		}

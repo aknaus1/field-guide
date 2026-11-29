@@ -29,7 +29,8 @@ import net.runelite.client.ui.components.IconTextField;
  * The sections of a page form a {@link Group}: each opens and closes on its own, so any number can be open, and the
  * top one starts open. A section of a group with no rows is left out of the page, and one with a single row is always
  * open. Rows stay data until their page is shown: a closed section builds none, and its on-open hook (such as asking
- * for travel times) runs only when it is first open. EDT only.
+ * for travel times) runs only when it is first open. A section that is always open may instead fold to a short view
+ * of its rows ({@link #folds}). EDT only.
  */
 final class Section<T> extends JPanel
 {
@@ -61,6 +62,9 @@ final class Section<T> extends JPanel
 	private Runnable onOpen;
 	private boolean opened;
 	private int page;
+	/** The short view a folding section shows its rows as while folded; null for one that doesn't fold. */
+	private Function<T, JComponent> brief;
+	private boolean folded;
 
 	Section(String titleText, Group group, int pageSize, Supplier<List<T>> source, Function<T, JComponent> build,
 		String empty)
@@ -160,6 +164,13 @@ final class Section<T> extends JPanel
 		}
 	}
 
+	/** Lets an always-open section fold to {@code brief}, a short view of each row, with its controls still shown. */
+	Section<T> folds(Function<T, JComponent> brief)
+	{
+		this.brief = brief;
+		return this;
+	}
+
 	/** For content that isn't a list of rows. */
 	Section<T> noCount()
 	{
@@ -198,10 +209,22 @@ final class Section<T> extends JPanel
 				Ui.hover(header, Ui.CARD, this::toggle);
 				group.claim(this);
 			}
+			else if (brief != null)
+			{
+				header.add(chevron, BorderLayout.WEST);
+				header.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+				header.setToolTipText("Show more or less");
+				Ui.hover(header, Ui.CARD, () ->
+				{
+					folded = !folded;
+					refill();
+				});
+			}
 		}
 		boolean open = !collapsible || group.isOpen(this);
-		chevron.setIcon(open ? Ui.OPEN : Ui.CLOSED);
-		title.setFont(open ? FontManager.getRunescapeBoldFont() : FontManager.getRunescapeFont());
+		boolean full = open && !(brief != null && folded);
+		chevron.setIcon(full ? Ui.OPEN : Ui.CLOSED);
+		title.setFont(full ? FontManager.getRunescapeBoldFont() : FontManager.getRunescapeFont());
 		if (open && !opened)
 		{
 			opened = true;
@@ -226,7 +249,7 @@ final class Section<T> extends JPanel
 			rows.removeAll();
 			for (int i = page * pageSize; i < Math.min(shown.size(), (page + 1) * pageSize); i++)
 			{
-				rows.add(build.apply(shown.get(i)));
+				rows.add((full ? build : brief).apply(shown.get(i)));
 			}
 			if (shown.isEmpty())
 			{
