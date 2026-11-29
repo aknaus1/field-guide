@@ -5,14 +5,6 @@ what the Plugin Hub shows.
 
 ## Unreleased
 
-- **Uses** shows only what stands out and the rest of the page doesn't: recipe counts are gone (Used in has them),
-  curated "Made from" and "Get it" lines drop when Made by, Shops, Gathering or Dropped by covers them, wear shows
-  only a rank that stands out (best in slot, or top 5 and top tenth of the gear giving that bonus, with no big tie), and
-  high alch only when it beats the GE. With nothing left, the section is hidden.
-- **Curated uses** trimmed: 92 lines in `tools/item-uses.json` that only repeated Used in or Made by are gone (recipe
-  lists, secondaries, "Cooked from", "Crafted at the … Altar"), leaving notes for 241 items. Snapshot rebuilt from the
-  cache; only those notes changed.
-
 ## 0.1.0 (in progress)
 
 First release.
@@ -24,10 +16,11 @@ First release.
   that sell it in any currency, sorted by price or travel time and filtered by region; the recipes that make it
   and use it; the monsters that drop it, with quantity and rarity; and how to gather it (Fishing, Hunter,
   Mining, Woodcutting and Thieving), with level and XP.
-- **Uses:** item pages open with what the item is for: hand-written notes for 244 items (`tools/item-uses.json`,
-  checked against the Wiki), and for the rest the recipes it's an ingredient or tool in (by skill), gathering
-  methods that use it up and shops that take it as currency. Worn items show their slot and how they rank there
-  on their best bonus, and high alch is set against the GE price.
+- **Uses:** item pages open with what stands out about the item, and only what the rest of the page doesn't
+  show: hand-written notes for 241 items (`tools/item-uses.json`, checked against the Wiki), less any line Made by,
+  Shops, Gathering or Dropped by already covers; for the rest, the gathering methods that use it up and the shops
+  that take it as currency. Worn items near the top of their slot show their rank there, and high alch shows when
+  it beats the GE price. Items with nothing to add have no Uses section.
 - **Recipe profit:** Made by and Used in rows show what one make costs and earns at GE prices, before GE tax
   ("Cost 9,300 · Profit +2,700 · 31 gp/xp"), and name the parts with no GE price. Turn off with **Show recipe
   profit**.
