@@ -5,6 +5,9 @@ what the Plugin Hub shows.
 
 ## Unreleased
 
+- Sections open and close on their own, so several (or all) can be open at once; opening one no longer
+  closes the others.
+
 ## 0.1.0 (in progress)
 
 First release.
