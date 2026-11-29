@@ -206,7 +206,7 @@ public class PagesTest
 		Section<?> section = section(page, title);
 		if (!isOpen(section))
 		{
-			click((JPanel) section.getComponent(0));
+			click(header(section));
 		}
 		return section;
 	}
@@ -219,7 +219,7 @@ public class PagesTest
 		{
 			if (!isOpen(section))
 			{
-				click((JPanel) section.getComponent(0));
+				click(header(section));
 			}
 		}
 		for (Section<?> section : sections)
@@ -289,7 +289,7 @@ public class PagesTest
 		assertTrue(isOpen(usedIn));
 		open(hammer, "Dropped by");
 		assertTrue(isOpen(shops) && isOpen(usedIn) && isOpen(section(hammer, "Dropped by")));
-		click((JPanel) shops.getComponent(0));
+		click(header(shops));
 		assertFalse(isOpen(shops));
 		assertTrue(isOpen(usedIn) && isOpen(section(hammer, "Dropped by")));
 
@@ -300,18 +300,33 @@ public class PagesTest
 		JPanel again = fresh.page(new GuideData.Ref(false, data.itemForId(2347)));
 		assertTrue(isOpen(section(again, "Shops")));
 		assertFalse(isOpen(section(again, "Used in")));
-		click((JPanel) section(again, "Shops").getComponent(0));
+		click(header(section(again, "Shops")));
 		assertFalse(isOpen(section(again, "Shops")));
 
-		// A section with a single row is always open, with no chevron to close it.
-		JPanel staff = fresh.page(new GuideData.Ref(false, data.itemForId(1391)));
+		// A section with a single row, or one block such as a stats table, starts open, and its header closes it too.
+		// It doesn't count as the top section: the first with more rows still starts open, and the rest closed.
+		GuideData.Ref staffRef = new GuideData.Ref(false, data.itemForId(1391));
+		JPanel staff = fresh.page(staffRef);
 		Section<?> madeBy = section(staff, "Made by");
 		assertEquals("1", count(staff, "Made by"));
-		click((JPanel) madeBy.getComponent(0));
-		assertTrue(isOpen(madeBy));
-		assertEquals(2, ((JPanel) madeBy.getComponent(0)).getComponentCount());
+		assertTrue(isOpen(madeBy) && isOpen(section(staff, "Uses")) && isOpen(section(staff, "Equipment bonuses")));
+		assertTrue(isOpen(section(staff, "Shops")));
+		assertFalse(isOpen(section(staff, "Used in")));
+		assertEquals(3, header(madeBy).getComponentCount());
+		click(header(madeBy));
+		assertFalse(isOpen(madeBy));
+		click(header(section(staff, "Equipment bonuses")));
+		assertFalse(isOpen(section(staff, "Equipment bonuses")));
+		// Built again for the same visit, the closed ones stay closed; a new visit opens them again.
+		JPanel staffAgain = fresh.page(staffRef);
+		assertFalse(isOpen(section(staffAgain, "Made by")) || isOpen(section(staffAgain, "Equipment bonuses")));
+		assertTrue(isOpen(section(staffAgain, "Uses")) && isOpen(section(staffAgain, "Shops")));
+		click(header(section(staffAgain, "Made by")));
+		assertTrue(isOpen(section(staffAgain, "Made by")));
+		JPanel staffNew = fresh.page(new GuideData.Ref(false, data.itemForId(1391)));
+		assertTrue(isOpen(section(staffNew, "Made by")) && isOpen(section(staffNew, "Equipment bonuses")));
 
-		// Always-open sections come first, under the header card; the rest keep page order.
+		// Single-row sections come first, under the header card; the rest keep page order.
 		assertEquals(List.of("Uses", "Equipment bonuses", "Made by", "Shops", "Used in", "Dropped by"), titles(staff));
 		assertEquals(List.of("Uses", "Used in", "Shops", "Dropped by"),
 			titles(fresh.page(new GuideData.Ref(false, data.itemForId(6571)))));
@@ -355,7 +370,7 @@ public class PagesTest
 			assertTrue(part.isVisible());
 			if (part instanceof Section)
 			{
-				titles.add(((JLabel) ((JPanel) ((Section<?>) part).getComponent(0)).getComponent(0)).getText());
+				titles.add(((JLabel) header((Section<?>) part).getComponent(0)).getText());
 			}
 		}
 		return titles;
@@ -390,21 +405,30 @@ public class PagesTest
 		assertTrue(text, text.contains("Dragonfire Bomb/Special"));
 		assertFalse(text.contains("Best setup"));
 
-		// Its header folds it to the level tiles and back, keeping the drop-down; it starts unfolded.
-		click((JPanel) stats.getComponent(0));
-		String folded = String.join("\n", texts(stats, new ArrayList<>()));
-		assertTrue(folded, folded.contains("732") && folded.contains("750"));
-		assertFalse(folded, folded.contains("Defensive stats") || folded.contains("Max hit"));
-		assertEquals(versions.size(), find(stats, JComboBox.class, new ArrayList<JComboBox>()).size());
+		// The level tiles are its short view, under the header; the rest of the card is below them.
+		String brief = String.join("\n", texts(stats.getComponent(0), new ArrayList<>()));
+		assertTrue(brief, brief.contains("732") && brief.contains("750"));
+		assertFalse(brief, brief.contains("Defensive stats") || brief.contains("Max hit"));
+		assertTrue(String.join("\n", texts(stats.getComponent(1), new ArrayList<>())).contains("Defensive stats"));
+
+		// Its header closes it, drop-down and all, like any other section, and the tiles stay in view.
+		click(header(stats));
+		assertFalse(isOpen(stats));
+		assertTrue(stats.getComponent(0).isVisible());
+		brief = String.join("\n", texts(stats.getComponent(0), new ArrayList<>()));
+		assertTrue(brief, brief.contains("732") && brief.contains("750"));
 		if (!versions.isEmpty())
 		{
-			// Another version stays folded.
+			// Picking another version changes the tiles shown, open or closed.
 			versions.get(0).setSelectedIndex(0);
-			assertFalse(String.join("\n", texts(stats, new ArrayList<>())).contains("Defensive stats"));
+			assertFalse(brief.equals(String.join("\n", texts(stats.getComponent(0), new ArrayList<>()))));
+			versions.get(0).setSelectedItem("Post-quest");
 		}
-		click((JPanel) stats.getComponent(0));
-		assertTrue(String.join("\n", texts(stats, new ArrayList<>())).contains("Defensive stats"));
+		click(header(stats));
 		assertTrue(isOpen(stats));
+		String reopened = String.join("\n", texts(stats, new ArrayList<>()));
+		assertTrue(reopened, reopened.contains("Defensive stats") && reopened.contains("732"));
+		assertEquals(versions.size(), find(stats, JComboBox.class, new ArrayList<JComboBox>()).size());
 
 		// With Best Gear Setup on, the section offers it for the version shown.
 		CONTEXT.bestSetup = true;
@@ -694,7 +718,7 @@ public class PagesTest
 	/** A section's header count, found by its title. */
 	private static String count(JPanel page, String title)
 	{
-		JPanel header = (JPanel) section(page, title).getComponent(0);
+		JPanel header = header(section(page, title));
 		return ((JLabel) header.getComponent(1)).getText();
 	}
 
@@ -702,7 +726,7 @@ public class PagesTest
 	{
 		for (Section<?> section : find(page, Section.class, new ArrayList<Section>()))
 		{
-			JPanel header = (JPanel) section.getComponent(0);
+			JPanel header = header(section);
 			if (title.equals(((JLabel) header.getComponent(0)).getText()))
 			{
 				return section;
@@ -789,5 +813,11 @@ public class PagesTest
 		{
 			CONTEXT.access = Access.NONE;
 		}
+	}
+
+	/** A section's header: the first part of the block at its top, above the short view. */
+	private static JPanel header(Section<?> section)
+	{
+		return (JPanel) ((JPanel) section.getComponent(0)).getComponent(0);
 	}
 }

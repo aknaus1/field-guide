@@ -27,18 +27,27 @@ import net.runelite.client.ui.components.IconTextField;
  * closes it, then optional controls (drop-downs, a filter box, a route line), one page of rows and a pager. An open
  * section has an orange strip down its left and an orange chevron.
  * The sections of a page form a {@link Group}: each opens and closes on its own, so any number can be open, and the
- * top one starts open. A section of a group with no rows is left out of the page, and one with a single row is always
- * open. Rows stay data until their page is shown: a closed section builds none, and its on-open hook (such as asking
- * for travel times) runs only when it is first open. A section that is always open may instead fold to a short view
- * of its rows ({@link #folds}). EDT only.
+ * top one with more than one row starts open. A section of a group with no rows is left out of the page, and one with
+ * a single row starts open too. A section of no group (search results, the start page's lists) starts open. Rows stay
+ * data until their page is shown: a closed section builds none, and its on-open hook (such as asking for travel
+ * times) runs only when it is first open. A section may also have a short view of its rows ({@link #brief}), shown
+ * under the header whether it is open or closed. EDT only.
  */
 final class Section<T> extends JPanel
 {
-	/** The page's sections, which keeps whether this one is open; null for a section that is always open. */
+	/** The page's sections, which keeps whether this one is open; null for a section on its own. */
 	private final Group group;
+	/** Whether a section of no group is open. */
+	private boolean alone = true;
+	/** The titles of the sections of no group that were closed, kept across rebuilds; null to start open each time. */
+	private Set<String> closed;
+	private final String name;
 	private final JPanel header = new JPanel(new BorderLayout(6, 0));
-	/** Whether the header opens and closes the section, settled by the rows at the first fill. */
-	private boolean collapsible;
+	/** The short view of the rows under the header, shown open or closed; empty for a section without one. */
+	private final JPanel summary = Ui.list(4);
+	private Function<T, JComponent> brief;
+	/** Whether this section of a page had a single row at its first fill. */
+	private boolean single;
 	private boolean filled;
 	private final int pageSize;
 	/** The rows after drop-downs and sorting; must not query anything, as it runs for closed sections too. */
@@ -62,9 +71,6 @@ final class Section<T> extends JPanel
 	private Runnable onOpen;
 	private boolean opened;
 	private int page;
-	/** The short view a folding section shows its rows as while folded; null for one that doesn't fold. */
-	private Function<T, JComponent> brief;
-	private boolean folded;
 
 	Section(String titleText, Group group, int pageSize, Supplier<List<T>> source, Function<T, JComponent> build,
 		String empty)
@@ -75,19 +81,29 @@ final class Section<T> extends JPanel
 		this.source = source;
 		this.build = build;
 		this.empty = empty;
+		name = titleText;
 		setBackground(Ui.CARD);
-		setBorder(Ui.cardBorder(() -> collapsible && body.isVisible()));
+		setBorder(Ui.cardBorder(() -> filled && body.isVisible()));
 
 		title = Ui.label(titleText, Color.WHITE, false);
 		header.setBackground(Ui.CARD);
 		header.setBorder(new EmptyBorder(5, Ui.PAD, 5, Ui.PAD));
 		header.add(title, BorderLayout.CENTER);
 		header.add(count, BorderLayout.EAST);
+		header.add(chevron, BorderLayout.WEST);
+		header.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+		header.setToolTipText("Open or close this section");
+		Ui.hover(header, Ui.CARD, this::toggle);
 		if (group != null)
 		{
 			group.sections.add(this);
 		}
-		add(header, BorderLayout.NORTH);
+		summary.setBorder(new EmptyBorder(0, Ui.PAD, Ui.PAD, Ui.PAD));
+		JPanel top = new JPanel(new BorderLayout());
+		top.setOpaque(false);
+		top.add(header, BorderLayout.NORTH);
+		top.add(summary, BorderLayout.CENTER);
+		add(top, BorderLayout.NORTH);
 
 		at.setHorizontalAlignment(JLabel.CENTER);
 		next.setHorizontalTextPosition(JLabel.LEADING);
@@ -145,18 +161,18 @@ final class Section<T> extends JPanel
 		return this;
 	}
 
-	/** Whether this section of a page is always open (it has one row), after its first fill: the page puts it first. */
-	boolean pinned()
+	/** Whether this section of a page has a single row, after its first fill: the page puts it first. */
+	boolean single()
 	{
-		return group != null && !collapsible;
+		return single;
 	}
 
 	/** Opens the section, unless it is open already, and scrolls it into view: for a link from elsewhere on the page. */
 	void bringUp()
 	{
-		if (collapsible && !group.isOpen(this))
+		if (!isOpen())
 		{
-			group.toggle(this);
+			toggle();
 		}
 		else
 		{
@@ -164,8 +180,19 @@ final class Section<T> extends JPanel
 		}
 	}
 
-	/** Lets an always-open section fold to {@code brief}, a short view of each row, with its controls still shown. */
-	Section<T> folds(Function<T, JComponent> brief)
+	/**
+	 * For a section of no group that is built again (the start page's lists): it starts closed if one with its title
+	 * was closed, and records its own opening and closing in {@code closed}.
+	 */
+	Section<T> remember(Set<String> closed)
+	{
+		this.closed = closed;
+		alone = !closed.contains(name);
+		return this;
+	}
+
+	/** Adds a short view of each row, such as a monster's level tiles, shown under the header open or closed. */
+	Section<T> brief(Function<T, JComponent> brief)
 	{
 		this.brief = brief;
 		return this;
@@ -200,31 +227,15 @@ final class Section<T> extends JPanel
 			filled = true;
 			// Settled once, by the rows the default drop-down choices give: other choices can't empty a section.
 			setVisible(group == null || !all.isEmpty());
-			if (group != null && all.size() > 1)
+			if (group != null && !all.isEmpty())
 			{
-				collapsible = true;
-				header.add(chevron, BorderLayout.WEST);
-				header.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-				header.setToolTipText("Open or close this section");
-				Ui.hover(header, Ui.CARD, this::toggle);
-				group.claim(this);
-			}
-			else if (brief != null)
-			{
-				header.add(chevron, BorderLayout.WEST);
-				header.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-				header.setToolTipText("Show more or less");
-				Ui.hover(header, Ui.CARD, () ->
-				{
-					folded = !folded;
-					refill();
-				});
+				single = all.size() == 1;
+				group.claim(this, single);
 			}
 		}
-		boolean open = !collapsible || group.isOpen(this);
-		boolean full = open && !(brief != null && folded);
-		chevron.setIcon(full ? Ui.OPEN : Ui.CLOSED);
-		title.setFont(full ? FontManager.getRunescapeBoldFont() : FontManager.getRunescapeFont());
+		boolean open = isOpen();
+		chevron.setIcon(open ? Ui.OPEN : Ui.CLOSED);
+		title.setFont(open ? FontManager.getRunescapeBoldFont() : FontManager.getRunescapeFont());
 		if (open && !opened)
 		{
 			opened = true;
@@ -241,6 +252,12 @@ final class Section<T> extends JPanel
 		List<T> shown = query.isEmpty() ? all : all.stream()
 			.filter(row -> text.apply(row).toLowerCase(Locale.ROOT).contains(query)).collect(Collectors.toList());
 		count.setText(query.isEmpty() ? Ui.num(all.size()) : Ui.num(shown.size()) + " of " + Ui.num(all.size()));
+		summary.removeAll();
+		if (brief != null)
+		{
+			all.forEach(row -> summary.add(brief.apply(row)));
+		}
+		summary.setVisible(summary.getComponentCount() > 0);
 		body.setVisible(open);
 		if (open)
 		{
@@ -249,7 +266,7 @@ final class Section<T> extends JPanel
 			rows.removeAll();
 			for (int i = page * pageSize; i < Math.min(shown.size(), (page + 1) * pageSize); i++)
 			{
-				rows.add((full ? build : brief).apply(shown.get(i)));
+				rows.add(build.apply(shown.get(i)));
 			}
 			if (shown.isEmpty())
 			{
@@ -279,9 +296,28 @@ final class Section<T> extends JPanel
 		refill();
 	}
 
+	private boolean isOpen()
+	{
+		return group == null ? alone : group.isOpen(this);
+	}
+
 	private void toggle()
 	{
-		group.toggle(this);
+		if (group != null)
+		{
+			group.toggle(this);
+			return;
+		}
+		alone = !alone;
+		if (closed != null && !closed.remove(name))
+		{
+			closed.add(name);
+		}
+		refill();
+		if (alone)
+		{
+			reveal();
+		}
 	}
 
 	/** Scrolls a section that was just opened to the top of the view, or as much of it as fits. */
@@ -305,33 +341,37 @@ final class Section<T> extends JPanel
 	{
 		private final List<Section<?>> sections = new ArrayList<>();
 		/** The positions on the page of the open sections. */
-		private final Set<Integer> open;
-		/** Whether the top section that opens and closes is still to be opened, at its first fill. */
-		private boolean top;
+		private final Set<Integer> open = new HashSet<>();
+		/** The positions on the page of the sections that have had their first fill, so are open or closed by choice. */
+		private final Set<Integer> settled = new HashSet<>();
+		/** Whether the top section with more than one row is still to be opened, at its first fill. */
+		private boolean top = true;
 
-		/** A page whose top section that opens and closes starts open. */
-		Group()
-		{
-			open = new HashSet<>();
-			top = true;
-		}
-
-		/** For the same page built again (a setting changed): the same sections start open. */
+		/** For the same page built again (a setting changed): the same sections start open, and the rest closed. */
 		Group again()
 		{
 			Group again = new Group();
 			again.open.addAll(open);
+			again.settled.addAll(settled);
 			again.top = top;
 			return again;
 		}
 
-		/** Sections that open and close call this at their first fill, in page order; the first one starts open. */
-		private void claim(Section<?> section)
+		/**
+		 * Sections with rows call this at their first fill, in page order: one with a single row starts open, and so
+		 * does the first with more. A section already settled (the same page built again) keeps its state.
+		 */
+		private void claim(Section<?> section, boolean single)
 		{
-			if (top)
+			int at = sections.indexOf(section);
+			if (!settled.add(at))
 			{
-				top = false;
-				open.add(sections.indexOf(section));
+				return;
+			}
+			if (single || top)
+			{
+				open.add(at);
+				top = top && single;
 			}
 		}
 

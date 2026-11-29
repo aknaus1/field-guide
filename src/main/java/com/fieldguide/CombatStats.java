@@ -54,21 +54,21 @@ final class CombatStats
 	{
 	}
 
-	static JComponent view(Version version)
+	/** Everything but the level tiles ({@link #levels}): bonuses, defences, max hit, style and immunities. */
+	static JComponent details(Version version)
 	{
 		Stats s = version.stats;
 		JPanel box = Ui.list(4);
-		box.add(levels(version));
 		JComponent bonuses = bonuses(s);
 		if (bonuses != null)
 		{
-			box.add(Ui.rule());
+			rule(box);
 			box.add(bonuses);
 		}
 		JComponent defence = defence(s);
 		if (defence != null)
 		{
-			box.add(Ui.rule());
+			rule(box);
 			box.add(defence);
 		}
 		List<JComponent> attack = new ArrayList<>();
@@ -104,10 +104,19 @@ final class CombatStats
 		}
 		if (!attack.isEmpty())
 		{
-			box.add(Ui.rule());
+			rule(box);
 			attack.forEach(box::add);
 		}
 		return box;
+	}
+
+	/** A rule before the next part of the box, unless it is the first. */
+	private static void rule(JPanel box)
+	{
+		if (box.getComponentCount() > 0)
+		{
+			box.add(Ui.rule());
+		}
 	}
 
 	/** Combat level, hitpoints and the five combat skills as tiles, each a skill icon over its level. */

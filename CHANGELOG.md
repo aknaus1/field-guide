@@ -5,6 +5,11 @@ what the Plugin Hub shows.
 
 ## Unreleased
 
+- **Sections:** every section's header opens and closes it, including single-row sections, Combat stats, search
+  results, Bookmarks and Recent; those start open, and a closed Bookmarks or Recent stays closed when the start page
+  is built again. A section can show a short view under its header, open or closed: Combat stats keeps its level
+  tiles in view (in place of folding down to them).
+
 ## 0.1.0 (in progress)
 
 First release.
