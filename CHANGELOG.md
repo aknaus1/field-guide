@@ -5,6 +5,10 @@ what the Plugin Hub shows.
 
 ## Unreleased
 
+- **Combat stats** are drawn rather than listed: level tiles with skill icons, an accuracy and strength table by
+  style, defence bars with the lowest in green, a bar for each max hit, and attack styles and immunities as chips.
+  Its header folds it down to the level tiles (open to start with). A negative XP bonus no longer reads "+-100%".
+
 ## 0.1.0 (in progress)
 
 First release.

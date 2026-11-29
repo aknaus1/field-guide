@@ -361,9 +361,28 @@ public class PagesTest
 		String text = String.join("\n", texts(stats, new ArrayList<>()));
 		assertTrue(text, text.contains("732") && text.contains("750") && text.contains("+240"));
 		assertTrue(text, text.contains("Fire 40%") && text.contains("7 × 7"));
-		assertTrue(text, text.contains("Immune to poison, venom, cannons, thralls."));
+		// Immunities and attack styles are chips, one label each.
+		assertTrue(text, text.contains("Immune to\nPoison\nVenom\nCannons\nThralls"));
+		assertTrue(text, text.contains("Style\nSlash\nMagic\nRanged\nDragonfire"));
+		assertTrue(text, text.contains("Aggressive stats") && text.contains("Defensive stats") && text.contains("lowest"));
 		assertTrue(text, text.contains("Dragonfire Bomb/Special"));
 		assertFalse(text.contains("Best setup"));
+
+		// Its header folds it to the level tiles and back, keeping the drop-down; it starts unfolded.
+		click((JPanel) stats.getComponent(0));
+		String folded = String.join("\n", texts(stats, new ArrayList<>()));
+		assertTrue(folded, folded.contains("732") && folded.contains("750"));
+		assertFalse(folded, folded.contains("Defensive stats") || folded.contains("Max hit"));
+		assertEquals(versions.size(), find(stats, JComboBox.class, new ArrayList<JComboBox>()).size());
+		if (!versions.isEmpty())
+		{
+			// Another version stays folded.
+			versions.get(0).setSelectedIndex(0);
+			assertFalse(String.join("\n", texts(stats, new ArrayList<>())).contains("Defensive stats"));
+		}
+		click((JPanel) stats.getComponent(0));
+		assertTrue(String.join("\n", texts(stats, new ArrayList<>())).contains("Defensive stats"));
+		assertTrue(isOpen(stats));
 
 		// With Best Gear Setup on, the section offers it for the version shown.
 		CONTEXT.bestSetup = true;
