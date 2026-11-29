@@ -24,8 +24,8 @@ First release.
   with **Best setup**, and Best Gear Setup results can be looked up here. Both need Best Gear Setup 1.1.5 or later.
 - Members content is marked for free-to-play and logged-out players, and faded on a free-to-play account
   (**Dim members content**).
-- Sections open one at a time and show a page of rows at a time (**Page size**, 5 by default), with a filter
-  box on longer lists.
+- Sections open and close on their own, so any number can be open at once, and show a page of rows at a time
+  (**Page size**, 5 by default), with a filter box on longer lists.
 - All data is a bundled OSRS Wiki snapshot: the plugin makes no network requests.
 - **Shop access:** shop rows show the price your account pays and say what you still need ("Needs Lunar
   Diplomacy"), the discount you get ("Discount: Lumbridge & Draynor elite diary") or what can't be checked. Your

@@ -106,9 +106,9 @@ final class Pages
 	private final Consumer<Ref> open;
 	private final Context context;
 	private final ItemUses uses;
-	/** The sections of the page being built, and which one is open. */
-	private Section.Group group = new Section.Group(-1);
-	/** The last page asked for: built again for the same visit, it keeps its open section. */
+	/** The sections of the page being built, and which are open. */
+	private Section.Group group = new Section.Group();
+	/** The last page asked for: built again for the same visit, it keeps its open sections. */
 	private Ref shown;
 	/** GE prices by game id that recipe rows got on this page, so rows built again fill at once. */
 	private final Map<Integer, Long> gePrices = new HashMap<>();
@@ -125,10 +125,10 @@ final class Pages
 		uses = new ItemUses(data);
 	}
 
-	/** A page with its top section open; the same visit built again (a setting changed) keeps its open section. */
+	/** A page with its top section open; the same visit built again (a setting changed) keeps its open sections. */
 	JPanel page(Ref ref)
 	{
-		group = new Section.Group(ref == shown ? group.open() : Section.Group.TOP);
+		group = ref == shown ? group.again() : new Section.Group();
 		shown = ref;
 		gePrices.clear();
 		checked.clear();
