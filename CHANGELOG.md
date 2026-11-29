@@ -5,6 +5,9 @@ what the Plugin Hub shows.
 
 ## Unreleased
 
+- Search no longer lists the Wiki's `(interface item)` pictures that no shop, recipe or drop uses, such as the
+  Hunter guide's 12 "Kebbit" pictures; the snapshot leaves out all 311. Construction furniture keeps its 287.
+
 ## 0.1.0 (in progress)
 
 First release.

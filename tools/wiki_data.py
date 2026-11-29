@@ -1718,6 +1718,7 @@ def build(raw, generated, rules=None):
     match_drop_versions(npcs, drops)
     gather = build_gather(raw, stats, items, npcs, npc_index, drops)
     records = sort_stubs(items, stock, recipes, drops, gather)
+    records = drop_unused_interface_items(records, stock, recipes, drops, gather, stats)
     stats.join_how = items.how
     stats.ambiguous = items.ambiguous
     stats.review["item names with several equally good records (the first is used)"] = items.ambiguous
@@ -1756,6 +1757,12 @@ def sort_stubs(items, stock, recipes, drops, gather=()):
     remap = list(range(first)) + [0] * len(items.stubs)
     for new, old in enumerate(order, start=first):
         remap[old] = new
+    remap_items(remap, stock, recipes, drops, gather)
+    return records[:first] + [records[i] for i in order]
+
+
+def remap_items(remap, stock, recipes, drops, gather):
+    """Rewrites every item index in the tables through `remap` (old index -> new index)."""
     for row in stock:
         row[1] = remap[row[1]]
         if row[3] >= 0:
@@ -1776,7 +1783,33 @@ def sort_stubs(items, stock, recipes, drops, gather=()):
             entry["out"] = [remap[p] for p in entry["out"]]
         for material in entry.get("mat", []):
             material[0] = remap[material[0]]
-    return records[:first] + [records[i] for i in order]
+
+
+def drop_unused_interface_items(records, stock, recipes, drops, gather, stats):
+    """Leaves out `(interface item)` pages nothing refers to: pictures the game draws in its interfaces (the Hunter
+    guide's kebbits, Lumbridge's shoes), which the Wiki records with an item infobox but no player can hold.
+    Those a recipe makes or uses (Construction furniture) stay."""
+    used = set()
+    for row in stock:
+        used.update(i for i in (row[1], row[3]) if i >= 0)
+        used.update(offer[1] for offer in (row[7] if len(row) > 7 else ()) if offer[1] >= 0)
+    for recipe in recipes:
+        used.add(recipe["out"][0])
+        used.update(m[0] for m in recipe.get("mat", []))
+        used.update(recipe.get("tools", []))
+    used.update(row[1] for row in drops)
+    for entry in gather:
+        used.update(entry.get("out", []))
+        used.update(m[0] for m in entry.get("mat", []))
+    keep = [i for i, r in enumerate(records) if i in used or "(interface item)" not in (r.get("p") or "")]
+    dropped = len(records) - len(keep)
+    stats.dropped["items"]["(interface item) page that no shop, recipe, drop or gathering row uses"] += dropped
+    stats.kept["items"] -= dropped
+    remap = [-1] * len(records)
+    for new, old in enumerate(keep):
+        remap[old] = new
+    remap_items(remap, stock, recipes, drops, gather)
+    return [records[i] for i in keep]
 
 
 # --- Integrity ----------------------------------------------------------------------------------------------

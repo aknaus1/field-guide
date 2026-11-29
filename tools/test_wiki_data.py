@@ -670,6 +670,25 @@ class NpcImageTest(unittest.TestCase):
         self.assertIsNone(images["Gif.png"])
 
 
+class InterfaceItemTest(unittest.TestCase):
+    def test_interface_items_nothing_uses_are_left_out_and_indexes_follow(self):
+        records = [{"n": "Kebbit", "p": "Kebbit (interface item)"}, {"n": "Plank", "p": "Plank"},
+                   {"n": "Chair", "p": "Chair (interface item)"}, {"n": "Shoe", "p": "Shoe (interface item)"},
+                   {"n": "Bones", "p": "Bones"}]
+        stock = [[0, 1, 5, -1, 10, 10, "", []]]
+        recipes = [{"out": [2, 1], "mat": [[1, 2]]}]
+        drops = [[0, 4, 1, 1, "Always", 1.0, 1, 0, "combat", ""]]
+        gather = [{"out": [4]}]
+        stats = wiki_data.Stats()
+        kept = wiki_data.drop_unused_interface_items(records, stock, recipes, drops, gather, stats)
+        self.assertEqual(["Plank", "Chair", "Bones"], [r["n"] for r in kept])
+        self.assertEqual(0, stock[0][1])
+        self.assertEqual([1, 1], recipes[0]["out"])
+        self.assertEqual([[0, 2]], recipes[0]["mat"])
+        self.assertEqual(2, drops[0][1])
+        self.assertEqual([2], gather[0]["out"])
+
+
 class GatherTest(unittest.TestCase):
     def setUp(self):
         self.snapshot, self.stats = wiki_data.build(gather_fixture(), "2026-11-24T12:00:00Z")

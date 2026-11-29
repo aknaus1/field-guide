@@ -58,7 +58,7 @@ public class GuideDataTest
 	@Test
 	public void recordCounts()
 	{
-		assertEquals(16314, data.items.length);
+		assertEquals(16003, data.items.length);
 		assertEquals(7108, data.npcs.length);
 		assertEquals(577, data.shops.length);
 		assertEquals(4835, data.stock.length);
@@ -266,9 +266,18 @@ public class GuideDataTest
 	}
 
 	@Test
+	public void interfacePicturesNothingUsesAreLeftOut()
+	{
+		long kebbits = Arrays.stream(data.items).filter(i -> "Kebbit (interface item)".equals(i.page)).count();
+		assertEquals("the Hunter guide's kebbit pictures", 0, kebbits);
+		long furniture = Arrays.stream(data.items).filter(i -> i.page != null && i.page.endsWith("(interface item)")).count();
+		assertEquals("Construction furniture recipes still make theirs", 287, furniture);
+	}
+
+	@Test
 	public void missingValuesStayMissing()
 	{
-		GuideData.Item stub = data.items[16002];
+		GuideData.Item stub = data.items[15691];
 		assertEquals(1, stub.stub);
 		assertNull(stub.ids);
 		assertEquals(-1, stub.iconId());
