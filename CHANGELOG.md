@@ -5,9 +5,6 @@ what the Plugin Hub shows.
 
 ## Unreleased
 
-- **Store flips:** Shops rows in coins show how far to buy the stock down and still profit selling on the GE
-  after its 2% tax ("Flip: buy down to 7 left, +2,340 gp"), from the Wiki's per-unit price rise.
-
 ## 0.1.0 (in progress)
 
 First release.
@@ -38,6 +35,8 @@ First release.
   quests, real levels and claimed diary rewards are read while logged in and kept per account, so pages stay right
   while logged out. Requirements for 161 shops (every seller of an untradeable and every conditional price) are
   curated from the Wiki in `tools/shop-rules.json`; a requirement it can't check is never assumed met.
+- **Store flips:** Shops rows in coins show how far to buy the stock down and still profit selling on the GE
+  after its 2% tax ("Flip: buy down to 7 left, +2,340 gp"), from the Wiki's per-unit price rise.
 - **NPC pages:** a Combat stats card for each version, drawn as level tiles with skill icons, an accuracy and
   strength table by style, defence bars with the lowest in green, a bar for each max hit, and attack styles and
   immunities as chips (its level tiles stay in view when it's closed); locations with spawn counts, drops by drop
