@@ -5,9 +5,6 @@ what the Plugin Hub shows.
 
 ## Unreleased
 
-- **Uses:** hand-written notes on what an item is for (`tools/item-uses.json`, checked against the Wiki) lead its
-  Uses section in place of the recipe, gathering and currency counts; 244 items so far, the rest keep the counts.
-
 ## 0.1.0 (in progress)
 
 First release.
@@ -74,3 +71,5 @@ First release.
   style, defence bars with the lowest in green, a bar for each max hit, and attack styles and immunities as chips.
   Its header folds it down to the level tiles (open to start with).
 - Fixed: a negative combat XP bonus no longer reads "+-100%".
+- **Uses:** hand-written notes on what an item is for (`tools/item-uses.json`, checked against the Wiki) lead its
+  Uses section in place of the recipe, gathering and currency counts; 244 items so far, the rest keep the counts.
