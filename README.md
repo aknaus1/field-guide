@@ -46,9 +46,9 @@ Every item and NPC name on a page opens its own page, the arrows beside the sear
   setup** in a monster's Combat stats finds gear for that version, and Best Gear Setup's results can be looked up
   here (Best Gear Setup 1.1.5 or later).
 
-Each page opens its first section, and opening another closes it, so long pages stay short. Sections with a
-single row stay open at the top. Long lists come a page at a time (**Page size**, 5 rows by default) with a filter
-box.
+Each page opens its first section; click a section's header to open or close it, and keep as many open as you
+like. Sections with a single row stay open at the top. Long lists come a page at a time (**Page size**, 5 rows by
+default) with a filter box.
 
 ## Routing with Shortest Path
 

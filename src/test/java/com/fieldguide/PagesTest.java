@@ -211,12 +211,20 @@ public class PagesTest
 		return section;
 	}
 
-	/** Opens every section in turn; each closes the one before, but the rows it built stay in the page. */
+	/** Opens every section that is closed, as clicks on their headers do; then all of them are open at once. */
 	private static JPanel openAll(JPanel page)
 	{
-		for (Section<?> section : find(page, Section.class, new ArrayList<Section>()))
+		List<Section> sections = find(page, Section.class, new ArrayList<Section>());
+		for (Section<?> section : sections)
 		{
-			click((JPanel) section.getComponent(0));
+			if (!isOpen(section))
+			{
+				click((JPanel) section.getComponent(0));
+			}
+		}
+		for (Section<?> section : sections)
+		{
+			assertTrue(!section.isVisible() || isOpen(section));
 		}
 		return page;
 	}
@@ -261,7 +269,7 @@ public class PagesTest
 	}
 
 	@Test
-	public void topSectionStartsOpenAndOneOpensAtATime()
+	public void topSectionStartsOpenAndEachOpensOnItsOwn()
 	{
 		Pages fresh = new Pages(data, itemManager, router, opened::add, CONTEXT);
 		GuideData.Ref ref = new GuideData.Ref(false, data.itemForId(2347));
@@ -275,12 +283,20 @@ public class PagesTest
 		assertEquals("38", count(hammer, "Dropped by"));
 		assertEquals(List.of("Uses", "Shops", "Used in", "Dropped by"), titles(hammer));
 
+		// Opening another section leaves the open one open; closing one leaves the others.
 		open(hammer, "Used in");
-		assertFalse(isOpen(shops));
+		assertTrue(isOpen(shops));
 		assertTrue(isOpen(usedIn));
+		open(hammer, "Dropped by");
+		assertTrue(isOpen(shops) && isOpen(usedIn) && isOpen(section(hammer, "Dropped by")));
+		click((JPanel) shops.getComponent(0));
+		assertFalse(isOpen(shops));
+		assertTrue(isOpen(usedIn) && isOpen(section(hammer, "Dropped by")));
 
-		// Built again for the same visit (a setting changed), the page keeps its open section.
-		assertTrue(isOpen(section(fresh.page(ref), "Used in")));
+		// Built again for the same visit (a setting changed), the page keeps its open sections.
+		JPanel rebuilt = fresh.page(ref);
+		assertFalse(isOpen(section(rebuilt, "Shops")));
+		assertTrue(isOpen(section(rebuilt, "Used in")) && isOpen(section(rebuilt, "Dropped by")));
 		JPanel again = fresh.page(new GuideData.Ref(false, data.itemForId(2347)));
 		assertTrue(isOpen(section(again, "Shops")));
 		assertFalse(isOpen(section(again, "Used in")));
@@ -311,10 +327,10 @@ public class PagesTest
 		String text = String.join("\n", texts(uses, new ArrayList<>()));
 		assertTrue(text, text.contains("Tool</font> for 959 recipes"));
 		assertFalse(isOpen(section(hammer, "Used in")));
-		// The tool line opens Used in, which closes Shops.
+		// The tool line opens Used in; Shops stays open.
 		click(find(uses, Ui.Row.class, new ArrayList<>()).get(1));
 		assertTrue(isOpen(section(hammer, "Used in")));
-		assertFalse(isOpen(section(hammer, "Shops")));
+		assertTrue(isOpen(section(hammer, "Shops")));
 
 		// The whip's alch line fills in from the GE price; this test's nature rune has none.
 		String whip = String.join("\n", texts(section(pages.page(new GuideData.Ref(false, data.itemForId(4151))),
