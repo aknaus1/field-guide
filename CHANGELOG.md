@@ -5,9 +5,6 @@ what the Plugin Hub shows.
 
 ## Unreleased
 
-- Notices: the item notes (`tools/item-uses.json`, the snapshot's `use` fields) are listed, under the BSD licence.
-- Changelog: 0.1.0 rewritten as a first-release feature list.
-
 ## 0.1.0 (in progress)
 
 First release.
