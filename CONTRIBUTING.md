@@ -70,8 +70,9 @@ not CC BY-NC-SA (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 
 Two inputs are curated by hand rather than downloaded: `tools/shop-rules.json` (what each shop needs) and
 `tools/item-uses.json` (the notes that lead an item's **Uses**, keyed by Wiki item page). A note is a few
-`[lead, text]` lines in your own words, not copied from the Wiki, with the `wiki` page you checked it against. The
-generator stops if a note's page no longer exists or a line is too long (lead 16, text 140 characters).
+`[lead, text]` lines in your own words, not copied from the Wiki, with the `wiki` page you checked it against.
+Write what stands out about the item at a glance, not what its page's sections already list: a `Made from` line
+is hidden when Made by has rows, and a `Get it` line when Made by, Shops, Gathering or Dropped by has any. The generator stops if a note's page no longer exists or a line is too long (lead 16, text 140 characters).
 
 The snapshot is written to `tools/out/`. After regenerating:
 

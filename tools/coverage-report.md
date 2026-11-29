@@ -60,13 +60,13 @@ mapID distribution for NPC locations (6,733 with coordinates): 0: 4,092, -1: 1,4
 
 | section | raw JSON bytes | gzipped bytes (section alone) |
 | --- | --- | --- |
-| items | 3,040,738 | 489,973 |
+| items | 3,033,161 | 486,768 |
 | npcs | 4,050,539 | 1,517,251 |
 | shops | 103,043 | 17,856 |
 | stock | 177,688 | 28,641 |
 | recipes | 556,427 | 67,925 |
 | drops | 2,192,521 | 346,007 |
-| whole file | 10,185,516 | 2,480,336 |
+| whole file | 10,177,939 | 2,477,451 |
 
 | record | count |
 | --- | --- |
@@ -577,7 +577,7 @@ Top 30 of each, with counts.
 | Crystal helm (deadman) | 2 |
 | Crystal legs (deadman) | 2 |
 
-### Item pages with curated uses (tools/item-uses.json) (244 distinct, 356 total)
+### Item pages with curated uses (tools/item-uses.json) (241 distinct, 353 total)
 
 | value | count |
 | --- | --- |
@@ -857,7 +857,7 @@ Top 30 of each, with counts.
 
 This run sent 0 requests and took 3.1 s to build the snapshot and report.
 
-- **Size: go.** The gzipped snapshot is 2,480,336 bytes (2.48 MB), under the 5 MB flag.
+- **Size: go.** The gzipped snapshot is 2,477,451 bytes (2.48 MB), under the 5 MB flag.
 - **Links: go.** Every reference is an index into `items` or `npcs`; a name without an infobox is a stub, so every row is clickable by construction.
 - **Icons: go, with one gap to review.** Item references with game ids (so `ItemManager` can draw an icon): stock item 99.6%, drop item 98.5%, recipe output 88.3%, recipe material 99.1%, recipe tool 97.4%. Below 90%: recipe output 88.3%: 379 are stubs (no item infobox: built furniture, ship parts and other non-items, which have no icon to show) and 314 are infobox items without game ids (314 of them Construction `(interface item)` pages).
 - **Routing: the main risk.** Off mapID 0: NPC locations 39% (1,455 on -1, 1,186 on other ids), shop places 20% (37 on -1, 85 on other ids). If -1 turns out to be real game coordinates (likely, see section 6) most NPC locations route; the other ids need a translation table.

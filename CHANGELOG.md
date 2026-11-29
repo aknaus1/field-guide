@@ -5,6 +5,14 @@ what the Plugin Hub shows.
 
 ## Unreleased
 
+- **Uses** shows only what stands out and the rest of the page doesn't: recipe counts are gone (Used in has them),
+  curated "Made from" and "Get it" lines drop when Made by, Shops, Gathering or Dropped by covers them, wear shows
+  only a rank that stands out (best in slot, or top 5 and top tenth of the gear giving that bonus, with no big tie), and
+  high alch only when it beats the GE. With nothing left, the section is hidden.
+- **Curated uses** trimmed: 92 lines in `tools/item-uses.json` that only repeated Used in or Made by are gone (recipe
+  lists, secondaries, "Cooked from", "Crafted at the … Altar"), leaving notes for 241 items. Snapshot rebuilt from the
+  cache; only those notes changed.
+
 ## 0.1.0 (in progress)
 
 First release.

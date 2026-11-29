@@ -251,9 +251,7 @@ final class Pages
 				price.setToolTipText(p > 0 ? "Grand Exchange guide price" : "No Grand Exchange price known");
 			});
 		}
-		// Built before Used in, which its recipe lines open.
-		List<Section<?>> usedIn = new ArrayList<>();
-		JComponent summary = uses(item, index, usedIn);
+		JComponent summary = uses(item, index);
 		if (summary != null)
 		{
 			page.add(summary);
@@ -265,39 +263,38 @@ final class Pages
 		page.add(shops(index));
 		page.add(gathering(data.itemGathering[index], true));
 		page.add(recipes("Made by", data.itemMadeBy[index], -1, "No recipe makes this"));
-		usedIn.add(recipes("Used in", data.itemUsedIn[index], index, "Not used in any recipe"));
-		page.add(usedIn.get(0));
+		page.add(recipes("Used in", data.itemUsedIn[index], index, "Not used in any recipe"));
 		page.add(droppedBy(index));
 		return page;
 	}
 
 	/**
-	 * What the item is for (see {@link ItemUses}), one line each, starting open; null when nothing is known. A high
-	 * alch line joins other uses only, and for a tradeable item fills in once RuneLite gives the prices.
+	 * What stands out about the item (see {@link ItemUses}), one line each, starting open; null when nothing does. A
+	 * high alch line joins other lines only, and for a tradeable item shows once RuneLite's prices say alching beats
+	 * selling, so the section never appears late.
 	 */
-	private JComponent uses(Item item, int index, List<Section<?>> usedIn)
+	private JComponent uses(Item item, int index)
 	{
 		JPanel lines = Ui.list(1);
 		for (ItemUses.Use use : uses.of(index))
 		{
-			JLabel text = useLabel(use);
-			Ui.Row row = Ui.row(null, text, null);
-			lines.add(use.usedIn ? row.click(() -> usedIn.get(0).bringUp()) : row);
+			lines.add(Ui.row(null, useLabel(use), null));
 		}
 		if (lines.getComponentCount() > 0 && ItemUses.alchs(item) && ItemUses.priced(item))
 		{
-			JLabel text = useLabel(new ItemUses.Use("High alch", ": …", "Waiting for RuneLite's prices", false));
-			lines.add(Ui.row(null, text, null));
 			int rune = uses.natureRune();
 			// The item's GE price and the nature rune's: 0 when RuneLite has none, -1 until it answers.
 			long[] prices = {-1, rune < 0 ? 0 : -1};
 			Runnable fill = () ->
 			{
-				if (prices[0] >= 0 && prices[1] >= 0)
+				ItemUses.Use use = prices[0] >= 0 && prices[1] >= 0
+					? ItemUses.alchProfit(item.highAlch, prices[0], prices[1]) : null;
+				// The grid keeps a cell for a hidden row, so the row is only added once there is a profit to show.
+				if (use != null)
 				{
-					ItemUses.Use use = ItemUses.value(item.highAlch, prices[0], prices[1], true);
-					text.setText(useLabel(use).getText());
-					text.setToolTipText(use.tip);
+					lines.add(Ui.row(null, useLabel(use), null));
+					lines.revalidate();
+					lines.repaint();
 				}
 			};
 			context.gePrice(item.iconId(), p ->

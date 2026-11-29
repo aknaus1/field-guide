@@ -36,10 +36,6 @@
   "Adamantite bar": {
    "uses": [
     [
-     "Smithing",
-     "Smiths adamant weapons and armour from Smithing 70."
-    ],
-    [
      "Made from",
      "One adamantite ore and six coal, smelted at Smithing 70."
     ]
@@ -49,10 +45,6 @@
   },
   "Adamantite ore": {
    "uses": [
-    [
-     "Smithing",
-     "With six coal, smelts into an adamantite bar at Smithing 70."
-    ],
     [
      "Get it",
      "Mined from adamantite rocks from Mining 70."
@@ -82,10 +74,6 @@
      "Used by every elemental combat spell from Wind Strike up, most standard teleports, and some enchant spells."
     ],
     [
-     "Runecraft",
-     "Crafted at the Air Altar south of Falador from Runecraft 1; also part of mist, dust and smoke runes."
-    ],
-    [
      "Tip",
      "A staff of air or an air battlestaff stands in for air runes when casting."
     ]
@@ -95,10 +83,6 @@
   },
   "Amethyst": {
    "uses": [
-    [
-     "Crafting",
-     "Cut with a chisel into bolt tips (Crafting 83), arrowtips (85), javelin tips (87) or dart tips (89)."
-    ],
     [
      "Get it",
      "Mined in the Mining Guild from Mining 92."
@@ -160,10 +144,6 @@
   "Amylase crystal": {
    "uses": [
     [
-     "Herblore",
-     "Turns a super energy potion into a stamina potion at Herblore 77, one crystal per dose."
-    ],
-    [
      "Get it",
      "Bought in packs from Grace in the Rogues' Den with marks of grace."
     ]
@@ -176,10 +156,6 @@
     [
      "Food",
      "Heals more as your Hitpoints level rises, and can heal above your maximum."
-    ],
-    [
-     "Cooking",
-     "Cooked from a raw anglerfish at Cooking 84."
     ]
    ],
    "wiki": "https://oldschool.runescape.wiki/w/Anglerfish",
@@ -332,10 +308,6 @@
   "Ball of wool": {
    "uses": [
     [
-     "Crafting",
-     "Strings amulets, and Ned in Draynor Village makes rope from four."
-    ],
-    [
      "Made from",
      "Spun from wool on a spinning wheel at Crafting 1."
     ]
@@ -419,10 +391,6 @@
   },
   "Battlestaff": {
    "uses": [
-    [
-     "Crafting",
-     "Attach an elemental orb for a battlestaff of that element: water 54, earth 58, fire 62, air 66."
-    ],
     [
      "Get it",
      "Sold by Zaff in Varrock, who also sells a daily batch that grows with each Varrock diary tier."
@@ -510,14 +478,6 @@
     [
      "Combat",
      "Wave spells and the Ancient Magicks Blitz and Barrage spells, including Ice Barrage."
-    ],
-    [
-     "Enchanting",
-     "Enchants zenyte jewellery at Magic 93, and ruby bolts."
-    ],
-    [
-     "Runecraft",
-     "Crafted at the Blood Altar in Kourend or the True Blood Altar in Morytania, from Runecraft 77."
     ]
    ],
    "wiki": "https://oldschool.runescape.wiki/w/Blood_rune",
@@ -525,10 +485,6 @@
   },
   "Blue dragon scale": {
    "uses": [
-    [
-     "Herblore",
-     "Ground into dragon scale dust with a pestle and mortar."
-    ],
     [
      "Get it",
      "Found on the ground near blue dragons, such as in Taverley Dungeon."
@@ -556,10 +512,6 @@
     [
      "Spells",
      "Used by the standard curse spells Confuse, Weaken and Curse."
-    ],
-    [
-     "Runecraft",
-     "Crafted at the Body Altar from Runecraft 20."
     ]
    ],
    "wiki": "https://oldschool.runescape.wiki/w/Body_rune",
@@ -614,10 +566,6 @@
   "Bow string": {
    "uses": [
     [
-     "Fletching",
-     "Strings unfinished bows, from shortbows at Fletching 5 to magic longbows at 85."
-    ],
-    [
      "Made from",
      "Spun from flax at Crafting 10, or with the Lunar spell Spin Flax."
     ]
@@ -656,16 +604,8 @@
   "Bronze bar": {
    "uses": [
     [
-     "Smithing",
-     "The first bar: smith bronze weapons, armour, nails and arrowtips from Smithing 1."
-    ],
-    [
      "Made from",
      "One copper ore and one tin ore, smelted at a furnace."
-    ],
-    [
-     "Sailing",
-     "Also goes into early bronze ship parts, such as keel parts and cannons."
     ]
    ],
    "wiki": "https://oldschool.runescape.wiki/w/Bronze_bar",
@@ -688,10 +628,6 @@
   "Bucket": {
    "uses": [
     [
-     "Also",
-     "Holds water, sand, milk, compost and more for many recipes and quests."
-    ],
-    [
      "Get it",
      "Sold in general stores."
     ]
@@ -701,10 +637,6 @@
   },
   "Bucket of sand": {
    "uses": [
-    [
-     "Crafting",
-     "Smelted with soda ash into molten glass."
-    ],
     [
      "Get it",
      "Fill a bucket at a sandpit, or collect daily sand from Bert in Yanille after The Hand in the Sand."
@@ -746,39 +678,13 @@
     [
      "Combat",
      "The Bolt combat spells and Crumble Undead, and charging the Trident of the Seas."
-    ],
-    [
-     "Runecraft",
-     "Crafted at the Chaos Altar, reached from the Wilderness or through the Abyss, from Runecraft 35."
     ]
    ],
    "wiki": "https://oldschool.runescape.wiki/w/Chaos_rune",
    "unsure": false
   },
-  "Chisel": {
-   "uses": [
-    [
-     "Gems",
-     "Cuts uncut gems, from opal at Crafting 1 to onyx at 67 and zenyte at 89."
-    ],
-    [
-     "Bolt tips",
-     "Cuts cut gems into bolt tips for Fletching, from opal at 11 to onyx at 73."
-    ],
-    [
-     "Other",
-     "Also needed for limestone bricks, kebbit bolts and the toxic blowpipe. It is never used up."
-    ]
-   ],
-   "wiki": "https://oldschool.runescape.wiki/w/Chisel",
-   "unsure": false
-  },
   "Clay": {
    "uses": [
-    [
-     "Crafting",
-     "Mixed with water into soft clay for pottery."
-    ],
     [
      "Get it",
      "Mined from clay rocks from Mining 1."
@@ -803,10 +709,6 @@
   },
   "Coal": {
    "uses": [
-    [
-     "Smithing",
-     "Smelted with other ores for every bar from steel up: 2 for steel, 4 mithril, 6 adamantite, 8 runite."
-    ],
     [
      "Get it",
      "Mined from Mining 30. A coal bag carries extra, and the Blast Furnace halves the coal each bar needs."
@@ -860,10 +762,6 @@
   "Copper ore": {
    "uses": [
     [
-     "Smithing",
-     "Smelted with one tin ore into a bronze bar at Smithing 1."
-    ],
-    [
      "Get it",
      "Mined from copper rocks from Mining 1."
     ]
@@ -905,10 +803,6 @@
   },
   "Crushed nest": {
    "uses": [
-    [
-     "Herblore",
-     "The secondary for Saradomin brews (Herblore 81)."
-    ],
     [
      "Made from",
      "Grind an empty bird nest with a pestle and mortar."
@@ -1090,10 +984,6 @@
   "Dragon scale dust": {
    "uses": [
     [
-     "Herblore",
-     "The secondary for weapon poison (Herblore 60) and antifire potions (69)."
-    ],
-    [
      "Made from",
      "Grind a blue dragon scale with a pestle and mortar."
     ]
@@ -1164,10 +1054,6 @@
      "Earth combat spells, several teleports, Lunar Plank Make, and enchanting diamond and dragonstone jewellery."
     ],
     [
-     "Runecraft",
-     "Crafted at the Earth Altar north-east of Varrock from Runecraft 9."
-    ],
-    [
      "Tip",
      "A staff of earth or an earth battlestaff stands in for earth runes when casting."
     ]
@@ -1206,10 +1092,6 @@
   "Eye of newt": {
    "uses": [
     [
-     "Herblore",
-     "The secondary for attack potions (Herblore 3) and super attack potions (45)."
-    ],
-    [
      "Get it",
      "Sold by Betty in Port Sarim and by herblore shops such as Jatix's in Taverley."
     ]
@@ -1222,10 +1104,6 @@
     [
      "Fishing",
      "Fly fishing for trout and salmon, and barbarian fishing, use feathers as bait."
-    ],
-    [
-     "Fletching",
-     "Attached to arrow shafts for headless arrows, and to unfinished bolts and dart tips."
     ],
     [
      "Get it",
@@ -1272,10 +1150,6 @@
     [
      "Spells",
      "Fire combat spells, Low and High Level Alchemy, Superheat Item and several enchant spells use it."
-    ],
-    [
-     "Runecraft",
-     "Crafted at the Fire Altar, north of Al Kharid and west of the Emir's Arena, from Runecraft 14."
     ],
     [
      "Tip",
@@ -1330,10 +1204,6 @@
   "Flax": {
    "uses": [
     [
-     "Crafting",
-     "Spun into a bow string on a spinning wheel at Crafting 10."
-    ],
-    [
      "Get it",
      "Picked from flax fields, such as the one south of Seers' Village."
     ]
@@ -1383,22 +1253,8 @@
    "wiki": "https://oldschool.runescape.wiki/w/Gem_bag",
    "unsure": false
   },
-  "Glassblowing pipe": {
-   "uses": [
-    [
-     "Crafting",
-     "Blows molten glass into beer glasses, vials, orbs, lenses and lamps, from Crafting 1 to 87."
-    ]
-   ],
-   "wiki": "https://oldschool.runescape.wiki/w/Glassblowing_pipe",
-   "unsure": false
-  },
   "Goat horn dust": {
    "uses": [
-    [
-     "Herblore",
-     "The secondary for combat potions (Herblore 36)."
-    ],
     [
      "Made from",
      "Grind a goat horn, dropped by goats in the Kharidian Desert, with a pestle and mortar."
@@ -1409,10 +1265,6 @@
   },
   "Gold bar": {
    "uses": [
-    [
-     "Crafting",
-     "Made into jewellery with a mould at a furnace, from gold rings at Crafting 5 up to zenyte pieces."
-    ],
     [
      "Made from",
      "Gold ore smelted at Smithing 40; goldsmith gauntlets raise the xp."
@@ -1497,14 +1349,6 @@
   },
   "Hammer": {
    "uses": [
-    [
-     "Smithing",
-     "Needed at an anvil to smith bars into weapons, armour and more. It is never used up."
-    ],
-    [
-     "Construction",
-     "Needed, with a saw, to build furniture in your house."
-    ],
     [
      "Get it",
      "Sold in general stores, and found on the ground in many places."
@@ -1600,10 +1444,6 @@
   "Iron bar": {
    "uses": [
     [
-     "Smithing",
-     "Smiths iron weapons and armour from Smithing 15."
-    ],
-    [
      "Made from",
      "One iron ore; at a normal furnace half fail unless you wear a ring of forging."
     ]
@@ -1618,10 +1458,6 @@
      "Smelts into an iron bar at Smithing 15; at a normal furnace half fail unless you wear a ring of forging."
     ],
     [
-     "Steel",
-     "With two coal (one at the Blast Furnace), it smelts into a steel bar at Smithing 30."
-    ],
-    [
      "Get it",
      "Mined from iron rocks from Mining 15."
     ]
@@ -1631,10 +1467,6 @@
   },
   "Jangerberries": {
    "uses": [
-    [
-     "Herblore",
-     "The secondary for Zamorak brews (Herblore 78)."
-    ],
     [
      "Get it",
      "Grown from jangerberry seeds in a bush patch from Farming 48."
@@ -1659,14 +1491,6 @@
   },
   "Knife": {
    "uses": [
-    [
-     "Fletching",
-     "Cuts logs into arrow shafts, bows, crossbow stocks and shields."
-    ],
-    [
-     "Also",
-     "Slices food and other items in many recipes; it is never used up."
-    ],
     [
      "Get it",
      "Sold in general stores."
@@ -1724,10 +1548,6 @@
   "Leather": {
    "uses": [
     [
-     "Crafting",
-     "Sewn with a needle and thread into leather armour, from gloves at Crafting 1."
-    ],
-    [
      "Made from",
      "Tanned from a cowhide for 1 coin."
     ]
@@ -1737,10 +1557,6 @@
   },
   "Limpwurt root": {
    "uses": [
-    [
-     "Herblore",
-     "The secondary for strength potions (Herblore 12) and super strength potions (55)."
-    ],
     [
      "Get it",
      "Grown in flower patches from Farming 26, and dropped by many monsters."
@@ -1754,10 +1570,6 @@
     [
      "Food",
      "Heals 12 Hitpoints."
-    ],
-    [
-     "Cooking",
-     "Cooked from a raw lobster at Cooking 40."
     ]
    ],
    "wiki": "https://oldschool.runescape.wiki/w/Lobster",
@@ -1794,16 +1606,8 @@
   "Logs": {
    "uses": [
     [
-     "Fletching",
-     "Fletch into arrow shafts, shortbows (Fletching 5) and longbows (10)."
-    ],
-    [
      "Firemaking",
      "Burn with a tinderbox from Firemaking 1, the first log for training."
-    ],
-    [
-     "Construction",
-     "A sawmill turns them into planks for 100 coins each."
     ],
     [
      "Get it",
@@ -1829,10 +1633,6 @@
   },
   "Magic logs": {
    "uses": [
-    [
-     "Fletching",
-     "Magic shortbows at Fletching 80 and longbows at 85."
-    ],
     [
      "Firemaking",
      "Burns from Firemaking 75."
@@ -1876,10 +1676,6 @@
   "Mahogany logs": {
    "uses": [
     [
-     "Construction",
-     "A sawmill turns them into mahogany planks for 1,500 coins each."
-    ],
-    [
      "Get it",
      "Chopped from mahogany trees from Woodcutting 50."
     ]
@@ -1889,10 +1685,6 @@
   },
   "Mahogany plank": {
    "uses": [
-    [
-     "Construction",
-     "Builds high-level furniture in your house, such as mahogany tables."
-    ],
     [
      "Made from",
      "A sawmill makes one from mahogany logs for 1,500 coins."
@@ -1922,10 +1714,6 @@
      "Heals 22 Hitpoints."
     ],
     [
-     "Cooking",
-     "Cooked from a raw manta ray at Cooking 91."
-    ],
-    [
      "Get it",
      "Raw manta rays come from the Fishing Trawler, the Tempoross reward pool and drift net fishing at Fishing 90."
     ]
@@ -1935,10 +1723,6 @@
   },
   "Maple logs": {
    "uses": [
-    [
-     "Fletching",
-     "Maple shortbows at Fletching 50 and longbows at 55."
-    ],
     [
      "Firemaking",
      "Burns from Firemaking 45."
@@ -1984,10 +1768,6 @@
     [
      "Combat",
      "Used by the Strike spells, the first combat spells for training Magic, and by Magic Dart."
-    ],
-    [
-     "Runecraft",
-     "Crafted at the Mind Altar north of Falador from Runecraft 2."
     ]
    ],
    "wiki": "https://oldschool.runescape.wiki/w/Mind_rune",
@@ -1995,10 +1775,6 @@
   },
   "Mithril bar": {
    "uses": [
-    [
-     "Smithing",
-     "Smiths mithril weapons and armour from Smithing 50."
-    ],
     [
      "Made from",
      "One mithril ore and four coal, smelted at Smithing 50."
@@ -2010,10 +1786,6 @@
   "Mithril ore": {
    "uses": [
     [
-     "Smithing",
-     "With four coal, smelts into a mithril bar at Smithing 50."
-    ],
-    [
      "Get it",
      "Mined from mithril rocks from Mining 55."
     ]
@@ -2023,10 +1795,6 @@
   },
   "Molten glass": {
    "uses": [
-    [
-     "Crafting",
-     "Blown into vials, orbs, lenses and more with a glassblowing pipe."
-    ],
     [
      "Made from",
      "A bucket of sand and soda ash smelted at a furnace, or the Lunar spell Superglass Make."
@@ -2042,10 +1810,6 @@
      "Heals 16 Hitpoints."
     ],
     [
-     "Cooking",
-     "Cooked from a raw monkfish at Cooking 62."
-    ],
-    [
      "Get it",
      "Raw monkfish are netted at Piscatoris from Fishing 62, after Swan Song."
     ]
@@ -2055,10 +1819,6 @@
   },
   "Mort myre fungus": {
    "uses": [
-    [
-     "Herblore",
-     "The secondary for super energy potions (Herblore 52)."
-    ],
     [
      "Get it",
      "Grown on rotting logs in Mort Myre with the Bloom ability, after Nature Spirit."
@@ -2090,10 +1850,6 @@
     [
      "Other spells",
      "Also needed for Superheat Item, Bones to Bananas and Bones to Peaches, and the Lunar Plank Make and Tan Leather."
-    ],
-    [
-     "Runecraft",
-     "Crafted at the Nature Altar from Runecraft 44."
     ]
    ],
    "wiki": "https://oldschool.runescape.wiki/w/Nature_rune",
@@ -2101,10 +1857,6 @@
   },
   "Needle": {
    "uses": [
-    [
-     "Crafting",
-     "Sews leather, dragonhide and snakeskin armour with thread."
-    ],
     [
      "Get it",
      "Sold in crafting shops."
@@ -2133,10 +1885,6 @@
   },
   "Oak plank": {
    "uses": [
-    [
-     "Construction",
-     "Builds oak furniture in your house, such as oak larders and oak dungeon doors."
-    ],
     [
      "Made from",
      "A sawmill makes one from oak logs for 250 coins."
@@ -2176,10 +1924,6 @@
   "Pestle and mortar": {
    "uses": [
     [
-     "Herblore",
-     "Grinds unicorn horns and bird nests into Herblore secondaries, and mixes herbs with swamp tar into herb tars."
-    ],
-    [
      "Get it",
      "Sold in herblore shops such as Jatix's in Taverley, and in a few general stores."
     ]
@@ -2190,16 +1934,8 @@
   "Plank": {
    "uses": [
     [
-     "Construction",
-     "Basic wooden furniture in your house, such as a crude chair at Construction 1, a bookcase at 4 and a bed at 20."
-    ],
-    [
      "Made from",
      "A sawmill operator turns logs into planks for 100 coins each, or cast the Lunar spell Plank Make."
-    ],
-    [
-     "Sailing",
-     "Also builds early ship parts, such as the cargo hold, helm and cannon."
     ]
    ],
    "wiki": "https://oldschool.runescape.wiki/w/Plank",
@@ -2235,10 +1971,6 @@
   },
   "Potato cactus": {
    "uses": [
-    [
-     "Herblore",
-     "The secondary for magic potions (Herblore 76) and battlemage potions (80)."
-    ],
     [
      "Get it",
      "Grown in a cactus patch from Farming 64."
@@ -2338,10 +2070,6 @@
   "Raw anglerfish": {
    "uses": [
     [
-     "Cooking",
-     "Cooked into an anglerfish at Cooking 84."
-    ],
-    [
      "Get it",
      "Caught with a fishing rod and sandworms at Port Piscarilius from Fishing 82."
     ]
@@ -2393,10 +2121,6 @@
   },
   "Red spiders' eggs": {
    "uses": [
-    [
-     "Herblore",
-     "The secondary for restore potions (Herblore 22) and super restores (63)."
-    ],
     [
      "Get it",
      "Found on the ground near red spiders in places like the Varrock Sewers, and dropped by cave bugs and spidines."
@@ -2576,10 +2300,6 @@
   "Runite bar": {
    "uses": [
     [
-     "Smithing",
-     "Smiths rune weapons and armour from Smithing 85."
-    ],
-    [
      "Made from",
      "One runite ore and eight coal, smelted at Smithing 85."
     ]
@@ -2589,10 +2309,6 @@
   },
   "Runite ore": {
    "uses": [
-    [
-     "Smithing",
-     "With 8 coal, smelts into a runite bar at Smithing 85."
-    ],
     [
      "Get it",
      "Mined from runite rocks from Mining 85. The rocks are few and slow to respawn."
@@ -2606,10 +2322,6 @@
     [
      "Food",
      "Heals 9 Hitpoints."
-    ],
-    [
-     "Cooking",
-     "Cooked from a raw salmon at Cooking 25."
     ]
    ],
    "wiki": "https://oldschool.runescape.wiki/w/Salmon",
@@ -2617,10 +2329,6 @@
   },
   "Saltpetre": {
    "uses": [
-    [
-     "Farming",
-     "Mixed with compost to make supercompost or sulphurous fertiliser."
-    ],
     [
      "Get it",
      "Dug from saltpetre deposits in Hosidius."
@@ -2710,10 +2418,6 @@
      "Heals 20 Hitpoints when eaten."
     ],
     [
-     "Cooking",
-     "Cooked from a raw shark at Cooking 80."
-    ],
-    [
      "Get it",
      "Raw sharks are caught with a harpoon from Fishing 76."
     ]
@@ -2791,22 +2495,8 @@
    "wiki": "https://oldschool.runescape.wiki/w/Snapdragon_seed",
    "unsure": false
   },
-  "Snape grass": {
-   "uses": [
-    [
-     "Herblore",
-     "The secondary for prayer potions (Herblore 38) and fishing potions (Herblore 50)."
-    ]
-   ],
-   "wiki": "https://oldschool.runescape.wiki/w/Snape_grass",
-   "unsure": false
-  },
   "Soda ash": {
    "uses": [
-    [
-     "Crafting",
-     "Smelted with a bucket of sand into molten glass."
-    ],
     [
      "Made from",
      "Made by burning seaweed on a fire."
@@ -2817,14 +2507,6 @@
   },
   "Soft clay": {
    "uses": [
-    [
-     "Crafting",
-     "Shaped on a potter's wheel into pots, bowls and other pottery."
-    ],
-    [
-     "Magic",
-     "Also needed to make magic tablets at a lectern in your house."
-    ],
     [
      "Made from",
      "Clay mixed with water, or the Lunar spell Humidify."
@@ -2838,10 +2520,6 @@
     [
      "Spells",
      "Used by higher Arceuus spells, the Tele Other spells and enchanting zenyte jewellery."
-    ],
-    [
-     "Runecraft",
-     "Crafted from dark essence fragments at the Soul Altar in Kourend from Runecraft 90."
     ]
    ],
    "wiki": "https://oldschool.runescape.wiki/w/Soul_rune",
@@ -2892,16 +2570,8 @@
   "Steel bar": {
    "uses": [
     [
-     "Smithing",
-     "Smiths steel weapons, armour and nails, and steel cannonballs."
-    ],
-    [
      "Made from",
      "One iron ore and two coal, smelted at Smithing 30."
-    ],
-    [
-     "Sailing",
-     "Also goes into steel ship parts, such as cannons, helms and anchors."
     ]
    ],
    "wiki": "https://oldschool.runescape.wiki/w/Steel_bar",
@@ -3072,10 +2742,6 @@
      "Heals 14 Hitpoints."
     ],
     [
-     "Cooking",
-     "Cooked from a raw swordfish at Cooking 45."
-    ],
-    [
      "Get it",
      "Raw swordfish are caught with a harpoon from Fishing 50."
     ]
@@ -3114,10 +2780,6 @@
   "Teak logs": {
    "uses": [
     [
-     "Construction",
-     "A sawmill turns them into teak planks for 500 coins each."
-    ],
-    [
      "Get it",
      "Chopped from teak trees from Woodcutting 35."
     ]
@@ -3127,10 +2789,6 @@
   },
   "Teak plank": {
    "uses": [
-    [
-     "Construction",
-     "Builds teak furniture in your house, such as teak tables and garden benches."
-    ],
     [
      "Made from",
      "A sawmill makes one from teak logs for 500 coins."
@@ -3169,10 +2827,6 @@
   },
   "Tin ore": {
    "uses": [
-    [
-     "Smithing",
-     "Smelted with one copper ore into a bronze bar at Smithing 1."
-    ],
     [
      "Get it",
      "Mined from tin rocks from Mining 1."
@@ -3282,10 +2936,6 @@
     [
      "Food",
      "Heals 7 Hitpoints."
-    ],
-    [
-     "Cooking",
-     "Cooked from a raw trout at Cooking 15."
     ]
    ],
    "wiki": "https://oldschool.runescape.wiki/w/Trout",
@@ -3296,10 +2946,6 @@
     [
      "Food",
      "Heals 10 Hitpoints."
-    ],
-    [
-     "Cooking",
-     "Cooked from a raw tuna at Cooking 30."
     ]
    ],
    "wiki": "https://oldschool.runescape.wiki/w/Tuna",
@@ -3434,10 +3080,6 @@
   "Vial of water": {
    "uses": [
     [
-     "Herblore",
-     "Most unfinished potions start with a herb added to a vial of water."
-    ],
-    [
      "Get it",
      "Fill an empty vial at a fountain, sink or other water source."
     ]
@@ -3447,10 +3089,6 @@
   },
   "Volcanic ash": {
    "uses": [
-    [
-     "Farming",
-     "Turns supercompost into ultracompost, and goes into compost potions."
-    ],
     [
      "Get it",
      "Mined from ash piles on Fossil Island from Mining 22."
@@ -3464,10 +3102,6 @@
     [
      "Spells",
      "Water combat spells, several teleports, and enchanting sapphire and dragonstone jewellery."
-    ],
-    [
-     "Runecraft",
-     "Crafted at the Water Altar in Lumbridge Swamp from Runecraft 5."
     ],
     [
      "Tip",
@@ -3494,10 +3128,6 @@
   "White berries": {
    "uses": [
     [
-     "Herblore",
-     "The secondary for defence potions (Herblore 30) and super defence potions (Herblore 66)."
-    ],
-    [
      "Get it",
      "Picked from white berry bushes grown from Farming 59."
     ]
@@ -3507,10 +3137,6 @@
   },
   "Willow logs": {
    "uses": [
-    [
-     "Fletching",
-     "Willow shortbows at Fletching 35 and longbows at 40."
-    ],
     [
      "Firemaking",
      "Burns from Firemaking 30."
@@ -3525,10 +3151,6 @@
   },
   "Wine of Zamorak": {
    "uses": [
-    [
-     "Herblore",
-     "The secondary for ranging potions (Herblore 72) and bastion potions (80)."
-    ],
     [
      "Get it",
      "Taken with Telekinetic Grab at the Chaos Temple north of Falador; the ground-floor monks attack whoever takes it."
@@ -3554,10 +3176,6 @@
   "Yew logs": {
    "uses": [
     [
-     "Fletching",
-     "Yew shortbows at Fletching 65 and longbows at 70."
-    ],
-    [
      "Firemaking",
      "Burns from Firemaking 60."
     ],
@@ -3571,10 +3189,6 @@
   },
   "Zenyte shard": {
    "uses": [
-    [
-     "Crafting",
-     "Fuse with a cut onyx at the wall of flame under the Ape Atoll temple, at Crafting 70, to make an uncut zenyte."
-    ],
     [
      "Get it",
      "Dropped by demonic gorillas in the Crash Site Cavern, after Monkey Madness II."
