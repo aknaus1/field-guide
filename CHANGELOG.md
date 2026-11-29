@@ -58,3 +58,4 @@ First release.
   header, open or closed. Sections show a page of rows at a time (**Page size**, 5 by default), with a filter box
   on longer lists.
 - All data is a bundled OSRS Wiki snapshot: the plugin makes no network requests.
+- README with a lookup GIF, page screenshots (`docs/images/`), the settings named and a Best Gear Setup section.
