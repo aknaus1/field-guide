@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.LongConsumer;
 import javax.swing.JComboBox;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
@@ -881,6 +882,42 @@ public class PagesTest
 		finally
 		{
 			CONTEXT.flipProfit = true;
+			CONTEXT.later = null;
+			CONTEXT.prices.remove(1353);
+		}
+	}
+
+	@Test
+	public void moneyMakersLoadThenListTheBestAndKeepTheirMode()
+	{
+		// Only the steel axe (and the whip) has a price: three shops sell axes for 200 against 206 after tax.
+		CONTEXT.prices.put(1353, 210L);
+		CONTEXT.later = new ArrayList<>();
+		java.util.Set<String> closed = new java.util.HashSet<>();
+		try
+		{
+			JComponent list = pages.moneyMakers(closed);
+			String loading = String.join("|", texts(list, new ArrayList<>()));
+			assertTrue(loading, loading.contains("Loading prices…") && loading.contains("Buy from a shop, sell on the GE"));
+			new ArrayList<>(CONTEXT.later).forEach(Runnable::run);
+			String text = String.join("|", texts(list, new ArrayList<>()));
+			assertEquals(text, 3, text.split("Steel axe\\|\\+6\\|", -1).length - 1);
+			assertFalse(text, text.contains("Loading"));
+
+			// Another mode loads its own prices; nothing priced alchs for more than it costs.
+			CONTEXT.later.clear();
+			find(list, JComboBox.class, new ArrayList<>()).get(0).setSelectedIndex(1);
+			assertTrue(String.join("|", texts(list, new ArrayList<>())).contains("Loading prices…"));
+			new ArrayList<>(CONTEXT.later).forEach(Runnable::run);
+			assertTrue(String.join("|", texts(list, new ArrayList<>())).contains("Nothing makes a profit this way"));
+
+			// Built again (Back to the start page), it keeps the mode.
+			JComponent again = pages.moneyMakers(closed);
+			assertEquals(1, find(again, JComboBox.class, new ArrayList<>()).get(0).getSelectedIndex());
+			find(again, JComboBox.class, new ArrayList<>()).get(0).setSelectedIndex(0);
+		}
+		finally
+		{
 			CONTEXT.later = null;
 			CONTEXT.prices.remove(1353);
 		}

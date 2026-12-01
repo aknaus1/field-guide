@@ -5,6 +5,10 @@ what the Plugin Hub shows.
 
 ## Unreleased
 
+- **Money makers:** a start-page list of ways to make money at GE prices, the most profit per item first, in four
+  modes: shop to GE, GE to high alch, shop to high alch, and making items from GE materials. It follows the Profit
+  settings, and **Hide locked shops** leaves out shops the account can't buy from yet.
+
 ## 0.1.0 (in progress)
 
 First release.

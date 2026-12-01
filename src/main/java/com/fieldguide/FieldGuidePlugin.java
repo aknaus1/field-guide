@@ -95,8 +95,10 @@ public class FieldGuidePlugin extends Plugin
 	private static final String PROGRESS_KEY = "progress";
 	private static final String BEST_GEAR_SETUP = "Best Gear Setup";
 	/** Settings whose change builds the shown page again. */
+	/** How many GE prices to look up per client tick. */
+	private static final int PRICE_BATCH = 2000;
 	private static final Set<String> REFRESH_KEYS = Set.of("dimMembers", "pageSize", "recipeProfit", "flipProfit",
-		"alchProfit", "geTax", "natureRune", "minProfit");
+		"alchProfit", "geTax", "natureRune", "minProfit", "hideLocked");
 
 	private final Routing routing = new Routing();
 	private volatile GuideData data;
@@ -652,6 +654,39 @@ public class FieldGuidePlugin extends Plugin
 		public Profit profit()
 		{
 			return new Profit(config.geTax(), config.natureRune(), config.minProfit());
+		}
+
+		@Override
+		public boolean hideLocked()
+		{
+			return config.hideLocked();
+		}
+
+		@Override
+		public void gePrices(int[] ids, Consumer<Map<Integer, Long>> prices)
+		{
+			priceFrom(ids, 0, new HashMap<>(), prices);
+		}
+
+		/** Prices a batch per client tick, so a long list doesn't hold up the game, then answers on the EDT. */
+		private void priceFrom(int[] ids, int from, Map<Integer, Long> got, Consumer<Map<Integer, Long>> prices)
+		{
+			clientThread.invokeLater(() ->
+			{
+				int to = Math.min(ids.length, from + PRICE_BATCH);
+				for (int i = from; i < to; i++)
+				{
+					got.put(ids[i], (long) itemManager.getItemPrice(ids[i]));
+				}
+				if (to < ids.length)
+				{
+					priceFrom(ids, to, got, prices);
+				}
+				else
+				{
+					SwingUtilities.invokeLater(() -> prices.accept(got));
+				}
+			});
 		}
 
 		@Override

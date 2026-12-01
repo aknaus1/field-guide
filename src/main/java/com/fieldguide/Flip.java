@@ -48,9 +48,17 @@ final class Flip
 	 */
 	static Flip of(int price, Integer value, int stock, double delta, long ge, Profit settings)
 	{
-		long net = settings.sale(ge);
+		return ge <= 0 ? null : at(price, value, stock, delta, settings.sale(ge), settings);
+	}
+
+	/**
+	 * As {@link #of}, for a sale that brings {@code net} per item whatever the settings say (a high alch, less its
+	 * rune). Its {@link #tip} doesn't apply.
+	 */
+	static Flip at(int price, Integer value, int stock, double delta, long net, Profit settings)
+	{
 		long each = net - price;
-		if (ge <= 0 || price <= 0 || each < settings.min || stock == GuideData.UNKNOWN || stock == 0)
+		if (net <= 0 || price <= 0 || each < settings.min || stock == GuideData.UNKNOWN || stock == 0)
 		{
 			return null;
 		}

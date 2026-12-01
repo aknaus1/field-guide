@@ -31,6 +31,9 @@ Every item and NPC name on a page opens its own page. The arrows beside the sear
 - **Gathering:** fishing spots, hunter creatures, rocks, trees and thieving targets, with level, XP and bait.
 - **NPC pages:** combat stats for each version (levels, bonuses, defences, max hits, weakness, Slayer level and
   immunities), locations with spawn counts, drops by table and the shop the NPC runs.
+- **Money makers** on the start page list ways to turn coins into more at GE prices, the most profit per item first:
+  buying from shops to sell on the GE, buying on the GE or from shops to high alch, and making items from GE
+  materials. Hover a row for where its numbers come from; click it to open the item.
 - **Bookmarks and recent lookups** on the start page. Bookmark any page with the ribbon in its header.
 - **Right-click Lookup** on items in your inventory, bank, worn equipment, shops and on the ground, and on NPCs.
 - **Knows your account:** quests, levels and diaries are read while logged in and remembered, so shop prices and
@@ -44,7 +47,8 @@ Each page opens its first list and every section with a single row. Click any se
 it, and keep as many open as you like. Long lists come a page at a time with a filter box. **Settings** covers
 where **Lookup** appears, **Page size** (5 rows by default), **Dim members content** and **Remember recent
 lookups**. **Profit** turns the flip, high alch and recipe profit lines on or off, sets whether they count the GE
-tax and the nature rune, and sets the least profit per item worth showing.
+tax and the nature rune, whether Money makers hides shops your account can't use yet, and the least profit per item
+worth showing.
 
 ## Routing with Shortest Path
 
