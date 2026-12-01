@@ -119,12 +119,13 @@ final class Selling
 	}
 
 	/**
-	 * For a tooltip: "12 sold in a row each make the minimum", or, when the price never moves, that the Wiki gives no
+	 * For a tooltip: "12 sold in a row each make at least the minimum profit", or, when the price never moves, that
+	 * the Wiki gives no
 	 * change (a delta of 0 often means it doesn't say).
 	 */
 	static String unitsText(int units, String verb)
 	{
 		return units >= ENDLESS ? "the Wiki gives no change in price as you trade, so only the first is sure"
-			: Ui.num(units) + " " + verb + " in a row each make the minimum";
+			: Ui.num(units) + " " + verb + " in a row each make at least the minimum profit";
 	}
 }

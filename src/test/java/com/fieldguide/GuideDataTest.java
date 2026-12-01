@@ -418,4 +418,52 @@ public class GuideDataTest
 		assertEquals(5, data.search("e", 5).size());
 		assertTrue(data.search("   ", 5).isEmpty());
 	}
+
+	private static String label(int gameId)
+	{
+		return data.items[item(gameId)].label();
+	}
+
+	@Test
+	public void labelsSayEachThingOnce()
+	{
+		// NPCs too: "Abyssal leech (The Scar)", not "Abyssal leech (Abyssal leech (The Scar))".
+		assertTrue(Arrays.stream(data.npcs).anyMatch(n -> "Abyssal leech (The Scar)".equals(n.label())));
+		assertTrue(Arrays.stream(data.npcs).noneMatch(n -> n.label().contains("(" + n.name + " (")));
+		// A page that extends the name adds only its tail, not "Elven top (Elven top (white vest))".
+		assertEquals("Elven top (white vest)", label(24027));
+		assertEquals("Elven top (white)", label(24015));
+		assertEquals("Rocking chair (flatpack)", label(8500));
+		assertEquals("Abyssal whip (Last Man Standing)", label(20405));
+		// A version the name already says is left off, in brackets or not.
+		assertEquals("Tumeken's shadow (uncharged)", label(27277));
+		assertEquals("Black mask (10) (i)", label(11774));
+		assertEquals("Amulet of glory(4)", label(1712));
+		assertEquals("Abyssal lantern (normal logs)", label(26824));
+		assertEquals("Accordion", label(31365));
+		// A version that only starts a word of the name still shows.
+		assertEquals("Greyhound (Grey)", label(34457));
+		// A version and a page tail both show, version first: these two lamps differ by the tail alone.
+		assertEquals("Antique lamp (Shield of Arrav) (Varrock Museum)", label(11186));
+		assertEquals("Antique lamp (Shield of Arrav)", label(34755));
+		// A page that doesn't extend the name shows whole; one that only shares its first letters isn't a tail
+		// (Tile's page is "Tiles (Rogues' Den)").
+		assertEquals("Feather (Wimpy feather)", label(11525));
+		assertEquals("Tile (Correct)", label(5568));
+		assertEquals("Abyssal whip", label(4151));
+		// Shorter labels tell more records apart, not fewer (the old rule gave 15486 different labels).
+		assertEquals(15773, Arrays.stream(data.items).map(GuideData.Item::label).distinct().count());
+	}
+
+	@Test
+	public void labelKeepsAVersionsInnerBrackets()
+	{
+		GuideData.Item item = new GuideData.Item();
+		item.name = "Thing";
+		item.page = "Thing";
+		item.version = "(a) (b)";
+		assertEquals("Thing ((a) (b))", item.label());
+		item.version = "(2)";
+		assertEquals("Thing (2)", item.label());
+	}
 }

@@ -526,18 +526,18 @@ public class PagesTest
 			CONTEXT.access = Access.load("q=;s=HERBLORE:30;v=");
 			JPanel page = pages.page(new GuideData.Ref(false, potion));
 			String waiting = String.join("\n", texts(section(page, "Made by"), new ArrayList<>()));
-			assertTrue(waiting, waiting.contains("GE prices ..."));
+			assertTrue(waiting, waiting.contains("GE prices…"));
 			assertTrue(waiting, waiting.contains("Needs 38 Herblore (boostable)"));
 			CONTEXT.later.forEach(Runnable::run);
 			String text = String.join("\n", texts(section(page, "Made by"), new ArrayList<>()));
 			// 9,000 + 300 against 12,000 less the 2% GE tax (11,760), over 87.5 xp.
-			assertTrue(text, text.contains("Cost 9,300") && text.contains("Profit +2,460") && text.contains("28 gp/xp"));
-			assertFalse(text, text.contains("GE prices ..."));
+			assertTrue(text, text.contains("Cost 9,300 gp") && text.contains("Profit +2,460 gp") && text.contains("28 gp/xp"));
+			assertFalse(text, text.contains("GE prices…"));
 			// Rows built again on the same page (a filter, a page turn) fill from the prices already got.
 			int asked = CONTEXT.later.size();
 			section(page, "Made by").refill();
 			assertEquals(asked, CONTEXT.later.size());
-			assertFalse(String.join("\n", texts(section(page, "Made by"), new ArrayList<>())).contains("GE prices ..."));
+			assertFalse(String.join("\n", texts(section(page, "Made by"), new ArrayList<>())).contains("GE prices…"));
 
 			CONTEXT.later = null;
 			CONTEXT.access = Access.load("q=;s=HERBLORE:38;v=");
@@ -585,7 +585,7 @@ public class PagesTest
 			CONTEXT.prices.put(139, 12_000L);
 			madeBy.refill();
 			String after = String.join("\n", texts(madeBy, new ArrayList<>()));
-			assertTrue(after, after.contains("Profit +2,460"));
+			assertTrue(after, after.contains("Profit +2,460 gp"));
 		}
 		finally
 		{
@@ -643,11 +643,11 @@ public class PagesTest
 		open(coins, "Dropped by");
 		String text = String.join("\n", texts(coins, new ArrayList<>()));
 		assertEquals("2,039", count(coins, "Dropped by"));
-		assertTrue(text, text.contains("page 1 of 204"));
+		assertTrue(text, text.contains("Page 1 of 204"));
 		JLabel next = find(section(coins, "Dropped by"), JLabel.class, new ArrayList<>()).stream()
 			.filter(l -> l.getText().startsWith("Next")).findFirst().orElseThrow();
 		click(next);
-		assertTrue(texts(coins, new ArrayList<>()).contains("page 2 of 204"));
+		assertTrue(texts(coins, new ArrayList<>()).contains("Page 2 of 204"));
 	}
 
 	@Test
@@ -710,7 +710,7 @@ public class PagesTest
 		open(hammer, "Shops");
 		assertTrue(router.measured - before > 40);
 		JComboBox<?> sort = find(hammer, JComboBox.class, new ArrayList<>()).get(0);
-		assertEquals("Distance", sort.getItemAt(1));
+		assertEquals("By travel time", sort.getItemAt(1));
 		List<Integer> byPrice = travelSeconds(hammer);
 		sort.setSelectedIndex(1);
 		List<Integer> byDistance = travelSeconds(hammer);
@@ -735,7 +735,7 @@ public class PagesTest
 		{
 			for (int i = 0; i < combo.getItemCount(); i++)
 			{
-				assertFalse("Distance".equals(combo.getItemAt(i)));
+				assertFalse("By travel time".equals(combo.getItemAt(i)));
 			}
 		}
 		List<String> texts = texts(hammer, new ArrayList<>());
@@ -783,7 +783,7 @@ public class PagesTest
 			find(usedIn, IconTextField.class, new ArrayList<>()).get(0).setText("ARROWTIPS");
 			String count = count(hammer, "Used in");
 			assertTrue(count, count.matches("[0-9,]+ of 960"));
-			assertTrue(texts(usedIn, new ArrayList<>()).stream().allMatch(t -> !t.startsWith("page ") || t.startsWith("page 1 ")));
+			assertTrue(texts(usedIn, new ArrayList<>()).stream().allMatch(t -> !t.startsWith("Page ") || t.startsWith("Page 1 ")));
 
 			Section<?> shops = open(hammer, "Shops");
 			String all = count(hammer, "Shops");
@@ -844,7 +844,7 @@ public class PagesTest
 			CONTEXT.access = Access.load("q=RECIPE_FOR_DISASTER,RECIPE_FOR_DISASTER__ANOTHER_COOKS_QUEST;s=;v=4538");
 			String page = pageText(false, gloves);
 			assertTrue(page, page.contains("104,000"));
-			assertTrue(page, page.contains("Discount: Lumbridge & Draynor elite diary"));
+			assertTrue(page, page.contains("Discount: Lumbridge &amp; Draynor elite diary"));
 		}
 		finally
 		{
@@ -901,8 +901,18 @@ public class PagesTest
 			assertTrue(loading, loading.contains("Loading prices…") && loading.contains("Buy from a shop, sell on the GE"));
 			new ArrayList<>(CONTEXT.later).forEach(Runnable::run);
 			String text = String.join("|", texts(list, new ArrayList<>()));
-			assertEquals(text, 3, text.split("Steel axe\\|\\+6\\|", -1).length - 1);
+			assertEquals(text, 3, text.split("Steel axe\\|\\+6 gp\\|", -1).length - 1);
 			assertFalse(text, text.contains("Loading"));
+			// A shop's name opens its keeper's page, not the item's.
+			JLabel bob = find(list, JLabel.class, new ArrayList<>()).stream()
+				.filter(l -> l.getText().startsWith("Bob's Brilliant Axes")).findFirst().orElseThrow(AssertionError::new);
+			GuideData.Shop shop = java.util.Arrays.stream(data.shops).filter(s -> s.name.equals(bob.getText()))
+				.findFirst().orElseThrow(AssertionError::new);
+			int before = opened.size();
+			click(bob);
+			assertEquals(before + 1, opened.size());
+			assertTrue(opened.get(before).npc);
+			assertEquals((int) shop.owner, opened.get(before).index);
 
 			// Another mode loads its own prices; nothing priced alchs for more than it costs.
 			CONTEXT.later.clear();
@@ -911,16 +921,181 @@ public class PagesTest
 			new ArrayList<>(CONTEXT.later).forEach(Runnable::run);
 			assertTrue(String.join("|", texts(list, new ArrayList<>())).contains("Nothing makes a profit this way"));
 
-			// Built again (Back to the start page), it keeps the mode.
+			// Built again (Back to the start page), it keeps the mode, and prices it already has show at once.
+			CONTEXT.later.clear();
 			JComponent again = pages.moneyMakers(closed);
 			assertEquals(1, find(again, JComboBox.class, new ArrayList<>()).get(0).getSelectedIndex());
+			String shown = String.join("|", texts(again, new ArrayList<>()));
+			assertTrue(shown, shown.contains("Nothing makes a profit this way") && !shown.contains("Loading"));
 			find(again, JComboBox.class, new ArrayList<>()).get(0).setSelectedIndex(0);
+			shown = String.join("|", texts(again, new ArrayList<>()));
+			assertEquals(shown, 3, shown.split("Steel axe\\|\\+6 gp\\|", -1).length - 1);
+			// The fresh prices for the first build, answered late, don't touch the list now shown.
+			new ArrayList<>(CONTEXT.later).forEach(Runnable::run);
+			assertEquals(shown, String.join("|", texts(again, new ArrayList<>())));
 		}
 		finally
 		{
 			CONTEXT.later = null;
 			CONTEXT.prices.remove(1353);
 		}
+	}
+
+	@Test
+	public void lockedMoneyMakersSayWhatTheyNeed() throws Exception
+	{
+		Access none = Access.load("q=;s=;v=");
+		GuideData.Stock locked = java.util.Arrays.stream(data.stock).filter(s ->
+		{
+			Access.Offer offer = none.offer(data, s);
+			return offer.status == Access.Status.LOCKED && offer.currency >= 0
+				&& "Coins".equals(data.items[offer.currency].name) && Margin.priceable(data.items[s.item])
+				&& s.stock == GuideData.INFINITE;
+		}).findFirst().orElseThrow(AssertionError::new);
+		int id = data.items[locked.item].iconId();
+		CONTEXT.prices.put(id, none.offer(data, locked).price * 10L);
+		CONTEXT.access = none;
+		try
+		{
+			SwingUtilities.invokeAndWait(() ->
+			{
+				JComponent list = pages.moneyMakers(new java.util.HashSet<>());
+				find(list, JComboBox.class, new ArrayList<>()).get(0).setSelectedIndex(0);
+				find(list, IconTextField.class, new ArrayList<>()).get(0).setText(data.items[locked.item].name);
+				String text = String.join("|", texts(list, new ArrayList<>()));
+				assertTrue(text, text.contains("Needs " + Ui.esc(none.offer(data, locked).reason)));
+				// The profit says its unit, and is per item.
+				assertTrue(text, text.matches("(?s).*\\|\\+[\\d,]+ gp\\|.*"));
+				assertTrue(text, text.contains("profit per item"));
+
+				// The filter offers shops only in the ways that have them.
+				javax.swing.JTextField box = find(list, javax.swing.JTextField.class, new ArrayList<>()).get(0);
+				assertEquals("Filter items or shops", box.getClientProperty("JTextField.placeholderText"));
+				find(list, JComboBox.class, new ArrayList<>()).get(0).setSelectedIndex(MoneyMakers.Mode.GE_ALCH.ordinal());
+				assertEquals("Filter items", box.getClientProperty("JTextField.placeholderText"));
+			});
+		}
+		finally
+		{
+			CONTEXT.access = Access.NONE;
+			CONTEXT.prices.remove(id);
+		}
+	}
+
+	@Test
+	public void aLongTitleWrapsAndAShortOneStaysOnOneLine()
+	{
+		int longest = 0;
+		for (int i = 0; i < data.items.length; i++)
+		{
+			if (data.items[i].stub == 0 && data.items[i].name.length() > data.items[longest].name.length())
+			{
+				longest = i;
+			}
+		}
+		String name = data.items[longest].name;
+		List<String> texts = texts(pages.page(new GuideData.Ref(false, longest)), new ArrayList<>());
+		assertTrue(name, texts.stream().anyMatch(t -> t.startsWith("<html>") && t.contains(Ui.esc(name))));
+
+		List<String> whip = texts(pages.page(new GuideData.Ref(false, data.itemForId(4151))), new ArrayList<>());
+		assertTrue(whip.contains("Abyssal whip"));
+		assertTrue(whip.toString(), whip.contains("70 per 4 hours") && whip.contains("Members"));
+	}
+
+	@Test
+	public void aSingleShopKeepsClearPathButNotClosest()
+	{
+		for (int i = 0; i < data.items.length; i++)
+		{
+			if (data.itemStock[i].length != 1)
+			{
+				continue;
+			}
+			JPanel page = pages.page(new GuideData.Ref(false, i));
+			if (!titles(page).contains("Shops") || !"1".equals(count(page, "Shops")))
+			{
+				continue;
+			}
+			open(page, "Shops");
+			if (routeControls(page) == 0)
+			{
+				continue;
+			}
+			// The page's other drop-downs (a Dropped by sort) don't count: the Shops section has none.
+			List<String> texts = texts(page, new ArrayList<>());
+			assertTrue(texts.toString(), texts.contains("Clear path"));
+			assertFalse(texts.contains("Path to closest"));
+			assertTrue(find(section(page, "Shops"), JComboBox.class, new ArrayList<>()).isEmpty());
+			return;
+		}
+		throw new AssertionError("No item with one routable shop");
+	}
+
+	/** The panel's button with this tooltip. */
+	private static Ui.Flat button(FieldGuidePanel panel, String tip)
+	{
+		return find(panel, Ui.Flat.class, new ArrayList<Ui.Flat>()).stream()
+			.filter(b -> tip.equals(b.getToolTipText())).findFirst().orElseThrow(AssertionError::new);
+	}
+
+	@Test
+	public void backHomeAndSearchMoveThroughTheHistory() throws Exception
+	{
+		SwingUtilities.invokeAndWait(() ->
+		{
+			FieldGuidePanel panel = new FieldGuidePanel(itemManager, router, CONTEXT);
+			panel.setData(data);
+			IconTextField search = find(panel, IconTextField.class, new ArrayList<>()).get(0);
+			Ui.Flat back = button(panel, "Back");
+			Ui.Flat forward = button(panel, "Forward");
+			Ui.Flat home = button(panel, "Start page: bookmarks, recent and Money makers");
+			assertFalse(back.isEnabled() || forward.isEnabled() || home.isEnabled());
+			assertTrue(texts(panel, new ArrayList<>()).contains("Field Guide"));
+
+			// The bronze bar's long Used in list, turned to its second page.
+			GuideData.Ref bar = new GuideData.Ref(false, data.itemForId(2349));
+			panel.open(bar);
+			assertTrue(back.isEnabled() && home.isEnabled() && !forward.isEnabled());
+			Section<?> usedIn = section((JPanel) find(panel, Section.class, new ArrayList<Section>()).get(0).getParent(),
+				"Used in");
+			if (!isOpen(usedIn))
+			{
+				click(header(usedIn));
+			}
+			click(find(usedIn, Ui.Flat.class, new ArrayList<Ui.Flat>()).stream()
+				.filter(b -> "Next".equals(b.getText())).findFirst().orElseThrow(AssertionError::new));
+			assertTrue(texts(usedIn, new ArrayList<>()).stream().anyMatch(t -> t.startsWith("Page 2 of ")));
+
+			panel.open(new GuideData.Ref(false, data.itemForId(4151)));
+			assertTrue(texts(panel, new ArrayList<>()).contains("Abyssal whip"));
+
+			// Back over search results puts them away, showing the page under them.
+			search.setText("goblin");
+			assertTrue(texts(panel, new ArrayList<>()).contains("Results"));
+			click(back);
+			assertEquals("", search.getText());
+			assertTrue(texts(panel, new ArrayList<>()).contains("Abyssal whip"));
+
+			// Back to the bar: its Used in list is open at the page it was left at.
+			click(back);
+			List<String> barText = texts(panel, new ArrayList<>());
+			assertTrue(barText.stream().anyMatch(t -> t.startsWith("Page 2 of ")));
+
+			// Home is a visit of its own: Back returns from it, and it drops what was ahead.
+			click(forward);
+			assertTrue(texts(panel, new ArrayList<>()).contains("Abyssal whip"));
+			click(home);
+			assertTrue(texts(panel, new ArrayList<>()).contains("Field Guide"));
+			assertFalse(home.isEnabled() || forward.isEnabled());
+			search.setText("goblin");
+			assertTrue(home.isEnabled());
+			click(home);
+			assertEquals("", search.getText());
+			assertTrue(texts(panel, new ArrayList<>()).contains("Field Guide"));
+			click(back);
+			assertTrue(texts(panel, new ArrayList<>()).contains("Abyssal whip"));
+			assertTrue(forward.isEnabled());
+		});
 	}
 
 	@Test

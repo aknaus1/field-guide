@@ -6,13 +6,16 @@ import java.awt.Cursor;
 import java.awt.GridLayout;
 import java.awt.Rectangle;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -70,6 +73,12 @@ final class Section<T> extends JPanel
 	private String hint;
 	private boolean alwaysFilter;
 	private IconTextField filter;
+	/** Set while the filter box gets its kept text, which is already the text the current fill applies. */
+	private boolean restoring;
+	/** Whether the rows are still on their way, so the header shows no count yet. */
+	private boolean pending;
+	/** How many drop-downs the section has, which numbers each one's kept choice. */
+	private int combos;
 	private Runnable onOpen;
 	private boolean opened;
 	private int page;
@@ -99,6 +108,8 @@ final class Section<T> extends JPanel
 		if (group != null)
 		{
 			group.sections.add(this);
+			// The same page built again (Back, a setting changed) opens this list at its last page and filter.
+			keep(group.view(group.sections.size() - 1));
 		}
 		summary.setBorder(new EmptyBorder(0, Ui.PAD, Ui.PAD, Ui.PAD));
 		JPanel top = new JPanel(new BorderLayout());
@@ -131,19 +142,55 @@ final class Section<T> extends JPanel
 		return this;
 	}
 
-	/** Drop-downs side by side above the rows; null ones are left out. */
+	/** Changes what the filter box says while empty, such as after a drop-down changed what the rows are. */
+	Section<T> hint(String hint)
+	{
+		this.hint = hint;
+		if (filter != null)
+		{
+			Ui.hint(filter, hint);
+		}
+		return this;
+	}
+
+	/**
+	 * Drop-downs side by side above the rows; null ones are left out. Each drop-down starts at the choice the kept
+	 * view has for it (the same page built again), so add them before listening to them.
+	 */
 	Section<T> controls(JComponent... components)
 	{
 		JPanel line = new JPanel(new GridLayout(1, 0, 4, 0));
 		line.setOpaque(false);
 		for (JComponent component : components)
 		{
+			if (component instanceof JComboBox)
+			{
+				keepChoice((JComboBox<?>) component);
+			}
 			if (component != null)
 			{
 				line.add(component);
 			}
 		}
 		return line.getComponentCount() == 0 ? this : extra(line);
+	}
+
+	/** Starts a drop-down at its kept choice, and keeps each new one. */
+	private void keepChoice(JComboBox<?> combo)
+	{
+		int at = combos++;
+		Integer kept = view == null ? null : view.choices.get(at);
+		if (kept != null && kept < combo.getItemCount())
+		{
+			combo.setSelectedIndex(kept);
+		}
+		combo.addActionListener(e ->
+		{
+			if (view != null)
+			{
+				view.choices.put(at, combo.getSelectedIndex());
+			}
+		});
 	}
 
 	/** Another line above the rows, such as the route links; null is left out. */
@@ -209,6 +256,23 @@ final class Section<T> extends JPanel
 		return this;
 	}
 
+	/**
+	 * For rows that come later (prices still loading): the header shows no count until {@link #loaded}, as a 0 would
+	 * read as an empty list. Takes effect at the next fill.
+	 */
+	Section<T> pending()
+	{
+		pending = true;
+		return this;
+	}
+
+	/** The rows came, so the header counts them again from the next fill, even if there are none. */
+	Section<T> loaded()
+	{
+		pending = false;
+		return this;
+	}
+
 	Section<T> star(boolean members)
 	{
 		Ui.star(title, members);
@@ -259,7 +323,8 @@ final class Section<T> extends JPanel
 		String query = filter == null ? "" : filter.getText().trim().toLowerCase(Locale.ROOT);
 		List<T> shown = query.isEmpty() ? all : all.stream()
 			.filter(row -> text.apply(row).toLowerCase(Locale.ROOT).contains(query)).collect(Collectors.toList());
-		count.setText(query.isEmpty() ? Ui.num(all.size()) : Ui.num(shown.size()) + " of " + Ui.num(all.size()));
+		count.setText(pending ? ""
+			: query.isEmpty() ? Ui.num(all.size()) : Ui.num(shown.size()) + " of " + Ui.num(all.size()));
 		summary.removeAll();
 		if (brief != null)
 		{
@@ -283,11 +348,12 @@ final class Section<T> extends JPanel
 			}
 			if (shown.isEmpty())
 			{
-				rows.add(Ui.empty(query.isEmpty() ? empty : "Nothing here matches \"" + query + "\""));
+				// With no rows at all (still loading), the filter isn't what left it empty.
+				rows.add(Ui.empty(all.isEmpty() || query.isEmpty() ? empty : "Nothing here matches \"" + query + "\""));
 			}
 			controls.setVisible(controls.getComponentCount() > 0);
 			pager.setVisible(pages > 1);
-			at.setText("page " + Math.min(page + 1, pages) + " of " + pages);
+			at.setText("Page " + Math.min(page + 1, pages) + " of " + pages);
 			prev.setEnabled(page > 0);
 			next.setEnabled(page < pages - 1);
 		}
@@ -298,22 +364,38 @@ final class Section<T> extends JPanel
 
 	private void addFilter()
 	{
-		filter = Ui.search(hint, 24, this::firstPage);
+		filter = Ui.search(hint, 24, this::typed);
 		filter.setToolTipText("Filter these rows");
 		if (view != null && !view.filter.isEmpty())
 		{
-			// Typing the kept text turns to the first page; the kept page applies to that same text.
-			int kept = page;
-			filter.setText(view.filter);
-			page = kept;
+			// The fill that added the box applies the kept text at the kept page, so this doesn't fill again.
+			restoring = true;
+			try
+			{
+				filter.setText(view.filter);
+			}
+			finally
+			{
+				restoring = false;
+			}
 		}
 		controls.add(filter);
+	}
+
+	/** The filter text changed: the first page of what matches it. */
+	private void typed()
+	{
+		if (!restoring)
+		{
+			firstPage();
+		}
 	}
 
 	private void turn(int by)
 	{
 		page += by;
 		refill();
+		reveal(false);
 	}
 
 	private boolean isOpen()
@@ -336,12 +418,15 @@ final class Section<T> extends JPanel
 		refill();
 		if (alone)
 		{
-			reveal();
+			reveal(true);
 		}
 	}
 
-	/** Scrolls a section that was just opened to the top of the view, or as much of it as fits. */
-	private void reveal()
+	/**
+	 * Scrolls the section into view from its top, or as much of it as fits: always for one just opened, and for a page
+	 * turned only if its header is above the view, so the new page is seen from its first row.
+	 */
+	private void reveal(boolean always)
 	{
 		SwingUtilities.invokeLater(() ->
 		{
@@ -350,17 +435,34 @@ final class Section<T> extends JPanel
 			{
 				return;
 			}
-			// Opening this section just grew it; lay out first so the bounds are current.
+			// Opening this section or turning its page just resized it; lay out first so the bounds are current.
 			view.validate();
-			scrollRectToVisible(new Rectangle(0, 0, getWidth(), Math.min(getHeight(), view.getHeight())));
+			if (always || SwingUtilities.convertPoint(this, 0, 0, view).y < 0)
+			{
+				scrollRectToVisible(new Rectangle(0, 0, getWidth(), Math.min(getHeight(), view.getHeight())));
+			}
 		});
 	}
 
-	/** A list's page and filter text, kept across the builds of one view. */
+	/** A list's page, filter text and drop-down choices, kept across the builds of one view. */
 	static final class View
 	{
 		int page;
 		String filter = "";
+		/** Each drop-down's chosen index, by its order among the section's drop-downs. */
+		private final Map<Integer, Integer> choices = new HashMap<>();
+
+		View()
+		{
+		}
+
+		/** A copy, so a build being replaced can't change what the next build starts from. */
+		private View(View from)
+		{
+			page = from.page;
+			filter = from.filter;
+			choices.putAll(from.choices);
+		}
 	}
 
 	/** The sections of one page and which of them are open; each opens and closes without touching the others. */
@@ -371,17 +473,28 @@ final class Section<T> extends JPanel
 		private final Set<Integer> open = new HashSet<>();
 		/** The positions on the page of the sections that have had their first fill, so are open or closed by choice. */
 		private final Set<Integer> settled = new HashSet<>();
+		/** Each section's page and filter text, by its position on the page. */
+		private final Map<Integer, View> views = new HashMap<>();
 		/** Whether the top section with more than one row is still to be opened, at its first fill. */
 		private boolean top = true;
 
-		/** For the same page built again (a setting changed): the same sections start open, and the rest closed. */
+		/**
+		 * For the same page built again (Back to it, a setting changed): the same sections start open, the rest
+		 * closed, and each list at the page and filter it was left at.
+		 */
 		Group again()
 		{
 			Group again = new Group();
 			again.open.addAll(open);
 			again.settled.addAll(settled);
+			views.forEach((at, view) -> again.views.put(at, new View(view)));
 			again.top = top;
 			return again;
+		}
+
+		private View view(int at)
+		{
+			return views.computeIfAbsent(at, k -> new View());
 		}
 
 		/**
@@ -418,7 +531,7 @@ final class Section<T> extends JPanel
 			section.refill();
 			if (opening)
 			{
-				section.reveal();
+				section.reveal(true);
 			}
 		}
 	}
