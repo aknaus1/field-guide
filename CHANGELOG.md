@@ -5,10 +5,6 @@ what the Plugin Hub shows.
 
 ## Unreleased
 
-- **Money makers:** a start-page list of ways to make money at GE prices, the most profit per item first, in four
-  modes: shop to GE, GE to high alch, shop to high alch, and making items from GE materials. It follows the Profit
-  settings, and **Hide locked shops** leaves out shops the account can't buy from yet.
-
 ## 0.1.0 (in progress)
 
 First release.
@@ -47,6 +43,9 @@ First release.
   (**Count nature rune**), and the least profit per item worth a line (**Minimum profit**).
 - **Shop pay data:** the bundled data records what each shop pays for the items it buys (including ones it
   doesn't stock), the shops that only buy, and each general store's pay rate.
+- **Money makers:** a start-page list of ways to make money at GE prices, the most profit per item first, in four
+  modes: shop to GE, GE to high alch, shop to high alch, and making items from GE materials. It follows the Profit
+  settings, and **Hide locked shops** leaves out shops the account can't buy from yet.
 - **NPC pages:** a Combat stats card for each version, drawn as level tiles with skill icons, an accuracy and
   strength table by style, defence bars with the lowest in green, a bar for each max hit, and attack styles and
   immunities as chips (its level tiles stay in view when it's closed); locations with spawn counts, drops by drop
