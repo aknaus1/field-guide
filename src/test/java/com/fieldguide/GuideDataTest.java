@@ -58,10 +58,11 @@ public class GuideDataTest
 	@Test
 	public void recordCounts()
 	{
-		assertEquals(16003, data.items.length);
+		assertEquals(16004, data.items.length);
 		assertEquals(7108, data.npcs.length);
-		assertEquals(577, data.shops.length);
+		assertEquals(593, data.shops.length);
 		assertEquals(4835, data.stock.length);
+		assertEquals(4149, data.buys.length);
 		assertEquals(5917, data.recipes.length);
 		assertEquals(40059, data.drops.length);
 		assertEquals(635, data.gather.length);
@@ -118,7 +119,43 @@ public class GuideDataTest
 	{
 		String json = "{\"schema\":2,\"items\":[],\"npcs\":[],\"shops\":[],\"recipes\":[],\"stock\":[],"
 			+ "\"reqs\":[],\"drops\":[]}";
-		assertEquals(0, GuideData.read(GSON, new StringReader(json)).gather.length);
+		GuideData data = GuideData.read(GSON, new StringReader(json));
+		assertEquals(0, data.gather.length);
+		assertEquals(0, data.buys.length);
+	}
+
+	private int shop(String name)
+	{
+		for (int i = 0; i < data.shops.length; i++)
+		{
+			if (data.shops[i].name.equals(name))
+			{
+				return i;
+			}
+		}
+		throw new AssertionError("no shop " + name);
+	}
+
+	private GuideData.Buy buy(String shop, int id)
+	{
+		int s = shop(shop);
+		return Arrays.stream(data.buys).filter(b -> b.shop == s && b.item == item(id)).findFirst()
+			.orElseThrow(() -> new AssertionError(shop + " doesn't buy " + id));
+	}
+
+	@Test
+	public void shopsSayWhatTheyPay()
+	{
+		// Grum buys ruby rings (1641) it doesn't stock, and Lunderwin buys cabbages (1965) and sells nothing.
+		GuideData.Buy ring = buy("Grum's Gold Exchange.", 1641);
+		assertEquals(1417, ring.pay);
+		assertEquals("Coins", data.items[ring.currency].name);
+		assertEquals(20, ring.delta, 0.0);
+		assertEquals(100, buy("Lunderwin", 1965).pay);
+		assertEquals(0, data.shopStock[shop("Lunderwin")].length);
+		// A general store buys anything at 40% of its value, 3% less per one it holds; a specialty shop doesn't.
+		assertArrayEquals(new int[]{400, 30}, data.shops[shop("Lumbridge General Store")].gen);
+		assertNull(data.shops[shop("Bob's Brilliant Axes.")].gen);
 	}
 
 	@Test
@@ -138,6 +175,10 @@ public class GuideDataTest
 			for (JsonElement row : root.getAsJsonArray("stock"))
 			{
 				assertEquals(row.toString(), 8, row.getAsJsonArray().size());
+			}
+			for (JsonElement row : root.getAsJsonArray("buys"))
+			{
+				assertEquals(row.toString(), 5, row.getAsJsonArray().size());
 			}
 		}
 	}

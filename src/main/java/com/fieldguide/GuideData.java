@@ -276,6 +276,11 @@ final class GuideData
 		Place[] places;
 		/** Requirements (indexes into {@link #reqs}) that opening the shop needs, all of them; empty when none. */
 		int[] req;
+		/**
+		 * For a general store, which buys any tradeable item: [rate, delta], what it pays per mille of an item's
+		 * value and how far that falls, per mille of value, per item it holds. Null for other shops.
+		 */
+		int[] gen;
 	}
 
 	static final class Place
@@ -423,6 +428,21 @@ final class GuideData
 		int[][] offers;
 	}
 
+	/**
+	 * One row a shop buys: [shop, item, pay, currency, delta]. What it pays at its default stock, which may be 0;
+	 * an item the shop won't buy has no row.
+	 */
+	static final class Buy
+	{
+		int shop;
+		int item;
+		int pay;
+		/** An item index (Coins, Tokkul, ...). */
+		int currency;
+		/** How far the pay falls per item the shop holds, per mille of the item's value; 0 when the Wiki gives none. */
+		double delta;
+	}
+
 	/** One drop row: [npc, item, qtyLow, qtyHigh, rarityText, rarity, rolls, flags, notes, version]. */
 	static final class Drop
 	{
@@ -445,6 +465,7 @@ final class GuideData
 	final Npc[] npcs;
 	final Shop[] shops;
 	final Stock[] stock;
+	final Buy[] buys;
 	final Req[] reqs;
 	final Recipe[] recipes;
 	final Drop[] drops;
@@ -470,14 +491,15 @@ final class GuideData
 	private final String[] itemKeys;
 	private final String[] npcKeys;
 
-	private GuideData(String generated, Item[] items, Npc[] npcs, Shop[] shops, Stock[] stock, Req[] reqs,
-		Recipe[] recipes, Drop[] drops, Gather[] gather)
+	private GuideData(String generated, Item[] items, Npc[] npcs, Shop[] shops, Stock[] stock, Buy[] buys,
+		Req[] reqs, Recipe[] recipes, Drop[] drops, Gather[] gather)
 	{
 		this.generated = generated;
 		this.items = items;
 		this.npcs = npcs;
 		this.shops = shops;
 		this.stock = stock;
+		this.buys = buys;
 		this.reqs = reqs;
 		this.recipes = recipes;
 		this.drops = drops;
@@ -729,6 +751,7 @@ final class GuideData
 			Recipe[] recipes = null;
 			Gather[] gather = null;
 			List<Stock> stock = null;
+			List<Buy> buys = null;
 			Req[] reqs = null;
 			List<Drop> drops = null;
 			r.beginObject();
@@ -757,6 +780,9 @@ final class GuideData
 					case "stock":
 						stock = rows(r, 8, GuideData::stockRow);
 						break;
+					case "buys":
+						buys = rows(r, 5, GuideData::buyRow);
+						break;
 					case "reqs":
 						reqs = gson.fromJson(r, Req[].class);
 						break;
@@ -780,13 +806,14 @@ final class GuideData
 			{
 				throw new IOException("Bundled Wiki data is incomplete");
 			}
-			// An older snapshot without gathering methods reads as having none.
+			// An older snapshot without gathering methods or buy rows reads as having none.
 			for (Shop shop : shops)
 			{
 				shop.req = shop.req == null ? new int[0] : shop.req;
 			}
-			return new GuideData(generated, items, npcs, shops, stock.toArray(new Stock[0]), reqs, recipes,
-				drops.toArray(new Drop[0]), gather == null ? new Gather[0] : gather);
+			return new GuideData(generated, items, npcs, shops, stock.toArray(new Stock[0]),
+				buys == null ? new Buy[0] : buys.toArray(new Buy[0]), reqs, recipes, drops.toArray(new Drop[0]),
+				gather == null ? new Gather[0] : gather);
 		}
 		catch (RuntimeException e)
 		{
@@ -839,6 +866,17 @@ final class GuideData
 		r.endArray();
 		s.offers = offers.toArray(new int[0][]);
 		return s;
+	}
+
+	private static Buy buyRow(JsonReader r) throws IOException
+	{
+		Buy b = new Buy();
+		b.shop = r.nextInt();
+		b.item = r.nextInt();
+		b.pay = r.nextInt();
+		b.currency = r.nextInt();
+		b.delta = r.nextDouble();
+		return b;
 	}
 
 	private static Drop dropRow(JsonReader r) throws IOException

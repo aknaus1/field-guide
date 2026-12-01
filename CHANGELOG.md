@@ -5,6 +5,9 @@ what the Plugin Hub shows.
 
 ## Unreleased
 
+- **Shop pay data:** the bundled data records what each shop pays for the items it buys (including ones it
+  doesn't stock), the shops that only buy, and each general store's pay rate.
+
 ## 0.1.0 (in progress)
 
 First release.

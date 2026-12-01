@@ -377,8 +377,8 @@ class SnapshotShapeTest(unittest.TestCase):
 
     def test_meets_the_contract(self):
         self.assertEqual([], wiki_data.check(self.snapshot))
-        self.assertEqual(["schema", "generated", "source", "items", "npcs", "shops", "stock", "reqs", "recipes",
-                          "drops", "gather"], list(self.snapshot))
+        self.assertEqual(["schema", "generated", "source", "items", "npcs", "shops", "stock", "buys", "reqs",
+                          "recipes", "drops", "gather"], list(self.snapshot))
         self.assertEqual([], self.snapshot["gather"])  # the base fixture's one skill info row is Agility
         self.assertEqual(2, self.snapshot["schema"])
 
@@ -455,6 +455,51 @@ class SnapshotShapeTest(unittest.TestCase):
             self.assertEqual(count, dropped[reason], reason)
         self.assertEqual(1, sum(c for r, c in dropped.items() if r.startswith("other game mode")))
         self.assertEqual(1, sum(c for r, c in dropped.items() if r.startswith("not sold")))
+
+    def test_buys_keep_what_shops_pay(self):
+        raw = fixture()
+        pays = {("Rune scimitar", ""): "10240", ("Herb tea mix (guam)", ""): "0",
+                ("Mystery thing", "(post-quest)"): "30"}
+        for row in raw["storeline"]:
+            row["store_buy_price"] = pays.get((row["sold_item"], row["store_notes"]), "N/A")
+            if row["sold_item"] == "Runite bar" and row["store_stock"] == "0":
+                row["store_buy_price"] = "2000"  # stocks none by default, but still buys
+        silk = {**raw["storeline"][0], "page_name": "Silk merchant", "page_name_sub": "Silk merchant",
+                "sold_by": "Silk merchant", "store_sell_price": "10000000000", "store_stock": "N/A",
+                "store_buy_price": "60"}
+        raw["storeline"].append(silk)
+        raw["categories-sellers"]["Lumbridge General Store"] = ["General stores"]
+        snapshot, stats = wiki_data.build(raw, "2026-11-24T12:00:00Z")
+        self.assertEqual([], wiki_data.check(snapshot))
+        items, shops = snapshot["items"], snapshot["shops"]
+        coins = next(i for i, item in enumerate(items) if item["n"] == "Coins")
+        buys = {(shops[r[0]]["n"], items[r[1]]["n"]): r[2:] for r in snapshot["buys"]}
+        # 0 is a price the shop pays; "N/A" is no row; a currency that isn't an item is left out.
+        self.assertEqual({("Lumbridge General Store", "Rune scimitar"): [10240, coins, 10],
+                          ("Lumbridge General Store", "Herb tea mix"): [0, coins, 10],
+                          ("Lumbridge General Store", "Runite bar"): [2000, coins, 10],
+                          ("Silk merchant", "Rune scimitar"): [60, coins, 10],
+                          ("Trading Post", "Rune scimitar"): [10240, coins, 10]}, buys)
+        self.assertEqual(1, stats.dropped["buys"]["paid in a currency that isn't an item"])
+        # A shop that only buys is still a shop, with no stock rows.
+        silk_index = [s["n"] for s in shops].index("Silk merchant")
+        self.assertNotIn(silk_index, [r[0] for r in snapshot["stock"]])
+        # Lumbridge pays 40% of value (10,240 for a 25,600 scimitar), 1% less per one it holds.
+        self.assertEqual([400, 10], shops[0]["gen"])
+        self.assertNotIn("gen", shops[[s["n"] for s in shops].index("Silk merchant")])
+
+    def test_general_rate_prefers_what_the_store_pays(self):
+        class Items:
+            records = [{"val": 30000}, {"val": 500}]
+        stats = wiki_data.Stats()
+
+        def row(item, pay, multiplier="50", delta="30"):
+            return {"item": item, "pay": pay, "currency": "Coins", "row": {"store_delta": delta},
+                    "info": {"Store buy multiplier": multiplier}}
+        # The multiplier says 5%, but a 30,000 dagger fetches 3,000: 10% is kept. The cheap item is too coarse.
+        self.assertEqual([100, 30], wiki_data.general_rate("Rasolo", [row(0, 3000), row(1, 25)], Items, stats))
+        self.assertEqual([50, 30], wiki_data.general_rate("Rasolo", [row(1, 25)], Items, stats))
+        self.assertIsNone(wiki_data.general_rate("Nobody", [], Items, stats))
 
     def test_shop_rules_set_shop_and_row_requirements(self):
         rules = {"Lumbridge General Store": {
