@@ -325,6 +325,27 @@ final class Access
 		}
 	}
 
+	/**
+	 * Selling to a shop for {@code pay}: only the shop's own requirements apply, as a stock row's are about buying.
+	 * Locked or unknown, the reason says what is missing.
+	 */
+	Offer selling(GuideData data, int shop, int pay, int currency)
+	{
+		List<String> missing = new ArrayList<>();
+		boolean unsure = false;
+		for (int req : data.shops[shop].req)
+		{
+			Boolean answer = meets(data, req);
+			if (!Boolean.TRUE.equals(answer))
+			{
+				missing.add(missing(data, req));
+				unsure |= answer == null;
+			}
+		}
+		return missing.isEmpty() ? new Offer(Status.OPEN, pay, currency, null, false)
+			: new Offer(unsure ? Status.UNKNOWN : Status.LOCKED, pay, currency, String.join("; ", missing), false);
+	}
+
 	/** The row's offer for this player. */
 	Offer offer(GuideData data, Stock stock)
 	{

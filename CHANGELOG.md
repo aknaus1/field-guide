@@ -5,6 +5,9 @@ what the Plugin Hub shows.
 
 ## Unreleased
 
+- **Money makers** gains GE to shop and Shop to shop: buy on the GE or from one shop, sell to the shop that pays
+  the most (general stores pay their share of any tradeable item's value), and how many in a row still pay.
+
 ## 0.1.0 (in progress)
 
 First release.

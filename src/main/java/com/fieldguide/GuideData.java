@@ -479,6 +479,8 @@ final class GuideData
 	final int[][] npcDrops;
 	final int[][] npcShops;
 	final int[][] shopStock;
+	/** Per item, the buy rows of the shops that pay for it. */
+	final int[][] itemBuys;
 	/** Per item, the gather rows that yield it. */
 	final int[][] itemGathering;
 	/** Per npc, the gather rows where it is the source. */
@@ -507,6 +509,7 @@ final class GuideData
 
 		itemStock = index(items.length, stock.length, (row, keys) -> keys.accept(stock[row].item));
 		shopStock = index(shops.length, stock.length, (row, keys) -> keys.accept(stock[row].shop));
+		itemBuys = index(items.length, buys.length, (row, keys) -> keys.accept(buys[row].item));
 		itemMadeBy = index(items.length, recipes.length, (row, keys) -> keys.accept(recipes[row].outputItem()));
 		itemUsedIn = index(items.length, recipes.length, (row, keys) ->
 		{

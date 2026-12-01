@@ -26,7 +26,9 @@ final class MoneyMakers
 		SHOP_GE("Shop to GE", "Buy from a shop, sell on the GE"),
 		GE_ALCH("GE to high alch", "Buy on the GE, cast High Alchemy"),
 		SHOP_ALCH("Shop to high alch", "Buy from a shop, cast High Alchemy"),
-		RECIPES("Make and sell", "Buy materials, make it, sell on the GE");
+		RECIPES("Make and sell", "Buy materials, make it, sell on the GE"),
+		GE_SHOP("GE to shop", "Buy on the GE, sell to a shop"),
+		SHOP_SHOP("Shop to shop", "Buy from one shop, sell to another");
 
 		final String label;
 		final String tip;
@@ -73,6 +75,13 @@ final class MoneyMakers
 			case GE_ALCH:
 				items = IntStream.range(0, data.items.length).filter(i -> alchable(data.items[i]));
 				break;
+			case GE_SHOP:
+				items = IntStream.range(0, data.items.length).filter(i -> Margin.priceable(data.items[i]));
+				break;
+			case SHOP_SHOP:
+				// Shop prices only, but the list still waits on one price like the rest.
+				items = IntStream.empty();
+				break;
 			case RECIPES:
 				items = Arrays.stream(data.recipes).flatMapToInt(r -> IntStream.concat(IntStream.of(r.outputItem()),
 					Arrays.stream(r.materials).mapToInt(m -> (int) m[0])));
@@ -101,6 +110,12 @@ final class MoneyMakers
 				break;
 			case RECIPES:
 				recipes(data, price, settings, deals);
+				break;
+			case GE_SHOP:
+				geShop(data, price, settings, new Selling(data, access, hideLocked), deals);
+				break;
+			case SHOP_SHOP:
+				shopShop(data, settings, access, new Selling(data, access, hideLocked), hideLocked, deals);
 				break;
 			default:
 				shops(data, mode, price, settings, rune, access, hideLocked, deals);
@@ -171,6 +186,82 @@ final class MoneyMakers
 					false));
 			}
 		}
+	}
+
+	/** "Grum's Gold Exchange. pays 1,417", saying when it is a general store's share of the value. */
+	private static String sold(GuideData data, Selling.Sale sale)
+	{
+		int[] gen = data.shops[sale.shop].gen;
+		return data.shops[sale.shop].name + " pays " + Ui.num(sale.pay)
+			+ (gen != null ? " (a general store: " + Ui.qty(gen[0] / 10.0) + "% of the value)" : "");
+	}
+
+	private static void geShop(GuideData data, IntToLongFunction price, Profit settings, Selling selling,
+		List<Deal> deals)
+	{
+		Set<Integer> seen = new HashSet<>();
+		for (int i = 0; i < data.items.length; i++)
+		{
+			Item item = data.items[i];
+			long ge = Margin.priceable(item) && seen.add(item.iconId()) ? price.applyAsLong(i) : 0;
+			List<Selling.Sale> sales = ge > 0 ? selling.sales(i) : List.of();
+			if (sales.isEmpty() || sales.get(0).pay - ge < settings.min)
+			{
+				continue;
+			}
+			// Bought on the GE, so no tax; each one sold lowers what the shop pays.
+			Selling.Sale sale = sales.get(0);
+			int units = Selling.units(k -> Selling.payAt(sale.pay, item.value, sale.delta, k) - ge, Selling.ENDLESS,
+				settings.min);
+			deals.add(new Deal(i, sale.pay - ge, Ui.num(ge) + ARROW + Ui.num(sale.pay) + " · "
+				+ data.shops[sale.shop].name, "Buys for " + Ui.num(ge) + " on the GE; " + sold(data, sale) + "; "
+				+ Selling.unitsText(units, "sold") + needs(sale.offer), sale.locked()));
+		}
+	}
+
+	private static void shopShop(GuideData data, Profit settings, Access access, Selling selling, boolean hideLocked,
+		List<Deal> deals)
+	{
+		for (int i = 0; i < data.items.length; i++)
+		{
+			// The cheapest coin price any shop sells it to this player for.
+			Stock cheapest = null;
+			Access.Offer buy = null;
+			for (int row : data.itemStock[i])
+			{
+				Stock stock = data.stock[row];
+				Access.Offer offer = access.offer(data, stock);
+				boolean coins = offer.currency >= 0 && "Coins".equals(data.items[offer.currency].name);
+				if (coins && offer.price > 0 && !(hideLocked && offer.status == Access.Status.LOCKED)
+					&& (buy == null || offer.price < buy.price))
+				{
+					cheapest = stock;
+					buy = offer;
+				}
+			}
+			Stock from = cheapest;
+			Selling.Sale sale = from == null ? null : selling.sales(i).stream().filter(s -> s.shop != from.shop)
+				.findFirst().orElse(null);
+			if (sale == null || sale.pay - buy.price < settings.min)
+			{
+				continue;
+			}
+			Item item = data.items[i];
+			int price = buy.price;
+			int units = Selling.units(k -> Selling.payAt(sale.pay, item.value, sale.delta, k)
+				- Flip.unitPrice(price, item.value == null ? 0 : item.value, from.delta, k),
+				from.stock == GuideData.INFINITE ? Selling.ENDLESS : Math.max(0, from.stock), settings.min);
+			String shop = data.shops[from.shop].name;
+			// Both shops, the line's point, fill it; the prices are in the tooltip.
+			deals.add(new Deal(i, sale.pay - price, shop + ARROW + data.shops[sale.shop].name, "Costs " + Ui.num(price) + " at " + shop + "; " + sold(data, sale)
+				+ "; " + Selling.unitsText(units, "bought and sold") + needs(buy) + needs(sale.offer),
+				buy.status == Access.Status.LOCKED || sale.locked()));
+		}
+	}
+
+	private static String needs(Access.Offer offer)
+	{
+		return offer.status == Access.Status.LOCKED ? ". Needs " + offer.reason : "";
 	}
 
 	private static void recipes(GuideData data, IntToLongFunction price, Profit settings, List<Deal> deals)

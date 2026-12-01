@@ -32,8 +32,9 @@ Every item and NPC name on a page opens its own page. The arrows beside the sear
 - **NPC pages:** combat stats for each version (levels, bonuses, defences, max hits, weakness, Slayer level and
   immunities), locations with spawn counts, drops by table and the shop the NPC runs.
 - **Money makers** on the start page list ways to turn coins into more at GE prices, the most profit per item first:
-  buying from shops to sell on the GE, buying on the GE or from shops to high alch, and making items from GE
-  materials. Hover a row for where its numbers come from; click it to open the item.
+  buying from shops to sell on the GE, buying on the GE or from shops to high alch, making items from GE
+  materials, and selling to the shop that pays the most (general stores included), bought on the GE or from
+  another shop. Hover a row for where its numbers come from; click it to open the item.
 - **Bookmarks and recent lookups** on the start page. Bookmark any page with the ribbon in its header.
 - **Right-click Lookup** on items in your inventory, bank, worn equipment, shops and on the ground, and on NPCs.
 - **Knows your account:** quests, levels and diaries are read while logged in and remembered, so shop prices and
