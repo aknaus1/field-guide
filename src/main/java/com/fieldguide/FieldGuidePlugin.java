@@ -94,6 +94,9 @@ public class FieldGuidePlugin extends Plugin
 	static final String SHOP_ACCESS = "shopAccess";
 	private static final String PROGRESS_KEY = "progress";
 	private static final String BEST_GEAR_SETUP = "Best Gear Setup";
+	/** Settings whose change builds the shown page again. */
+	private static final Set<String> REFRESH_KEYS = Set.of("dimMembers", "pageSize", "recipeProfit", "flipProfit",
+		"alchProfit", "geTax", "natureRune", "minProfit");
 
 	private final Routing routing = new Routing();
 	private volatile GuideData data;
@@ -516,9 +519,7 @@ public class FieldGuidePlugin extends Plugin
 	@Subscribe
 	public void onConfigChanged(ConfigChanged event)
 	{
-		if (FieldGuideConfig.GROUP.equals(event.getGroup())
-			&& ("dimMembers".equals(event.getKey()) || "pageSize".equals(event.getKey())
-			|| "recipeProfit".equals(event.getKey())))
+		if (FieldGuideConfig.GROUP.equals(event.getGroup()) && REFRESH_KEYS.contains(event.getKey()))
 		{
 			refreshPanel();
 		}
@@ -633,6 +634,24 @@ public class FieldGuidePlugin extends Plugin
 		public boolean recipeProfit()
 		{
 			return config.recipeProfit();
+		}
+
+		@Override
+		public boolean flipProfit()
+		{
+			return config.flipProfit();
+		}
+
+		@Override
+		public boolean alchProfit()
+		{
+			return config.alchProfit();
+		}
+
+		@Override
+		public Profit profit()
+		{
+			return new Profit(config.geTax(), config.natureRune(), config.minProfit());
 		}
 
 		@Override

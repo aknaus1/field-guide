@@ -164,21 +164,22 @@ final class ItemUses
 	}
 
 	/**
-	 * The high alch line when alching beats selling at the GE price ({@code ge}), after the Nature rune the spell uses
-	 * up when its price is known; null otherwise, as the header already shows both values. A price of 0 is one
-	 * RuneLite doesn't know.
+	 * The high alch line when alching beats selling at the GE price ({@code ge}) by the settings' minimum, against the
+	 * sale after GE tax and paying for the Nature rune the spell uses up, when the settings count them and its price
+	 * is known; null otherwise, as the header already shows both values. A price of 0 is one RuneLite doesn't know.
 	 */
-	static Use alchProfit(int highAlch, long ge, long nature)
+	static Use alchProfit(int highAlch, long ge, long nature, Profit settings)
 	{
-		long gain = highAlch - ge - Math.max(0, nature);
-		if (ge <= 0 || gain <= 0)
+		long rune = settings.nature ? Math.max(0, nature) : 0;
+		long gain = highAlch - settings.sale(ge) - rune;
+		if (ge <= 0 || gain < settings.min)
 		{
 			return null;
 		}
 		return new Use("High alch", ": " + Ui.num(gain) + " gp more than selling on the GE"
-			+ (nature > 0 ? ", after a nature rune" : " (nature rune not counted)"), "High alch " + Ui.num(highAlch)
-			+ " gp, GE price " + Ui.num(ge) + " gp" + (nature > 0 ? ", nature rune " + Ui.num(nature) + " gp" : "")
-			+ ", from RuneLite's Grand Exchange prices, before GE tax");
+			+ (rune > 0 ? ", after a nature rune" : " (nature rune not counted)"), "High alch " + Ui.num(highAlch)
+			+ " gp, GE price " + Ui.num(ge) + " gp" + (rune > 0 ? ", nature rune " + Ui.num(rune) + " gp" : "")
+			+ ", from RuneLite's Grand Exchange prices, " + settings.taxNote());
 	}
 
 	/** The Nature rune that High Level Alchemy uses up: the record on its own Wiki page; -1 if the data has none. */

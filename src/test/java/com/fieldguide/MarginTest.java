@@ -20,6 +20,8 @@ public class MarginTest
 	/** Prices by item record; anything else has none. */
 	private static final Map<Integer, Long> PRICES = new HashMap<>();
 	private static final List<Integer> ASKED = new ArrayList<>();
+	/** The cases below are worked before GE tax; {@link #theOutputSellsAfterTaxByDefault} has the tax. */
+	private static final Profit UNTAXED = new Profit(false, true, 1);
 
 	@BeforeClass
 	public static void load() throws IOException
@@ -54,7 +56,7 @@ public class MarginTest
 		{
 			ASKED.add(i);
 			return PRICES.getOrDefault(i, 0L);
-		});
+		}, UNTAXED);
 	}
 
 	private static List<String> facts(int recipe)
@@ -72,6 +74,15 @@ public class MarginTest
 		assertEquals(List.of("Cost 250", "Profit +110", "1.8 gp/xp"), facts(0));
 		assertEquals(Margin.PROFIT, margin(0).facts().get("Profit +110"));
 		assertEquals("No xp, no gp/xp", List.of("Cost 100", "Profit +20"), facts(1));
+	}
+
+	@Test
+	public void theOutputSellsAfterTaxByDefault()
+	{
+		// Three potions at 120 gp each bring 118 each after the 2% tax, rounded down per item.
+		Margin m = Margin.of(data, data.recipes[0], i -> PRICES.getOrDefault(i, 0L), Profit.DEFAULT);
+		assertEquals(354, m.value);
+		assertEquals(List.of("Cost 250", "Profit +104", "1.7 gp/xp"), new ArrayList<>(m.facts().keySet()));
 	}
 
 	@Test
