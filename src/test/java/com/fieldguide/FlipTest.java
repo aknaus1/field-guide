@@ -12,10 +12,10 @@ public class FlipTest
 	@Test
 	public void theTaxIsTwoPercentRoundedDownAndCapped()
 	{
-		assertEquals(49, Flip.afterTax(49));
-		assertEquals(49, Flip.afterTax(50));
-		assertEquals(98, Flip.afterTax(100));
-		assertEquals(10_000_000_000L - 5_000_000, Flip.afterTax(10_000_000_000L));
+		assertEquals(49, Profit.afterTax(49));
+		assertEquals(49, Profit.afterTax(50));
+		assertEquals(98, Profit.afterTax(100));
+		assertEquals(10_000_000_000L - 5_000_000, Profit.afterTax(10_000_000_000L));
 	}
 
 	@Test
@@ -35,14 +35,14 @@ public class FlipTest
 	public void itBuysWhileAUnitStillSellsForMoreAfterTax()
 	{
 		// Sells for 210, 206 after tax: units cost 200, 204, 208.
-		Flip flip = Flip.of(200, 200, 3, 20, 210);
+		Flip flip = Flip.of(200, 200, 3, 20, 210, Profit.DEFAULT);
 		assertEquals(2, flip.bought);
 		assertEquals(1, flip.left);
 		assertEquals(6 + 2, flip.profit);
 		assertEquals("Flip: buy down to 1 left, +8 gp", flip.text());
 		assertTrue(flip.tip(210, 20), flip.tip(210, 20).contains("raises the price by 2% of the item's value"));
 
-		Flip all = Flip.of(200, 200, 3, 10, 210);
+		Flip all = Flip.of(200, 200, 3, 10, 210, Profit.DEFAULT);
 		assertEquals(0, all.left);
 		assertEquals("Flip: buy all 3, +12 gp", all.text());
 	}
@@ -50,23 +50,23 @@ public class FlipTest
 	@Test
 	public void noProfitOrUnknownPricesGiveNothing()
 	{
-		assertNull(Flip.of(200, 200, 3, 20, 204));
-		assertNull(Flip.of(200, 200, 3, 20, 0));
-		assertNull(Flip.of(200, 200, GuideData.UNKNOWN, 20, 1000));
-		assertNull(Flip.of(200, 200, 0, 20, 1000));
+		assertNull(Flip.of(200, 200, 3, 20, 204, Profit.DEFAULT));
+		assertNull(Flip.of(200, 200, 3, 20, 0, Profit.DEFAULT));
+		assertNull(Flip.of(200, 200, GuideData.UNKNOWN, 20, 1000, Profit.DEFAULT));
+		assertNull(Flip.of(200, 200, 0, 20, 1000, Profit.DEFAULT));
 	}
 
 	@Test
 	public void endlessStockOrAnUnknownRiseOnlyGivesTheFirstUnit()
 	{
-		Flip endless = Flip.of(200, 200, GuideData.INFINITE, 20, 1000);
+		Flip endless = Flip.of(200, 200, GuideData.INFINITE, 20, 1000, Profit.DEFAULT);
 		assertTrue(endless.endless);
 		assertEquals("Flip: +780 gp each, never runs out", endless.text());
 
-		Flip unknown = Flip.of(200, 200, 50, 0, 1000);
+		Flip unknown = Flip.of(200, 200, 50, 0, 1000, Profit.DEFAULT);
 		assertTrue(unknown.unknownRise);
 		assertFalse(unknown.endless);
 		assertEquals("Flip: +780 gp on the first", unknown.text());
-		assertTrue(Flip.of(200, null, 50, 20, 1000).unknownRise);
+		assertTrue(Flip.of(200, null, 50, 20, 1000, Profit.DEFAULT).unknownRise);
 	}
 }
