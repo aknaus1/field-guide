@@ -53,7 +53,9 @@ final class Section<T> extends JPanel
 	/** The rows after drop-downs and sorting; must not query anything, as it runs for closed sections too. */
 	private final Supplier<List<T>> source;
 	private final Function<T, JComponent> build;
-	private final String empty;
+	private String empty;
+	/** Where a list built again for the same view was left, or null. */
+	private View view;
 	private final JLabel chevron = new JLabel();
 	private final JLabel title;
 	private final JLabel count = Ui.label("", Ui.DIM, true);
@@ -178,6 +180,21 @@ final class Section<T> extends JPanel
 		return this;
 	}
 
+	/** What the section says when it has no rows, from now on. */
+	Section<T> empty(String text)
+	{
+		empty = text;
+		return this;
+	}
+
+	/** For a list built again (Back to the start page): it opens at the page and filter {@code view} last had. */
+	Section<T> keep(View view)
+	{
+		this.view = view;
+		page = view.page;
+		return this;
+	}
+
 	/** Adds a short view of each row, such as a monster's level tiles, shown under the header open or closed. */
 	Section<T> brief(Function<T, JComponent> brief)
 	{
@@ -235,6 +252,10 @@ final class Section<T> extends JPanel
 		{
 			addFilter();
 		}
+		if (view != null && filter != null)
+		{
+			view.filter = filter.getText();
+		}
 		String query = filter == null ? "" : filter.getText().trim().toLowerCase(Locale.ROOT);
 		List<T> shown = query.isEmpty() ? all : all.stream()
 			.filter(row -> text.apply(row).toLowerCase(Locale.ROOT).contains(query)).collect(Collectors.toList());
@@ -249,7 +270,12 @@ final class Section<T> extends JPanel
 		if (open)
 		{
 			int pages = Math.max(1, (shown.size() + pageSize - 1) / pageSize);
-			page = Math.max(0, Math.min(page, pages - 1));
+			// No rows yet (still loading) keeps the page: the rows may come back.
+			page = shown.isEmpty() ? page : Math.max(0, Math.min(page, pages - 1));
+			if (view != null)
+			{
+				view.page = page;
+			}
 			rows.removeAll();
 			for (int i = page * pageSize; i < Math.min(shown.size(), (page + 1) * pageSize); i++)
 			{
@@ -261,7 +287,7 @@ final class Section<T> extends JPanel
 			}
 			controls.setVisible(controls.getComponentCount() > 0);
 			pager.setVisible(pages > 1);
-			at.setText("page " + (page + 1) + " of " + pages);
+			at.setText("page " + Math.min(page + 1, pages) + " of " + pages);
 			prev.setEnabled(page > 0);
 			next.setEnabled(page < pages - 1);
 		}
@@ -274,6 +300,13 @@ final class Section<T> extends JPanel
 	{
 		filter = Ui.search(hint, 24, this::firstPage);
 		filter.setToolTipText("Filter these rows");
+		if (view != null && !view.filter.isEmpty())
+		{
+			// Typing the kept text turns to the first page; the kept page applies to that same text.
+			int kept = page;
+			filter.setText(view.filter);
+			page = kept;
+		}
 		controls.add(filter);
 	}
 
@@ -321,6 +354,13 @@ final class Section<T> extends JPanel
 			view.validate();
 			scrollRectToVisible(new Rectangle(0, 0, getWidth(), Math.min(getHeight(), view.getHeight())));
 		});
+	}
+
+	/** A list's page and filter text, kept across the builds of one view. */
+	static final class View
+	{
+		int page;
+		String filter = "";
 	}
 
 	/** The sections of one page and which of them are open; each opens and closes without touching the others. */

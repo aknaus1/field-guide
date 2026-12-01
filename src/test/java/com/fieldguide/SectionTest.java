@@ -151,6 +151,36 @@ public class SectionTest
 		});
 	}
 
+	@Test
+	public void aKeptViewComesBackAtItsPageAndFilter() throws Exception
+	{
+		SwingUtilities.invokeAndWait(() ->
+		{
+			List<String> rows = new ArrayList<>();
+			for (int i = 1; i <= 12; i++)
+			{
+				rows.add("r" + i);
+			}
+			List<String> loading = new ArrayList<>();
+			Section.View view = new Section.View();
+			view.page = 2;
+			// Still loading, it keeps the page; once the rows come, it shows that page.
+			Section<String> list = new Section<>("Money makers", null, 5, () -> loading, JLabel::new, "Loading")
+				.filter(r -> r, true, "Filter").keep(view).refill();
+			assertTrue(texts(list).stream().anyMatch(t -> t.contains("Loading")));
+			loading.addAll(rows);
+			list.empty("None").refill();
+			assertTrue(texts(list).containsAll(List.of("r11", "r12", "page 3 of 3")));
+			assertEquals(2, view.page);
+			// Built again with a filter typed earlier, it filters the same way.
+			view.filter = "r1";
+			view.page = 0;
+			Section<String> again = new Section<>("Money makers", null, 5, () -> rows, JLabel::new, "None")
+				.filter(r -> r, true, "Filter").keep(view).refill();
+			assertTrue(labels(again).containsAll(List.of("4 of 12", "r1", "r10", "r11", "r12")));
+		});
+	}
+
 	private static Section<String> section(String title, Section.Group group, List<String> rows, String empty)
 	{
 		return new Section<>(title, group, 5, () -> rows, JLabel::new, empty);

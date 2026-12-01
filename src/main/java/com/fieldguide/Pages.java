@@ -98,6 +98,36 @@ final class Pages
 			return true;
 		}
 
+		/** Whether Money makers leaves out shops that turn the player away. */
+		default boolean hideLocked()
+		{
+			return false;
+		}
+
+		/**
+		 * Calls back on the EDT, once, with the GE prices of these game ids (each listed once; 0 for none), by id. The
+		 * plugin asks for them all in one go; this default asks one at a time.
+		 */
+		default void gePrices(int[] ids, Consumer<Map<Integer, Long>> prices)
+		{
+			Map<Integer, Long> got = new HashMap<>();
+			if (ids.length == 0)
+			{
+				prices.accept(got);
+			}
+			for (int id : ids)
+			{
+				gePrice(id, price ->
+				{
+					got.put(id, price);
+					if (got.size() == ids.length)
+					{
+						prices.accept(got);
+					}
+				});
+			}
+		}
+
 		/** The settings profit figures follow: GE tax, nature runes, the least profit shown. */
 		default Profit profit()
 		{
@@ -116,6 +146,9 @@ final class Pages
 	static final String UNKNOWN_REGION = "Unknown";
 	private static final String[] COMBAT_TYPES = {"Stab", "Slash", "Crush", "Magic", "Ranged"};
 	private static final String DOT = " · ";
+	private static final String LOADING = "Loading prices…";
+	/** The Money makers section's title, which the start page also uses to keep it closed. */
+	static final String MONEY_MAKERS = "Money makers";
 
 	private final GuideData data;
 	private final ItemManager itemManager;
@@ -129,6 +162,10 @@ final class Pages
 	private Ref shown;
 	/** GE prices by game id that recipe and shop stock rows got on this page, so rows built again fill at once. */
 	private final Map<Integer, Long> gePrices = new HashMap<>();
+	/** Money makers: the mode last picked, where its list was left, and the GE prices it got, by game id. */
+	private int moneyMode;
+	private final Section.View moneyView = new Section.View();
+	private final Map<Integer, Long> moneyPrices = new HashMap<>();
 	/** The skills (as {@link Access#skillKey}) whose levels the shown page has checked, so other level-ups leave it be. */
 	private final Set<String> checked = new HashSet<>();
 
@@ -1355,6 +1392,70 @@ final class Pages
 		}
 		return Ui.row(Ui.itemIcon(itemManager, data.items[stock.item].iconId()), center, null)
 			.fade(fade(shop.members | members)).click(() -> open.accept(new Ref(false, stock.item)));
+	}
+
+	// Money makers
+
+	/**
+	 * The start page's Money makers list: a drop-down of ways to make money, then each way the picked one makes a
+	 * profit, best per item first, once the GE prices it needs come in. {@code closed} keeps whether it is open.
+	 */
+	JComponent moneyMakers(Set<String> closed)
+	{
+		MoneyMakers.Mode[] modes = MoneyMakers.Mode.values();
+		JComboBox<String> pick = Ui.combo("What to buy, and where to sell it",
+			Arrays.stream(modes).map(m -> m.label).toArray(String[]::new));
+		pick.setSelectedIndex(moneyMode);
+		JLabel about = Ui.label(modes[moneyMode].tip, Ui.DIM, true);
+		List<MoneyMakers.Deal> deals = new ArrayList<>();
+		Section<MoneyMakers.Deal> section = new Section<>(MONEY_MAKERS, null, context.rowsPerPage(), () -> deals,
+			this::deal, LOADING)
+			.filter(d -> data.items[d.item].label() + " " + d.where, true, "Filter items or shops")
+			.controls(pick).extra(about).remember(closed).keep(moneyView);
+		Runnable load = () ->
+		{
+			MoneyMakers.Mode mode = modes[pick.getSelectedIndex()];
+			context.gePrices(MoneyMakers.priced(data, mode), prices ->
+			{
+				moneyPrices.putAll(prices);
+				// Answered after another mode was picked: that one's prices are on their way.
+				if (mode != modes[pick.getSelectedIndex()])
+				{
+					return;
+				}
+				Profit settings = context.profit();
+				deals.clear();
+				deals.addAll(MoneyMakers.deals(data, mode, i -> moneyPrices.getOrDefault(data.items[i].iconId(), 0L),
+					settings, context.access(), context.hideLocked()));
+				section.empty("Nothing makes " + (settings.min > 1 ? Ui.num(settings.min) + " gp" : "a profit")
+					+ " this way at today's prices").refill();
+			});
+		};
+		pick.addActionListener(e ->
+		{
+			moneyMode = pick.getSelectedIndex();
+			about.setText(modes[moneyMode].tip);
+			deals.clear();
+			section.empty(LOADING).firstPage();
+			load.run();
+		});
+		return section.onOpen(load).refill();
+	}
+
+	/** A Money makers row: the item, where to buy and sell it, and the profit on one. A click opens the item. */
+	private JComponent deal(MoneyMakers.Deal deal)
+	{
+		Item item = data.items[deal.item];
+		JLabel where = Ui.label(deal.where, deal.locked ? Ui.MUTED : Ui.DIM, true);
+		JLabel gain = Ui.label("+" + Ui.num(deal.each), Margin.PROFIT, true);
+		where.setToolTipText(deal.tip);
+		gain.setToolTipText(deal.tip);
+		// The profit shares the name's line, so where to buy and sell has the row's whole width.
+		JPanel center = Ui.list(2);
+		center.add(Ui.line(star(Ui.label(item.label(), Color.WHITE, false), item.members), gain));
+		center.add(where);
+		return Ui.row(Ui.itemIcon(itemManager, item.iconId()), center, null).fade(fade(item.members))
+			.click(() -> open.accept(new Ref(false, deal.item)));
 	}
 
 	// Routing

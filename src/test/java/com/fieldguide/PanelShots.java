@@ -312,6 +312,16 @@ public class PanelShots
 			shot(panel, "24-start-bookmarks", report);
 			close(panel, "Bookmarks");
 			shot(panel, "27-start-bookmarks-closed", report);
+			// Money makers, at made-up prices, in each mode.
+			close(panel, "Recent");
+			open(panel, Pages.MONEY_MAKERS);
+			JComboBox<?> mode = find(panel, JComboBox.class).get(0);
+			for (int m = 0; m < mode.getItemCount(); m++)
+			{
+				mode.setSelectedIndex(m);
+				shot(panel, (28 + m) + "-money-makers-" + MoneyMakers.Mode.values()[m].name().toLowerCase(Locale.ROOT)
+					.replace('_', '-'), report);
+			}
 		});
 		Files.write(OUT.resolve("layout-bookmarks.txt"), report.toString().getBytes(StandardCharsets.UTF_8));
 	}

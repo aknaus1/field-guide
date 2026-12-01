@@ -51,6 +51,8 @@ final class FieldGuidePanel extends PluginPanel
 	FieldGuidePanel(ItemManager itemManager, Routing.Router router, Pages.Context context)
 	{
 		super(false);
+		// Money makers starts closed: opening it is what asks for its prices.
+		closedOnStart.add(Pages.MONEY_MAKERS);
 		this.itemManager = itemManager;
 		this.router = router;
 		this.context = context;
@@ -234,7 +236,10 @@ final class FieldGuidePanel extends PluginPanel
 		return Ui.row(icon, center, null).click(() -> open(hit));
 	}
 
-	/** The start page: what the panel does and how old its data is, then the bookmarked and recent pages. */
+	/**
+	 * The start page: what the panel does and how old its data is, the bookmarked and recent pages, then Money
+	 * makers.
+	 */
 	private JComponent start()
 	{
 		JPanel start = Ui.list(4);
@@ -267,6 +272,7 @@ final class FieldGuidePanel extends PluginPanel
 			start.add(new Section<>("Recent", null, Bookmarks.MAX_RECENT, () -> recent, this::result, "")
 				.extra(Ui.line(Ui.label("The last pages you opened", Ui.DIM, true), clear)).remember(closedOnStart).refill());
 		}
+		start.add(pages.moneyMakers(closedOnStart));
 		return start;
 	}
 

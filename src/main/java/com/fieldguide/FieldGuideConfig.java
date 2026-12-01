@@ -202,11 +202,23 @@ public interface FieldGuideConfig extends Config
 		return true;
 	}
 
+	@ConfigItem(
+		keyName = "hideLocked",
+		name = "Hide locked shops",
+		description = "Leave shops your account can't buy from yet out of Money makers",
+		section = profitSection,
+		position = 26
+	)
+	default boolean hideLocked()
+	{
+		return false;
+	}
+
 	@Range(min = 1)
 	@ConfigItem(
 		keyName = "minProfit",
 		name = "Minimum profit",
-		description = "The least gp per item a flip or alch line shows; flips stop buying below it",
+		description = "The least gp per item a flip, alch or Money makers line shows; flips stop buying below it",
 		section = profitSection,
 		position = 27
 	)
