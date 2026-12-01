@@ -126,6 +126,50 @@ public class MoneyMakersTest
 	}
 
 	@Test
+	public void geToShopSellsToTheBestPayer()
+	{
+		// Conara's Jewels pays 1,417 for a ruby ring; a general store pays 60% of a rune scimitar's 25,600.
+		Map<Integer, Long> prices = Map.of(1641, 1000L, 1333, 9000L);
+		List<Deal> all = deals(Mode.GE_SHOP, prices, Profit.DEFAULT, Access.NONE, false);
+		Deal ring = of(all, 1641).get(0);
+		assertEquals(417, ring.each);
+		assertEquals("1,000 → 1,417 · Conara's Jewels", ring.where);
+		Deal scimitar = of(all, 1333).get(0);
+		assertEquals(15360 - 9000, scimitar.each);
+		assertTrue(scimitar.tip, scimitar.tip.contains("(a general store: 60% of the value)"));
+		// Each one sold lowers the pay, so only so many make the minimum.
+		assertTrue(ring.tip, ring.tip.contains(" sold in a row each make the minimum"));
+		assertBestFirst(all);
+	}
+
+	@Test
+	public void shopToShopNeedsNoGePrices()
+	{
+		assertEquals(1, MoneyMakers.priced(data, Mode.SHOP_SHOP).length);
+		List<Deal> all = deals(Mode.SHOP_SHOP, Map.of(), Profit.DEFAULT, Access.NONE, false);
+		Deal ring = of(all, 1641).get(0);
+		assertEquals(405, ring.each);
+		assertEquals("Irksol → Conara's Jewels", ring.where);
+		assertTrue(ring.tip, ring.tip.startsWith("Costs 1,012 at Irksol; Conara's Jewels pays 1,417; "));
+		// Lunderwin only buys, and pays 100 for a cabbage a grocer sells for 1.
+		assertTrue(of(all, 1965).get(0).where.endsWith(" → Lunderwin"));
+		assertBestFirst(all);
+		assertTrue(deals(Mode.SHOP_SHOP, Map.of(), new Profit(true, true, 406), Access.NONE, false).isEmpty());
+	}
+
+	@Test
+	public void hidingLockedShopsLeavesOutSalesToThem()
+	{
+		// Known progress with nothing done: every shop with a requirement is locked.
+		Access none = Access.load("q=;s=;v=");
+		Map<Integer, Long> prices = Map.of(1641, 1000L, 1333, 9000L);
+		List<Deal> shown = deals(Mode.GE_SHOP, prices, Profit.DEFAULT, none, false);
+		List<Deal> hidden = deals(Mode.GE_SHOP, prices, Profit.DEFAULT, none, true);
+		assertTrue(hidden.stream().noneMatch(d -> d.locked));
+		assertTrue(shown.size() >= hidden.size());
+	}
+
+	@Test
 	public void recipesSellTheOutputAfterTax()
 	{
 		// Ranarr potion (unf) 9,000 and snape grass 300 make a prayer potion(3) worth 12,000, 11,760 after tax.

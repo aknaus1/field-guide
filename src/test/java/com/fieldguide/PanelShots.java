@@ -319,7 +319,7 @@ public class PanelShots
 			for (int m = 0; m < mode.getItemCount(); m++)
 			{
 				mode.setSelectedIndex(m);
-				shot(panel, (28 + m) + "-money-makers-" + MoneyMakers.Mode.values()[m].name().toLowerCase(Locale.ROOT)
+				shot(panel, (50 + m) + "-money-makers-" + MoneyMakers.Mode.values()[m].name().toLowerCase(Locale.ROOT)
 					.replace('_', '-'), report);
 			}
 		});
