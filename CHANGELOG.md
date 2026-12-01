@@ -5,10 +5,6 @@ what the Plugin Hub shows.
 
 ## Unreleased
 
-- **Profit settings:** the **Profit** section turns the flip, high alch and recipe profit lines on or off, and
-  sets whether they count the 2% GE tax on what sells there (**Include GE tax**) and the nature rune an alch uses
-  (**Count nature rune**), and the least profit per item worth a line (**Minimum profit**).
-
 ## 0.1.0 (in progress)
 
 First release.
@@ -42,6 +38,9 @@ First release.
 - **Store flips:** Shops rows in coins, on item pages and shopkeepers' pages, show how far to buy the stock down
   and still profit selling on the GE after its 2% tax ("Flip: buy down to 7 left, +2,340 gp"), from the Wiki's
   per-unit price rise.
+- **Profit settings:** the **Profit** section turns the flip, high alch and recipe profit lines on or off, and
+  sets whether they count the 2% GE tax on what sells there (**Include GE tax**) and the nature rune an alch uses
+  (**Count nature rune**), and the least profit per item worth a line (**Minimum profit**).
 - **NPC pages:** a Combat stats card for each version, drawn as level tiles with skill icons, an accuracy and
   strength table by style, defence bars with the lowest in green, a bar for each max hit, and attack styles and
   immunities as chips (its level tiles stay in view when it's closed); locations with spawn counts, drops by drop
