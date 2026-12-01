@@ -238,10 +238,11 @@ public class PanelShots
 
 			context.members = true;
 			panel.open(new GuideData.Ref(false, data.itemForId(2347)));
-			// Shops narrowed by region; one section is open at a time.
+			// Shops narrowed by region and sorted by travel time; one section is open at a time.
 			open(panel, "Shops");
 			JComboBox<?> region = find(panel, JComboBox.class).get(1);
 			region.setSelectedIndex(1);
+			find(panel, JComboBox.class).get(0).setSelectedIndex(1);
 			shot(panel, "09-hammer-filtered", report);
 			find(open(panel, "Used in"), IconTextField.class).get(0).setText("arrow");
 			shot(panel, "12-hammer-used-in-filtered", report);

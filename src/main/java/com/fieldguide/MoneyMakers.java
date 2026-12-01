@@ -10,6 +10,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.IntToLongFunction;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
@@ -23,20 +24,23 @@ final class MoneyMakers
 
 	enum Mode
 	{
-		SHOP_GE("Shop to GE", "Buy from a shop, sell on the GE"),
-		GE_ALCH("GE to high alch", "Buy on the GE, cast High Alchemy"),
-		SHOP_ALCH("Shop to high alch", "Buy from a shop, cast High Alchemy"),
-		RECIPES("Make and sell", "Buy materials, make it, sell on the GE"),
-		GE_SHOP("GE to shop", "Buy on the GE, sell to a shop"),
-		SHOP_SHOP("Shop to shop", "Buy from one shop, sell to another");
+		SHOP_GE("Shop to GE", "Buy from a shop, sell on the GE", true),
+		GE_ALCH("GE to high alch", "Buy on the GE, cast High Level Alchemy", false),
+		SHOP_ALCH("Shop to high alch", "Buy from a shop, cast High Level Alchemy", true),
+		RECIPES("Make and sell", "Buy materials, make it, sell on the GE", false),
+		GE_SHOP("GE to shop", "Buy on the GE, sell to a shop", true),
+		SHOP_SHOP("Shop to shop", "Buy from one shop, sell to another", true);
 
 		final String label;
 		final String tip;
+		/** Whether its rows name a shop, so the filter can match one. */
+		final boolean shops;
 
-		Mode(String label, String tip)
+		Mode(String label, String tip, boolean shops)
 		{
 			this.label = label;
 			this.tip = tip;
+			this.shops = shops;
 		}
 	}
 
@@ -47,16 +51,22 @@ final class MoneyMakers
 		final long each;
 		final String where;
 		final String tip;
-		/** Whether the shop doesn't sell to this player yet. */
+		/** Whether a shop on the way doesn't trade with this player yet. */
 		final boolean locked;
+		/** What the player needs first, such as "Lunar Diplomacy"; null when nothing is locked. */
+		final String needs;
+		/** The shops {@link #where} names, in the order it names them, by index in the snapshot's shops. */
+		final int[] shops;
 
-		Deal(int item, long each, String where, String tip, boolean locked)
+		Deal(int item, long each, String where, String tip, String needs, int... shops)
 		{
 			this.item = item;
 			this.each = each;
 			this.where = where;
 			this.tip = tip;
-			this.locked = locked;
+			this.needs = needs;
+			this.locked = needs != null;
+			this.shops = shops;
 		}
 	}
 
@@ -165,7 +175,7 @@ final class MoneyMakers
 			String tip = "Costs " + Ui.num(offer.price) + " at " + shop + "; " + sale + "; "
 				+ flip.text().substring("Flip: ".length()) + (locked ? ". Needs " + offer.reason : "");
 			deals.add(new Deal(stock.item, flip.each, shop + " · " + Ui.num(offer.price) + ARROW
-				+ Ui.num(alch ? item.highAlch : ge), tip, locked));
+				+ Ui.num(alch ? item.highAlch : ge), tip, reason(offer), stock.shop));
 		}
 	}
 
@@ -183,7 +193,7 @@ final class MoneyMakers
 				deals.add(new Deal(i, each, "GE " + Ui.num(ge) + ARROW + "alch " + Ui.num(item.highAlch),
 					"Buys for " + Ui.num(ge) + " on the GE and alchs for " + Ui.num(item.highAlch) + rune(rune)
 						+ (item.buyLimit != null ? "; the GE sells " + Ui.num(item.buyLimit) + " per 4 hours" : ""),
-					false));
+					null));
 			}
 		}
 	}
@@ -213,9 +223,10 @@ final class MoneyMakers
 			Selling.Sale sale = sales.get(0);
 			int units = Selling.units(k -> Selling.payAt(sale.pay, item.value, sale.delta, k) - ge, Selling.ENDLESS,
 				settings.min);
-			deals.add(new Deal(i, sale.pay - ge, Ui.num(ge) + ARROW + Ui.num(sale.pay) + " · "
-				+ data.shops[sale.shop].name, "Buys for " + Ui.num(ge) + " on the GE; " + sold(data, sale) + "; "
-				+ Selling.unitsText(units, "sold") + needs(sale.offer), sale.locked()));
+			// The shop first, as in Shop to GE, so a cut line loses the tail of a price, not where to go.
+			deals.add(new Deal(i, sale.pay - ge, data.shops[sale.shop].name + " · " + Ui.num(ge) + ARROW
+				+ Ui.num(sale.pay), "Buys for " + Ui.num(ge) + " on the GE; " + sold(data, sale) + "; "
+				+ Selling.unitsText(units, "sold") + needs(sale.offer), reason(sale.offer), sale.shop));
 		}
 	}
 
@@ -255,8 +266,16 @@ final class MoneyMakers
 			// Both shops, the line's point, fill it; the prices are in the tooltip.
 			deals.add(new Deal(i, sale.pay - price, shop + ARROW + data.shops[sale.shop].name, "Costs " + Ui.num(price) + " at " + shop + "; " + sold(data, sale)
 				+ "; " + Selling.unitsText(units, "bought and sold") + needs(buy) + needs(sale.offer),
-				buy.status == Access.Status.LOCKED || sale.locked()));
+				reason(buy, sale.offer), from.shop, sale.shop));
 		}
+	}
+
+	/** What the locked ones of {@code offers} need, joined; null when none is locked. */
+	private static String reason(Access.Offer... offers)
+	{
+		String joined = Arrays.stream(offers).filter(o -> o.status == Access.Status.LOCKED).map(o -> o.reason)
+			.distinct().collect(Collectors.joining("; "));
+		return joined.isEmpty() ? null : joined;
 	}
 
 	private static String needs(Access.Offer offer)
@@ -282,7 +301,7 @@ final class MoneyMakers
 			String level = skill == null ? "" : skill[0] + " " + ((Number) skill[1]).intValue() + " · ";
 			deals.add(new Deal(recipe.outputItem(), each, level + Ui.num(margin.cost) + ARROW + Ui.num(margin.value),
 				"One make: the materials cost " + Ui.num(margin.cost) + " on the GE and the output sells for "
-					+ Ui.num(margin.value) + ", " + settings.taxNote() + "; tools aren't used up", false));
+					+ Ui.num(margin.value) + ", " + settings.taxNote() + "; tools aren't used up", null));
 		}
 	}
 }

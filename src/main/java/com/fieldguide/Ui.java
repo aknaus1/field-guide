@@ -32,6 +32,7 @@ import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
+import javax.swing.JViewport;
 import javax.swing.SwingUtilities;
 import javax.swing.ToolTipManager;
 import javax.swing.border.AbstractBorder;
@@ -61,6 +62,9 @@ final class Ui
 	static final int WIDTH = PluginPanel.PANEL_WIDTH + PluginPanel.SCROLLBAR_WIDTH - 7 - 6;
 	/** A card's padding inside its outline. */
 	static final int PAD = 3;
+	/** Tooltips longer than this many characters wrap at {@link #TIP_WIDTH} pixels. */
+	private static final int TIP_CHARS = 48;
+	private static final int TIP_WIDTH = 220;
 	/** The width of a row inside a card: the page, less the card's outline (2px at the left, for its strip) and padding. */
 	static final int INNER = WIDTH - 3 - 2 * PAD;
 	static final Color ACCENT = ColorScheme.BRAND_ORANGE;
@@ -73,6 +77,8 @@ final class Ui
 	static final Color CARD = new Color(0x323232);
 	static final Color CARD_OUTLINE = new Color(0x424242);
 	static final Color OUTLINE = new Color(0x3E3E3E);
+	/** A loss or a penalty, the soft red that matches {@link Margin#PROFIT}'s green. */
+	static final Color LOSS = new Color(0xD99080);
 	static final Icon STAR = new ImageIcon(drawStar());
 	/** The members star after the text of a label whose icon is taken. */
 	private static final Border TRAILING_STAR = new AbstractBorder()
@@ -94,6 +100,7 @@ final class Ui
 	static final Icon CLOSED = chevron(0, DIM);
 	static final Icon BACK = chevron(2, ACCENT);
 	static final Icon FORWARD = chevron(0, ACCENT);
+	static final Icon HOME = house(ACCENT);
 	static final Icon ROUTE = routeIcon(DIM);
 	static final Icon ROUTE_LIT = routeIcon(ACCENT);
 	static final Icon BOOKMARK = ribbon(false);
@@ -132,8 +139,19 @@ final class Ui
 	/** A label whose text wraps at {@code width} pixels; {@code html} is already escaped. */
 	static JLabel wrapped(String html, Color color, int width)
 	{
+		return label(wrap(html, width), color, true);
+	}
+
+	/** Plain text as a label's HTML that wraps at {@code width} pixels, for a wrapped label's new text. */
+	static String wrappedText(String text, int width)
+	{
+		return wrap(esc(text), width);
+	}
+
+	private static String wrap(String html, int width)
+	{
 		// Swing's HTML counts a CSS pixel as 1.3 screen pixels.
-		return label("<html><div style='width:" + width * 10 / 13 + "px'>" + html + "</div></html>", color, true);
+		return "<html><div style='width:" + width * 10 / 13 + "px'>" + html + "</div></html>";
 	}
 
 	/** Text that opens something: it turns orange under the mouse. */
@@ -236,10 +254,12 @@ final class Ui
 		private void look()
 		{
 			boolean live = isEnabled();
+			// An icon alone (the top bar's arrows) needs less room either side than text does.
+			int side = getText().isEmpty() ? 4 : 6;
 			setBackground(!live ? ColorScheme.DARK_GRAY_COLOR : down ? new Color(0x2C2C2C) : over ? CARD_OUTLINE
 				: new Color(0x363636));
 			setBorder(new CompoundBorder(new LineBorder(!live ? OUTLINE : new Color(over ? 0x5C5C5C : 0x4A4A4A)),
-				new EmptyBorder(3, 6, 3, 6)));
+				new EmptyBorder(3, side, 3, side)));
 			setCursor(Cursor.getPredefinedCursor(live ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR));
 		}
 	}
@@ -445,7 +465,7 @@ final class Ui
 	/** A bonus's colour: zero is muted and a penalty red, so the ones that matter stand out. */
 	static Color tint(String value, Color color)
 	{
-		return value.startsWith("-") ? new Color(0xD0665E)
+		return value.startsWith("-") ? LOSS
 			: value.equals("+0") || value.equals("+0%") ? MUTED : color;
 	}
 
@@ -571,10 +591,10 @@ final class Ui
 		search.setHoverBackgroundColor(ColorScheme.DARK_GRAY_HOVER_COLOR);
 		search.setBorder(new LineBorder(OUTLINE));
 		search.getDocument().addDocumentListener(onChange(change));
+		hint(search, hint);
 		JTextField input = textField(search);
 		if (input != null)
 		{
-			input.putClientProperty("JTextField.placeholderText", hint);
 			input.addFocusListener(new FocusAdapter()
 			{
 				@Override
@@ -591,6 +611,17 @@ final class Ui
 			});
 		}
 		return search;
+	}
+
+	/** What a search box shows while it is empty. */
+	static void hint(IconTextField search, String hint)
+	{
+		JTextField input = textField(search);
+		if (input != null)
+		{
+			input.putClientProperty("JTextField.placeholderText", hint);
+			input.repaint();
+		}
 	}
 
 	/** The text field inside a search box. */
@@ -691,7 +722,10 @@ final class Ui
 		return blank;
 	}
 
-	/** A label that shows its full text as a tooltip when it is cut short. */
+	/**
+	 * A label that shows its full text as a tooltip when it is cut short; otherwise, with no tip of its own, the tip of
+	 * what it sits in (a section header's, a faded row's), which the label would else hide.
+	 */
 	private static final class Text extends JLabel
 	{
 		Text(String text)
@@ -705,7 +739,16 @@ final class Ui
 		{
 			String tip = super.getToolTipText(e);
 			// The UI's size, as a capped label has a smaller preferred size set.
-			return tip == null && getUI().getPreferredSize(this).width > getWidth() ? getText() : tip;
+			if (tip == null && getUI().getPreferredSize(this).width > getWidth())
+			{
+				return getText();
+			}
+			for (Container parent = getParent(); tip == null && parent instanceof JComponent
+				&& !(parent instanceof JViewport); parent = parent.getParent())
+			{
+				tip = ((JComponent) parent).getToolTipText();
+			}
+			return tip;
 		}
 	}
 
@@ -728,6 +771,38 @@ final class Ui
 				int[] across = direction == 0 ? new int[]{3, 7, 3} : direction == 2 ? new int[]{6, 2, 6} : new int[]{1, 5, 9};
 				int[] down = direction == 1 ? new int[]{3, 7, 3} : new int[]{1, 5, 9};
 				g2.drawPolyline(across, down, 3);
+				g2.dispose();
+			}
+
+			@Override
+			public int getIconWidth()
+			{
+				return 10;
+			}
+
+			@Override
+			public int getIconHeight()
+			{
+				return 10;
+			}
+		};
+	}
+
+	/** A small house, for the start page; muted while its component is disabled. */
+	private static Icon house(Color color)
+	{
+		return new Icon()
+		{
+			@Override
+			public void paintIcon(Component c, Graphics g, int x, int y)
+			{
+				Graphics2D g2 = (Graphics2D) g.create();
+				g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+				g2.setStroke(new BasicStroke(1.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+				g2.setColor(c.isEnabled() ? color : MUTED);
+				g2.translate(x, y);
+				g2.drawPolyline(new int[]{1, 5, 9}, new int[]{5, 1, 5}, 3);
+				g2.drawPolyline(new int[]{2, 2, 8, 8}, new int[]{4, 9, 9, 4}, 4);
 				g2.dispose();
 			}
 
@@ -835,6 +910,12 @@ final class Ui
 		g.drawLine(11, 9, 13, 9);
 		g.dispose();
 		return img;
+	}
+
+	/** A tooltip that wraps instead of spreading across the game: long text goes in a narrow HTML block. */
+	static String tip(String text)
+	{
+		return text == null || text.length() <= TIP_CHARS ? text : wrappedText(text, TIP_WIDTH);
 	}
 
 	static String esc(String text)

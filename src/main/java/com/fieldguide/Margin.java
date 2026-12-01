@@ -17,7 +17,7 @@ import java.util.function.IntToLongFunction;
 final class Margin
 {
 	static final Color PROFIT = new Color(0x8CC28C);
-	static final Color LOSS = new Color(0xD99080);
+	static final Color LOSS = Ui.LOSS;
 
 	/** What the materials cost, or -1 when one has no price. */
 	final long cost;
@@ -84,34 +84,41 @@ final class Margin
 	}
 
 	/**
-	 * The row's price facts and their colours (null for the line's own): "Cost 1,234", then "Profit +210" or
-	 * "Loss -50" and "3.2 gp/xp" (what each xp earns, negative when it costs); "Value 900" when only the output has a
-	 * price; and what has none ("No GE prices" when nothing has).
+	 * The row's price facts and their colours (null for the line's own): "Cost 1,234 gp", then "Profit +210 gp" or
+	 * "Loss -50 gp" and "3.2 gp/xp" (what each xp earns, negative when it costs); "Value 900 gp" when only the output has a
+	 * price; and what has none ("No GE prices" when nothing has, "No GE price for this item" when only the output,
+	 * which the row is named for, has none).
 	 */
 	Map<String, Color> facts()
 	{
 		Map<String, Color> facts = new LinkedHashMap<>();
 		if (cost >= 0)
 		{
-			facts.put("Cost " + Ui.num(cost), null);
+			facts.put("Cost " + Ui.num(cost) + " gp", null);
 		}
 		if (cost >= 0 && value >= 0)
 		{
 			long profit = value - cost;
-			facts.put(profit >= 0 ? "Profit +" + Ui.num(profit) : "Loss -" + Ui.num(-profit), profit >= 0 ? PROFIT : LOSS);
+			facts.put((profit >= 0 ? "Profit +" + Ui.num(profit) : "Loss -" + Ui.num(-profit)) + " gp",
+				profit >= 0 ? PROFIT : LOSS);
 			if (xp > 0)
 			{
 				double per = Math.round(profit / xp * 10) / 10.0;
-				facts.put(String.format(Locale.ROOT, Math.abs(per) < 10 ? "%.1f gp/xp" : "%,.0f gp/xp", per), null);
+				facts.put(String.format(Locale.ROOT, Math.abs(per) < 10 ? "%.1f gp/xp" : "%,.0f gp/xp", per),
+					per < 0 ? LOSS : null);
 			}
 		}
 		else if (value >= 0)
 		{
-			facts.put("Value " + Ui.num(value), null);
+			facts.put("Value " + Ui.num(value) + " gp", null);
 		}
 		if (none)
 		{
 			facts.put("No GE prices", Ui.MUTED);
+		}
+		else if (unpriced.size() == 1 && value < 0)
+		{
+			facts.put("No GE price for this item", Ui.MUTED);
 		}
 		else if (!unpriced.isEmpty())
 		{

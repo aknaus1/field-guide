@@ -77,6 +77,34 @@ public class UiTest
 		});
 	}
 
+	@Test
+	public void aLabelWithoutItsOwnTipShowsTheTipOfWhatItSitsIn() throws Exception
+	{
+		SwingUtilities.invokeAndWait(() ->
+		{
+			JPanel row = new JPanel();
+			row.setToolTipText("Members only");
+			JPanel center = new JPanel();
+			row.add(center);
+			JLabel name = Ui.label("Rune scimitar", Ui.TEXT, true);
+			center.add(name);
+			MouseEvent over = new MouseEvent(name, MouseEvent.MOUSE_MOVED, 0, 0, 2, 2, 0, false);
+
+			name.setSize(name.getPreferredSize().width + 10, 16);
+			assertEquals("Members only", name.getToolTipText(over));
+			// Cut short, it shows its own full text first.
+			name.setSize(20, 16);
+			assertEquals("Rune scimitar", name.getToolTipText(over));
+			// And a tip of its own wins over both.
+			name.setToolTipText("Own tip");
+			assertEquals("Own tip", name.getToolTipText(over));
+
+			JLabel alone = Ui.label("Bronze bar", Ui.TEXT, true);
+			alone.setSize(alone.getPreferredSize().width + 10, 16);
+			assertNull(alone.getToolTipText(new MouseEvent(alone, MouseEvent.MOUSE_MOVED, 0, 0, 2, 2, 0, false)));
+		});
+	}
+
 	private static void click(Component target)
 	{
 		target.dispatchEvent(new MouseEvent(target, MouseEvent.MOUSE_CLICKED, 0, 0, 5, 5, 1, false, MouseEvent.BUTTON1));

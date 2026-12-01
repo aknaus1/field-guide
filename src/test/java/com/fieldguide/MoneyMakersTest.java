@@ -91,7 +91,8 @@ public class MoneyMakersTest
 		int id = data.items[locked.item].iconId();
 		Map<Integer, Long> prices = Map.of(id, none.offer(data, locked).price * 10L);
 		List<Deal> shown = of(deals(Mode.SHOP_GE, prices, Profit.DEFAULT, none, false), id);
-		assertTrue(shown.stream().anyMatch(d -> d.locked && d.tip.contains("Needs ")));
+		assertTrue(shown.stream().anyMatch(d -> d.locked && d.tip.contains("Needs ") && d.needs != null
+			&& !d.needs.isEmpty()));
 		assertTrue(of(deals(Mode.SHOP_GE, prices, Profit.DEFAULT, none, true), id).stream().noneMatch(d -> d.locked));
 	}
 
@@ -133,12 +134,12 @@ public class MoneyMakersTest
 		List<Deal> all = deals(Mode.GE_SHOP, prices, Profit.DEFAULT, Access.NONE, false);
 		Deal ring = of(all, 1641).get(0);
 		assertEquals(417, ring.each);
-		assertEquals("1,000 → 1,417 · Conara's Jewels", ring.where);
+		assertEquals("Conara's Jewels · 1,000 → 1,417", ring.where);
 		Deal scimitar = of(all, 1333).get(0);
 		assertEquals(15360 - 9000, scimitar.each);
 		assertTrue(scimitar.tip, scimitar.tip.contains("(a general store: 60% of the value)"));
 		// Each one sold lowers the pay, so only so many make the minimum.
-		assertTrue(ring.tip, ring.tip.contains(" sold in a row each make the minimum"));
+		assertTrue(ring.tip, ring.tip.contains(" sold in a row each make at least the minimum profit"));
 		assertBestFirst(all);
 	}
 

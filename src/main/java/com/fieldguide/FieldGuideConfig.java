@@ -99,7 +99,7 @@ public interface FieldGuideConfig extends Config
 
 	@ConfigItem(
 		keyName = "dimMembers",
-		name = "Dim members content",
+		name = "Fade members content",
 		description = "On a free-to-play account, fade members-only shops, recipes, locations and drops",
 		section = displaySection,
 		position = 11
@@ -112,7 +112,7 @@ public interface FieldGuideConfig extends Config
 	@Range(min = 5, max = 50)
 	@ConfigItem(
 		keyName = "pageSize",
-		name = "Page size",
+		name = "Rows per page",
 		description = "How many rows a section shows on one page (5 by default)",
 		section = displaySection,
 		position = 12
@@ -136,7 +136,7 @@ public interface FieldGuideConfig extends Config
 
 	@ConfigSection(
 		name = "Profit",
-		description = "Which profit lines pages show, and how they count Grand Exchange tax and runes",
+		description = "Which profit lines pages show, and how they count GE tax and the nature rune",
 		position = 20
 	)
 	String profitSection = "profit";
@@ -156,7 +156,7 @@ public interface FieldGuideConfig extends Config
 	@ConfigItem(
 		keyName = "alchProfit",
 		name = "Show alch profit",
-		description = "In an item's Uses, show when high alching it beats selling it on the GE",
+		description = "In an item's Uses, show when casting High Level Alchemy on it beats selling it on the GE",
 		section = profitSection,
 		position = 22
 	)
@@ -168,7 +168,7 @@ public interface FieldGuideConfig extends Config
 	@ConfigItem(
 		keyName = "recipeProfit",
 		name = "Show recipe profit",
-		description = "On recipe rows, show what one make costs and earns at Grand Exchange prices",
+		description = "On recipe rows, show what one make costs and earns at GE prices",
 		section = profitSection,
 		position = 23
 	)
@@ -180,7 +180,7 @@ public interface FieldGuideConfig extends Config
 	@ConfigItem(
 		keyName = "geTax",
 		name = "Include GE tax",
-		description = "Count the 2% Grand Exchange tax on what selling there brings (flips, alchs against selling, "
+		description = "Count the 2% GE tax on what selling there brings (flips, alchs against selling, "
 			+ "recipe output)",
 		section = profitSection,
 		position = 24
@@ -192,8 +192,8 @@ public interface FieldGuideConfig extends Config
 
 	@ConfigItem(
 		keyName = "natureRune",
-		name = "Count nature rune",
-		description = "Take the nature rune that High Level Alchemy uses up off alch profits",
+		name = "Include nature rune cost",
+		description = "Take the cost of the nature rune that High Level Alchemy uses up off alch profits",
 		section = profitSection,
 		position = 25
 	)
@@ -204,8 +204,8 @@ public interface FieldGuideConfig extends Config
 
 	@ConfigItem(
 		keyName = "hideLocked",
-		name = "Hide locked shops",
-		description = "Leave shops your account can't buy from yet out of Money makers",
+		name = "Hide locked shops in Money makers",
+		description = "Leave out shops your account can't trade with yet",
 		section = profitSection,
 		position = 26
 	)
@@ -218,7 +218,8 @@ public interface FieldGuideConfig extends Config
 	@ConfigItem(
 		keyName = "minProfit",
 		name = "Minimum profit",
-		description = "The least gp per item a flip, alch or Money makers line shows; flips stop buying below it",
+		description = "Hide flips, alchs and Money makers rows that make less than this many gp per item; flips"
+			+ " stop buying once an item would make less",
 		section = profitSection,
 		position = 27
 	)

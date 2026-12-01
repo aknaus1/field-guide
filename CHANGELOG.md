@@ -22,8 +22,8 @@ First release.
   that take it as currency. Worn items near the top of their slot show their rank there, and high alch shows when
   it beats selling on the GE after tax. Items with nothing to add have no Uses section.
 - **Recipe profit:** Made by and Used in rows show what one make costs and earns at GE prices, selling the
-  output after GE tax ("Cost 9,300 · Profit +2,460 · 28 gp/xp"), and name the parts with no GE price. Turn off
-  with **Show recipe profit**.
+  output after GE tax ("Cost 9,300 gp · Profit +2,460 gp · 28 gp/xp"), and name the parts with no GE price. Turn
+  off with **Show recipe profit**.
 - **Level checks:** recipe and gathering rows say which levels the account still needs ("Needs 72 Herblore
   (boostable)"), and recipe lists can show **Only levels I have** (real levels; boosts and quests aren't counted).
   A level that isn't known is never shown as missing.
@@ -40,22 +40,26 @@ First release.
   per-unit price rise.
 - **Profit settings:** the **Profit** section turns the flip, high alch and recipe profit lines on or off, and
   sets whether they count the 2% GE tax on what sells there (**Include GE tax**) and the nature rune an alch uses
-  (**Count nature rune**), and the least profit per item worth a line (**Minimum profit**).
+  (**Include nature rune cost**), and the least profit per item worth a line (**Minimum profit**).
 - **Shop pay data:** the bundled data records what each shop pays for the items it buys (including ones it
   doesn't stock), the shops that only buy, and each general store's pay rate.
 - **Money makers:** a start-page list of ways to make money at GE prices, the most profit per item first, in six
   modes: shop to GE, GE to high alch, shop to high alch, making items from GE materials, and GE to shop and shop to
   shop, selling to the shop that pays the most (general stores pay their share of any tradeable item's value). It
-  follows the Profit settings, and **Hide locked shops** leaves out shops the account can't trade with yet.
+  follows the Profit settings, and **Hide locked shops in Money makers** leaves out shops the account can't trade
+  with yet; a locked deal says what it needs, with its profit greyed. A shop's name on a row opens its shopkeeper.
 - **NPC pages:** a Combat stats card for each version, drawn as level tiles with skill icons, an accuracy and
   strength table by style, defence bars with the lowest in green, a bar for each max hit, and attack styles and
   immunities as chips (its level tiles stay in view when it's closed); locations with spawn counts, drops by drop
   table, the shop the NPC runs and what can be gathered from it.
 - **NPC pictures:** NPC pages and rows show the NPC drawn from its game model. NPCs with no game id (tracked
   kebbits and other NPCs the game never shows) use the Wiki's picture, bundled as a small thumbnail.
-- **Bookmarks and recent lookups:** a ribbon on each page header bookmarks it; the start page lists bookmarks and
-  the last 10 pages opened, and Back from the first page returns there. Option: **Remember recent lookups**. Kept
-  per RuneLite profile; the config panel's Reset leaves them.
+- **Bookmarks and recent lookups:** a ribbon on each page header bookmarks it; the start page (the house button)
+  lists bookmarks and the last 10 pages opened, and Back from the first page returns there. Option: **Remember
+  recent lookups**. Kept per RuneLite profile; the config panel's Reset leaves them.
+- **Navigation:** Back and Forward step through the pages opened, and a page you go back or forward to opens as you
+  left it: open sections, each list's page, filter and drop-downs, and scroll position. Back over search results
+  puts them away; Enter opens the first result and Escape clears the box.
 - With [Shortest Path](https://runelite.net/plugin-hub/show/shortest-path) on and while logged in, shop, NPC
   and gathering rows show the travel time and set the destination; **Path to closest** routes to the nearest
   one. Destinations go to GPS instead when it's on.
@@ -64,11 +68,11 @@ First release.
 - Other plugins can ask what shops sell the account (`fieldguide` / `shopAccess`, answered in their own namespace
   and again whenever that changes); Best Gear Setup's **No GE** uses it.
 - Members content is marked for free-to-play and logged-out players, and faded on a free-to-play account
-  (**Dim members content**).
+  (**Fade members content**).
 - Every section opens and closes from its header, on its own, so any number can be open at once. Each page opens
   its first list and every single-row section; search results, Bookmarks and Recent start open, and a closed
   Bookmarks or Recent stays closed when the start page is built again. A section can show a short view under its
-  header, open or closed. Sections show a page of rows at a time (**Page size**, 5 by default), with a filter box
-  on longer lists.
+  header, open or closed. Sections show a page of rows at a time (**Rows per page**, 5 by default; "Page 1 of 4"),
+  with a filter box on longer lists. Long page titles and tooltips wrap.
 - All data is a bundled OSRS Wiki snapshot: the plugin makes no network requests.
 - README with page screenshots (`docs/images/`), the settings named and a Best Gear Setup section.

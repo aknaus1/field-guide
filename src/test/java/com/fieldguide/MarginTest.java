@@ -71,9 +71,9 @@ public class MarginTest
 		assertEquals("Two herbs and a vial; the pestle is kept", 250, m.cost);
 		assertEquals(360, m.value);
 		assertFalse("Only materials and the output are priced", ASKED.contains(3));
-		assertEquals(List.of("Cost 250", "Profit +110", "1.8 gp/xp"), facts(0));
-		assertEquals(Margin.PROFIT, margin(0).facts().get("Profit +110"));
-		assertEquals("No xp, no gp/xp", List.of("Cost 100", "Profit +20"), facts(1));
+		assertEquals(List.of("Cost 250 gp", "Profit +110 gp", "1.8 gp/xp"), facts(0));
+		assertEquals(Margin.PROFIT, margin(0).facts().get("Profit +110 gp"));
+		assertEquals("No xp, no gp/xp", List.of("Cost 100 gp", "Profit +20 gp"), facts(1));
 	}
 
 	@Test
@@ -82,7 +82,7 @@ public class MarginTest
 		// Three potions at 120 gp each bring 118 each after the 2% tax, rounded down per item.
 		Margin m = Margin.of(data, data.recipes[0], i -> PRICES.getOrDefault(i, 0L), Profit.DEFAULT);
 		assertEquals(354, m.value);
-		assertEquals(List.of("Cost 250", "Profit +104", "1.7 gp/xp"), new ArrayList<>(m.facts().keySet()));
+		assertEquals(List.of("Cost 250 gp", "Profit +104 gp", "1.7 gp/xp"), new ArrayList<>(m.facts().keySet()));
 	}
 
 	@Test
@@ -92,10 +92,10 @@ public class MarginTest
 		try
 		{
 			Map<String, Color> facts = margin(0).facts();
-			assertEquals(List.of("Cost 250", "Loss -220", "-3.7 gp/xp"), new ArrayList<>(facts.keySet()));
-			assertEquals(Margin.LOSS, facts.get("Loss -220"));
+			assertEquals(List.of("Cost 250 gp", "Loss -220 gp", "-3.7 gp/xp"), new ArrayList<>(facts.keySet()));
+			assertEquals(Margin.LOSS, facts.get("Loss -220 gp"));
 			PRICES.put(0, 100_000L);
-			assertEquals(List.of("Cost 200,050", "Loss -200,020", "-3,334 gp/xp"), facts(0));
+			assertEquals(List.of("Cost 200,050 gp", "Loss -200,020 gp", "-3,334 gp/xp"), facts(0));
 		}
 		finally
 		{
@@ -107,9 +107,9 @@ public class MarginTest
 	@Test
 	public void partsWithoutAPriceAreNamedInsteadOfCountedFree()
 	{
-		assertEquals("Untradeable material", List.of("Value 120", "No GE price: Seed"), facts(2));
+		assertEquals("Untradeable material", List.of("Value 120 gp", "No GE price: Seed"), facts(2));
 		assertFalse("An untradeable item isn't asked about", ASKED.contains(4));
-		assertEquals("A stub output", List.of("Cost 150", "No GE price: Stub"), facts(3));
+		assertEquals("A stub output", List.of("Cost 150 gp", "No GE price for this item"), facts(3));
 		assertEquals(-1, margin(3).value);
 		assertEquals(List.of("No GE prices"), facts(4));
 		PRICES.put(1, 0L);
@@ -124,7 +124,7 @@ public class MarginTest
 		Margin feather = margin(5);
 		assertEquals("A tradeable item the GE has no price for", -1, feather.cost);
 		assertEquals(List.of("Feather"), feather.unpriced);
-		assertEquals(List.of("Value 120", "No GE price: Feather"), facts(5));
+		assertEquals(List.of("Value 120 gp", "No GE price: Feather"), facts(5));
 	}
 
 	@Test
@@ -134,7 +134,7 @@ public class MarginTest
 		try
 		{
 			// Half a herb (50) and a feather (3).
-			assertEquals(List.of("Cost 53", "Profit +67"), facts(5));
+			assertEquals(List.of("Cost 53 gp", "Profit +67 gp"), facts(5));
 		}
 		finally
 		{
@@ -148,7 +148,7 @@ public class MarginTest
 		PRICES.put(0, 0L);
 		try
 		{
-			assertEquals(List.of("Value 120", "No GE price: Herb and 1 more"), facts(2));
+			assertEquals(List.of("Value 120 gp", "No GE price: Herb and 1 more"), facts(2));
 		}
 		finally
 		{

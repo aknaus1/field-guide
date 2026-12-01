@@ -71,10 +71,46 @@ final class GuideData
 			return ids == null || ids.length == 0 ? -1 : ids[0];
 		}
 
+		/**
+		 * The name, told apart from the other records that share it, without saying anything twice: a Wiki page
+		 * that extends the name adds its tail ("Elven top (white vest)", not "Elven top (Elven top (white vest))"),
+		 * a version goes in brackets before that tail unless the name or tail already says it ("Tumeken's shadow
+		 * (uncharged)", "Black mask (10) (i)"), and any other page goes in brackets ("Feather (Wimpy feather)").
+		 */
 		String label()
 		{
-			return version != null ? name + " (" + version + ")"
-				: page != null && !page.equals(name) ? name + " (" + page + ")" : name;
+			String tail = extendsName(name, page) ? page.substring(name.length()) : "";
+			if (version == null)
+			{
+				return tail.isEmpty() && page != null && !page.equals(name) ? name + " (" + page + ")" : name + tail;
+			}
+			String v = unwrap(version);
+			return v.isEmpty() || hasWord(name + tail, v) ? name + tail : name + " (" + v + ")" + tail;
+		}
+
+		/** The text without the brackets some versions carry ("(10)" is 10, but "(a) (b)" stays whole). */
+		private static String unwrap(String text)
+		{
+			String s = text.trim();
+			String inner = s.length() >= 2 && s.charAt(0) == '(' && s.charAt(s.length() - 1) == ')'
+				? s.substring(1, s.length() - 1) : null;
+			return inner == null || inner.indexOf('(') >= 0 || inner.indexOf(')') >= 0 ? s : inner.trim();
+		}
+
+		/** Whether {@code word} is in {@code text}, any case, not inside a longer word ("Grey" isn't in "Greyhound"). */
+		private static boolean hasWord(String text, String word)
+		{
+			int n = word.length();
+			for (int i = 0; i + n <= text.length(); i++)
+			{
+				if (text.regionMatches(true, i, word, 0, n)
+					&& (i == 0 || !Character.isLetterOrDigit(text.charAt(i - 1)))
+					&& (i + n == text.length() || !Character.isLetterOrDigit(text.charAt(i + n))))
+				{
+					return true;
+				}
+			}
+			return false;
 		}
 	}
 
@@ -127,10 +163,20 @@ final class GuideData
 			return "other".equals(kind);
 		}
 
+		/** As an item's: a page that extends the name adds its tail ("Abyssal leech (The Scar)"). */
 		String label()
 		{
-			return page != null && !page.equals(name) ? name + " (" + page + ")" : name;
+			return extendsName(name, page) ? name + page.substring(name.length())
+				: page != null && !page.equals(name) ? name + " (" + page + ")" : name;
 		}
+	}
+
+	/** Whether {@code page} is {@code name}, any case, followed by more after a break ("Rocking chair (flatpack)"). */
+	private static boolean extendsName(String name, String page)
+	{
+		int n = name.length();
+		return page != null && page.length() > n && page.regionMatches(true, 0, name, 0, n)
+			&& !Character.isLetterOrDigit(page.charAt(n));
 	}
 
 	static final class Version

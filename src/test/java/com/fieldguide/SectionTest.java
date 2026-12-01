@@ -170,7 +170,7 @@ public class SectionTest
 			assertTrue(texts(list).stream().anyMatch(t -> t.contains("Loading")));
 			loading.addAll(rows);
 			list.empty("None").refill();
-			assertTrue(texts(list).containsAll(List.of("r11", "r12", "page 3 of 3")));
+			assertTrue(texts(list).containsAll(List.of("r11", "r12", "Page 3 of 3")));
 			assertEquals(2, view.page);
 			// Built again with a filter typed earlier, it filters the same way.
 			view.filter = "r1";
@@ -179,6 +179,170 @@ public class SectionTest
 				.filter(r -> r, true, "Filter").keep(view).refill();
 			assertTrue(labels(again).containsAll(List.of("4 of 12", "r1", "r10", "r11", "r12")));
 		});
+	}
+
+	@Test
+	public void rowsStillToComeShowNoCountUntilTheyAreLoaded() throws Exception
+	{
+		SwingUtilities.invokeAndWait(() ->
+		{
+			List<String> rows = new ArrayList<>();
+			// Money makers starts closed while its prices load: a 0 there would read as an empty list.
+			Section<String> list = section("Money makers", null, rows, "Loading").pending().refill();
+			assertEquals("", count(list));
+			click(header(list));
+			assertFalse(isOpen(list));
+			assertEquals("", count(list));
+			rows.addAll(List.of("A", "B", "C"));
+			list.loaded().refill();
+			assertEquals("3", count(list));
+			// Loading again (another mode picked) hides it again; loaded with nothing, it says 0.
+			rows.clear();
+			list.pending().refill();
+			assertEquals("", count(list));
+			list.loaded().refill();
+			assertEquals("0", count(list));
+		});
+	}
+
+	@Test
+	public void aFilteredListWithNoRowsAtAllShowsItsEmptyText() throws Exception
+	{
+		SwingUtilities.invokeAndWait(() ->
+		{
+			List<String> rows = new ArrayList<>(List.of("r1", "r2", "r3"));
+			Section.View view = new Section.View();
+			view.filter = "zz";
+			Section<String> list = new Section<>("Money makers", null, 5, () -> rows, JLabel::new, "None")
+				.filter(r -> r, true, "Filter").keep(view).refill();
+			assertTrue(texts(list).stream().anyMatch(t -> t.contains("Nothing here matches")));
+			// Another mode picked: its rows are loading, which the kept filter didn't cause.
+			rows.clear();
+			list.empty("Loading prices").refill();
+			assertTrue(texts(list).stream().anyMatch(t -> t.contains("Loading prices")));
+			assertFalse(texts(list).stream().anyMatch(t -> t.contains("matches")));
+		});
+	}
+
+	@Test
+	public void aKeptFilterBuildsItsPageOnce() throws Exception
+	{
+		SwingUtilities.invokeAndWait(() ->
+		{
+			List<String> rows = new ArrayList<>();
+			for (int i = 1; i <= 12; i++)
+			{
+				rows.add("r" + i);
+			}
+			Section.View view = new Section.View();
+			view.filter = "r";
+			view.page = 1;
+			int[] built = {0};
+			Section<String> list = new Section<String>("Money makers", null, 5, () -> rows, row ->
+			{
+				built[0]++;
+				return new JLabel(row);
+			}, "None").filter(r -> r, true, "Filter").keep(view).refill();
+			assertEquals(5, built[0]);
+			assertTrue(texts(list).containsAll(List.of("r6", "r10", "Page 2 of 3")));
+			assertEquals(1, view.page);
+			assertEquals("r", view.filter);
+		});
+	}
+
+	@Test
+	public void thePageBuiltAgainKeepsEachListsPageAndFilter() throws Exception
+	{
+		SwingUtilities.invokeAndWait(() ->
+		{
+			List<String> rows = new ArrayList<>();
+			for (int i = 0; i < 12; i++)
+			{
+				rows.add("Row " + i);
+			}
+			Section.Group group = new Section.Group();
+			javax.swing.JComboBox<String> sort = new javax.swing.JComboBox<>(new String[]{"By price", "By name"});
+			Section<String> list = section("Used in", group, rows, "").filter(s -> s, true, "Filter").controls(sort)
+				.refill();
+			Section<String> other = section("Made by", group, rows, "").refill();
+			assertTrue(isOpen(list) && !isOpen(other));
+			// Next, to the second of three pages, sorted by name.
+			click(pagerButton(list, "Next"));
+			assertTrue(texts(list).contains("Page 2 of 3"));
+			sort.setSelectedIndex(1);
+
+			Section.Group kept = group.again();
+			// A late fill of the build being replaced doesn't change what the next build starts from.
+			click(pagerButton(list, "Next"));
+			javax.swing.JComboBox<String> sortAgain = new javax.swing.JComboBox<>(new String[]{"By price", "By name"});
+			Section<String> again = section("Used in", kept, rows, "").filter(s -> s, true, "Filter").controls(sortAgain)
+				.refill();
+			assertTrue(texts(again).toString(), texts(again).contains("Page 2 of 3"));
+			assertTrue(texts(again).contains("Row 5"));
+			assertEquals(1, sortAgain.getSelectedIndex());
+
+			// A fresh visit starts over at the first page.
+			Section<String> fresh = section("Used in", new Section.Group(), rows, "").refill();
+			assertTrue(texts(fresh).contains("Page 1 of 3"));
+		});
+	}
+
+	@Test
+	public void theFilterHintFollowsWhatTheRowsAre() throws Exception
+	{
+		SwingUtilities.invokeAndWait(() ->
+		{
+			Section<String> list = section("Money makers", null, List.of("A", "B"), "").filter(s -> s, true, "Filter items or shops")
+				.refill();
+			javax.swing.JTextField box = find(list, javax.swing.JTextField.class);
+			assertEquals("Filter items or shops", box.getClientProperty("JTextField.placeholderText"));
+			list.hint("Filter items");
+			assertEquals("Filter items", box.getClientProperty("JTextField.placeholderText"));
+		});
+	}
+
+	private static <T> T find(Container parent, Class<T> type)
+	{
+		for (Component child : parent.getComponents())
+		{
+			if (type.isInstance(child))
+			{
+				return type.cast(child);
+			}
+			T found = child instanceof Container ? find((Container) child, type) : null;
+			if (found != null)
+			{
+				return found;
+			}
+		}
+		return null;
+	}
+
+	private static Ui.Flat pagerButton(Section<?> section, String text)
+	{
+		List<Ui.Flat> buttons = new ArrayList<>();
+		flats(section, buttons);
+		return buttons.stream().filter(b -> text.equals(b.getText())).findFirst().orElseThrow();
+	}
+
+	private static void flats(Container parent, List<Ui.Flat> out)
+	{
+		for (Component child : parent.getComponents())
+		{
+			if (child instanceof Ui.Flat)
+			{
+				out.add((Ui.Flat) child);
+			}
+			if (child instanceof Container)
+			{
+				flats((Container) child, out);
+			}
+		}
+	}
+
+	private static String count(Section<?> section)
+	{
+		return ((JLabel) header(section).getComponent(1)).getText();
 	}
 
 	private static Section<String> section(String title, Section.Group group, List<String> rows, String empty)

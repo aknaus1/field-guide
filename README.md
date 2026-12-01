@@ -12,7 +12,9 @@ it and the quickest way there.
    routes, and [Best Gear Setup](https://runelite.net/plugin-hub/show/best-gear-setup) for the best gear against
    any monster.
 
-Every item and NPC name on a page opens its own page. The arrows beside the search box go back and forward, and
+Every item and NPC name on a page opens its own page. The arrows beside the search box go back and forward, and the
+house returns to the start page. A page you go back to opens as you left it: the same sections open, each list on the
+same page with the same filter and drop-down choices, scrolled to the same place. In the search box, Enter opens the first result and Escape clears it.
 **Wiki** opens the same page on the OSRS Wiki in your browser.
 
 ## Features
@@ -34,7 +36,8 @@ Every item and NPC name on a page opens its own page. The arrows beside the sear
 - **Money makers** on the start page list ways to turn coins into more at GE prices, the most profit per item first:
   buying from shops to sell on the GE, buying on the GE or from shops to high alch, making items from GE
   materials, and selling to the shop that pays the most (general stores included), bought on the GE or from
-  another shop. Hover a row for where its numbers come from; click it to open the item.
+  another shop. Hover a row for where its numbers come from; click it to open the item, or a shop's name to
+  open its shopkeeper.
 - **Bookmarks and recent lookups** on the start page. Bookmark any page with the ribbon in its header.
 - **Right-click Lookup** on items in your inventory, bank, worn equipment, shops and on the ground, and on NPCs.
 - **Knows your account:** quests, levels and diaries are read while logged in and remembered, so shop prices and
@@ -46,7 +49,7 @@ Every item and NPC name on a page opens its own page. The arrows beside the sear
 
 Each page opens its first list and every section with a single row. Click any section's header to open or close
 it, and keep as many open as you like. Long lists come a page at a time with a filter box. **Settings** covers
-where **Lookup** appears, **Page size** (5 rows by default), **Dim members content** and **Remember recent
+where **Lookup** appears, **Rows per page** (5 by default), **Fade members content** and **Remember recent
 lookups**. **Profit** turns the flip, high alch and recipe profit lines on or off, sets whether they count the GE
 tax and the nature rune, whether Money makers hides shops your account can't use yet, and the least profit per item
 worth showing.

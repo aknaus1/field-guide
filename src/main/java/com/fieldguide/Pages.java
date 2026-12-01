@@ -44,6 +44,7 @@ import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
+import javax.swing.Timer;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.client.game.ItemManager;
 import net.runelite.client.ui.FontManager;
@@ -147,6 +148,8 @@ final class Pages
 	private static final String[] COMBAT_TYPES = {"Stab", "Slash", "Crush", "Magic", "Ranged"};
 	private static final String DOT = " · ";
 	private static final String LOADING = "Loading prices…";
+	/** How long travel times must pause before a list sorted by them sorts again, in milliseconds. */
+	private static final int SETTLE_MS = 150;
 	/** The Money makers section's title, which the start page also uses to keep it closed. */
 	static final String MONEY_MAKERS = "Money makers";
 
@@ -164,6 +167,8 @@ final class Pages
 	private final Map<Integer, Long> gePrices = new HashMap<>();
 	/** Money makers: the mode last picked, where its list was left, and the GE prices it got, by game id. */
 	private int moneyMode;
+	/** Counts Money makers loads, so only the latest one's answer fills the list. */
+	private int moneyLoads;
 	private final Section.View moneyView = new Section.View();
 	private final Map<Integer, Long> moneyPrices = new HashMap<>();
 	/** The skills (as {@link Access#skillKey}) whose levels the shown page has checked, so other level-ups leave it be. */
@@ -182,11 +187,26 @@ final class Pages
 	/** A page with its top section open; the same visit built again (a setting changed) keeps its open sections. */
 	JPanel page(Ref ref)
 	{
-		group = ref == shown ? group.again() : new Section.Group();
+		return page(ref, ref == shown ? group : null);
+	}
+
+	/**
+	 * A page; given the {@link #group()} of an earlier build of it (Back to it, a setting changed), with the same
+	 * sections open and each list at the page and filter it was left at.
+	 */
+	JPanel page(Ref ref, Section.Group before)
+	{
+		group = before == null ? new Section.Group() : before.again();
 		shown = ref;
 		gePrices.clear();
 		checked.clear();
 		return arrange(ref.npc ? npc(ref.index) : item(ref.index));
+	}
+
+	/** The sections of the page last built, which keep how the player leaves them. */
+	Section.Group group()
+	{
+		return group;
 	}
 
 	/** Whether the shown page checked the level of any of these skills (as {@link Access#skillKey}). */
@@ -269,7 +289,7 @@ final class Pages
 		if (item.tradeable == 1 && item.iconId() > 0)
 		{
 			// RuneLite's price must be read on the client thread; it fills in when that answers.
-			ge = Ui.label("...", Ui.DIM, true);
+			ge = Ui.label("…", Ui.DIM, true);
 			pair(facts, "GE price", ge);
 		}
 		if (item.value != null)
@@ -286,22 +306,22 @@ final class Pages
 		}
 		if (item.buyLimit != null)
 		{
-			pair(facts, "Buy limit", Ui.num(item.buyLimit));
+			pair(facts, "Buy limit", Ui.num(item.buyLimit) + " per 4 hours");
 		}
 		if (item.stub == 0)
 		{
 			pair(facts, "Tradeable", item.tradeable == 1 ? "Yes" : "No");
 		}
-		String kind = item.stub == 1 ? "No Wiki item page" : item.members == 1 ? "Members item" : "Free-to-play item";
+		String kind = item.stub == 1 ? "No Wiki page" : item.members == 1 ? "Members" : "Free-to-play";
 		page.add(card(Ui.itemIcon(itemManager, item.iconId()), item.name, item.members,
-			item.version == null ? kind : item.version + DOT + kind, item.examine,
+			item.version == null ? kind : kind + DOT + item.version, item.examine,
 			item.stub == 1 || item.page == null ? null : wikiUrl(item.page, item.version), facts));
 		if (ge != null)
 		{
 			JLabel price = ge;
 			context.gePrice(item.iconId(), p ->
 			{
-				price.setText(p > 0 ? Ui.num(p) + " gp" : "-");
+				price.setText(p > 0 ? Ui.num(p) + " gp" : "–");
 				price.setForeground(p > 0 ? Ui.TEXT : Ui.DIM);
 				price.setToolTipText(p > 0 ? "Grand Exchange guide price" : "No Grand Exchange price known");
 			});
@@ -376,7 +396,7 @@ final class Pages
 		// A level range stays on one line.
 		JLabel label = Ui.wrapped("<font color='#ffffff'>" + Ui.esc(use.lead) + "</font>"
 			+ Ui.esc(use.text).replaceAll("(\\d+–\\d+)", "<nobr>$1</nobr>"), Ui.DIM, Ui.INNER - 10);
-		label.setToolTipText(use.tip);
+		label.setToolTipText(Ui.tip(use.tip));
 		return label;
 	}
 
@@ -412,7 +432,7 @@ final class Pages
 		}
 		JPanel box = Ui.list(6);
 		box.add(table);
-		box.add(Ui.pairs(2, bonuses));
+		box.add(Ui.pairs(1, bonuses));
 		if (!other.isEmpty())
 		{
 			box.add(Ui.pairs(1, other));
@@ -479,8 +499,8 @@ final class Pages
 			}
 		}
 		boolean measure = router.canMeasure();
-		JComboBox<String> sort = measure && !all.isEmpty() ? Ui.combo("Sort by price, or by Shortest Path travel time",
-			"Price", "Distance") : null;
+		JComboBox<String> sort = measure && all.size() > 1 ? Ui.combo("Sort by price, or by Shortest Path travel time",
+			"By price", "By travel time") : null;
 		List<String> options = new ArrayList<>();
 		options.add(ALL_REGIONS);
 		options.addAll(regions);
@@ -510,9 +530,12 @@ final class Pages
 		}, r -> shopRow(r, ge[0]), "No shops sell this")
 			.filter(r -> r.shop.name + " " + r.place.label + " " + Ui.text(r.place.region), false, "Filter shops")
 			.controls(sort, region)
-			.extra(routeAll(points));
+			.extra(routeAll(points, all.size() > 1));
 		if (sort != null)
 		{
+			// Travel times answer one by one: the rows sort again once they pause, not once per answer.
+			Timer settle = new Timer(SETTLE_MS, e -> section.refill());
+			settle.setRepeats(false);
 			// Sorting by travel time needs every place's time, not only the shown page's.
 			section.onOpen(() -> all.forEach(r ->
 			{
@@ -520,9 +543,9 @@ final class Pages
 				{
 					r.trip = new Trip(r.point, () ->
 					{
-						if (sort.getSelectedIndex() == 1)
+						if (sort.getSelectedIndex() == 1 && !settle.isRunning())
 						{
-							section.refill();
+							settle.start();
 						}
 					});
 				}
@@ -555,7 +578,7 @@ final class Pages
 	{
 		JPanel center = Ui.list(2);
 		JComponent east = row.point != null ? route(row.point, row.trip)
-			: router.canMeasure() ? Ui.label("no route", Ui.MUTED, true) : null;
+			: router.canMeasure() ? Ui.label("not on map", Ui.MUTED, true) : null;
 		center.add(Ui.line(star(Ui.label(row.shop.name, Color.WHITE, false), row.shop.members), east));
 		JLabel price = Ui.cap(price(row.stock), 130);
 		String full = row.place.label + (row.place.region != null && !row.place.region.equals(row.place.label)
@@ -624,7 +647,7 @@ final class Pages
 			return null;
 		}
 		JLabel label = Ui.label(flip.text(), Margin.PROFIT, true);
-		label.setToolTipText(flip.tip(ge, stock.delta));
+		label.setToolTipText(Ui.tip(flip.tip(ge, stock.delta)));
 		return Ui.cap(label, Ui.INNER - 16);
 	}
 
@@ -667,7 +690,7 @@ final class Pages
 		else if (offer.status == Access.Status.UNKNOWN)
 		{
 			text = (access.known ? "Can't check: " : "Log in to check: ") + offer.reason;
-			color = Ui.MUTED;
+			color = Ui.DIM;
 		}
 		else if (offer.discounted && offer.reason != null)
 		{
@@ -678,9 +701,8 @@ final class Pages
 		{
 			return null;
 		}
-		JLabel label = Ui.label(text, color, true);
-		label.setToolTipText(text);
-		return Ui.cap(label, Ui.INNER - 16);
+		// Wrapped, not cut: it is what the player has to do.
+		return Ui.wrapped(Ui.esc(text), color, Ui.INNER - 16);
 	}
 
 	/** A stock row's currency name and the rest of its notes. */
@@ -749,7 +771,9 @@ final class Pages
 	private JComponent recipeRow(Recipe recipe, int usedIn)
 	{
 		int out = recipe.outputItem();
-		JLabel icon = usedIn < 0 ? null : Ui.itemIcon(itemManager, data.items[out].iconId());
+		JLabel known = usedIn < 0 ? null : Ui.itemIcon(itemManager, data.items[out].iconId());
+		// An item with no icon keeps the column, so its row lines up with the others.
+		JComponent icon = usedIn < 0 || known != null ? known : Ui.noIcon();
 		int width = Ui.INNER - 10 - (icon == null ? 0 : 42);
 		JPanel center = Ui.list(2);
 		if (usedIn >= 0)
@@ -897,7 +921,7 @@ final class Pages
 	private JComponent prices(Recipe recipe, int width)
 	{
 		JPanel lines = Ui.list(2);
-		lines.add(Ui.label("GE prices ...", Ui.MUTED, true));
+		lines.add(Ui.label("GE prices…", Ui.MUTED, true));
 		Map<Integer, Long> known = new HashMap<>();
 		Set<Integer> asked = new LinkedHashSet<>();
 		for (double[] material : recipe.materials)
@@ -918,7 +942,7 @@ final class Pages
 				+ (margin.unpriced.isEmpty() ? "" : ". No price: " + String.join(", ", margin.unpriced));
 			for (Component line : lines.getComponents())
 			{
-				((JLabel) line).setToolTipText(tip);
+				((JLabel) line).setToolTipText(Ui.tip(tip));
 			}
 			lines.revalidate();
 			lines.repaint();
@@ -1079,7 +1103,7 @@ final class Pages
 	private JComponent droppedBy(int item)
 	{
 		List<Drop> all = Arrays.stream(data.itemDrops[item]).mapToObj(r -> data.drops[r]).collect(Collectors.toList());
-		JComboBox<String> sort = Ui.combo("Sort by rarity or by name", "Rarity", "Name");
+		JComboBox<String> sort = Ui.combo("Sort by rarity or by name", "By rarity", "By name");
 		Comparator<Drop> byName = Comparator.comparing(d -> data.npcs[d.npc].name);
 		// Rarer last, and rarities that aren't one number after every number.
 		Comparator<Drop> byRarity = Comparator.comparingDouble((Drop d) -> d.rarity < 0 ? 2 : -d.rarity);
@@ -1178,7 +1202,7 @@ final class Pages
 		}
 		String kind = npc.isOther() ? "Drop source" : npc.members == 1 ? "Members" : "Free-to-play";
 		page.add(card(npc.isOther() ? null : context.npcIcon(npc), npc.name, npc.members,
-			npc.page != null && !npc.page.equals(npc.name) ? npc.page + DOT + kind : kind, npc.examine,
+			npc.page != null && !npc.page.equals(npc.name) ? kind + DOT + npc.page : kind, npc.examine,
 			npc.page == null ? null : wikiUrl(npc.page, null), facts));
 		Version[] fought = npc.versions == null ? new Version[0] : Arrays.stream(npc.versions)
 			.filter(v -> v.stats != null).toArray(Version[]::new);
@@ -1258,7 +1282,7 @@ final class Pages
 		Set<WorldPoint> points = all.stream().flatMap(l -> points(l).stream()).collect(Collectors.toSet());
 		return section("Locations", () -> all, l -> locationRow(l, trips), "No known locations")
 			.filter(l -> Ui.text(l.name) + " " + Ui.text(l.region) + " " + Ui.text(l.dropVersions), false, "Filter locations")
-			.extra(routeAll(points))
+			.extra(routeAll(points, all.size() > 1))
 			.refill();
 	}
 
@@ -1279,15 +1303,16 @@ final class Pages
 		{
 			facts.add(location.region);
 		}
-		if (location.dropVersions != null)
-		{
-			facts.add("Drops: " + location.dropVersions.replace(",", ", "));
-		}
 		if (!location.hasPoints())
 		{
 			facts.add("Not on the map");
 		}
 		center.add(Ui.line(Ui.label(String.join(DOT, facts), Ui.DIM, true), points.isEmpty() ? null : route(points, trip)));
+		if (location.dropVersions != null)
+		{
+			// Its own line: it is what tells one location's drops from another's.
+			center.add(Ui.label("Drops: " + location.dropVersions.replace(",", ", "), Ui.DIM, true));
+		}
 		return Ui.row(null, center, null).fade(fade(location.members));
 	}
 
@@ -1406,20 +1431,22 @@ final class Pages
 		JComboBox<String> pick = Ui.combo("What to buy, and where to sell it",
 			Arrays.stream(modes).map(m -> m.label).toArray(String[]::new));
 		pick.setSelectedIndex(moneyMode);
-		JLabel about = Ui.label(modes[moneyMode].tip, Ui.DIM, true);
+		JLabel about = Ui.label(about(modes[moneyMode]), Ui.DIM, true);
 		List<MoneyMakers.Deal> deals = new ArrayList<>();
 		Section<MoneyMakers.Deal> section = new Section<>(MONEY_MAKERS, null, context.rowsPerPage(), () -> deals,
 			this::deal, LOADING)
-			.filter(d -> data.items[d.item].label() + " " + d.where, true, "Filter items or shops")
-			.controls(pick).extra(about).remember(closed).keep(moneyView);
+			.filter(d -> data.items[d.item].label() + " " + d.where, true, filterHint(modes[moneyMode]))
+			.controls(pick).extra(about).remember(closed).keep(moneyView).pending();
 		Runnable load = () ->
 		{
 			MoneyMakers.Mode mode = modes[pick.getSelectedIndex()];
-			context.gePrices(MoneyMakers.priced(data, mode), prices ->
+			int[] ids = MoneyMakers.priced(data, mode);
+			int ticket = ++moneyLoads;
+			Consumer<Map<Integer, Long>> fill = prices ->
 			{
 				moneyPrices.putAll(prices);
-				// Answered after another mode was picked: that one's prices are on their way.
-				if (mode != modes[pick.getSelectedIndex()])
+				// An answer to an older load (another mode, or a start page since rebuilt) is dropped.
+				if (ticket != moneyLoads)
 				{
 					return;
 				}
@@ -1428,34 +1455,111 @@ final class Pages
 				deals.addAll(MoneyMakers.deals(data, mode, i -> moneyPrices.getOrDefault(data.items[i].iconId(), 0L),
 					settings, context.access(), context.hideLocked()));
 				section.empty("Nothing makes " + (settings.min > 1 ? Ui.num(settings.min) + " gp" : "a profit")
-					+ " this way at today's prices").refill();
-			});
+					+ " this way at today's prices").loaded().refill();
+			};
+			// Prices already in from an earlier look show at once, rather than "Loading prices…" again; fresh
+			// ones still come and refill the list.
+			if (Arrays.stream(ids).allMatch(moneyPrices::containsKey))
+			{
+				fill.accept(Map.of());
+			}
+			context.gePrices(ids, fill);
 		};
 		pick.addActionListener(e ->
 		{
 			moneyMode = pick.getSelectedIndex();
-			about.setText(modes[moneyMode].tip);
+			about.setText(about(modes[moneyMode]));
 			deals.clear();
-			section.empty(LOADING).firstPage();
+			section.hint(filterHint(modes[moneyMode])).empty(LOADING).pending().firstPage();
 			load.run();
 		});
 		return section.onOpen(load).refill();
+	}
+
+	/** The line under the Money makers drop-down: what the picked way does, and that its profits are per item. */
+	private static String about(MoneyMakers.Mode mode)
+	{
+		return Ui.wrappedText(mode.tip + "; profit per item", Ui.INNER - 2 * Ui.PAD);
+	}
+
+	/** What the Money makers filter box offers to match: the alch and recipe ways have no shops to name. */
+	private static String filterHint(MoneyMakers.Mode mode)
+	{
+		return mode.shops ? "Filter items or shops" : "Filter items";
 	}
 
 	/** A Money makers row: the item, where to buy and sell it, and the profit on one. A click opens the item. */
 	private JComponent deal(MoneyMakers.Deal deal)
 	{
 		Item item = data.items[deal.item];
-		JLabel where = Ui.label(deal.where, deal.locked ? Ui.MUTED : Ui.DIM, true);
-		JLabel gain = Ui.label("+" + Ui.num(deal.each), Margin.PROFIT, true);
-		where.setToolTipText(deal.tip);
-		gain.setToolTipText(deal.tip);
+		String tip = Ui.tip(deal.tip);
+		JLabel name = star(Ui.label(item.label(), Color.WHITE, false), item.members);
+		JComponent where = where(deal);
+		// Muted while locked, so a deal the player can't do yet doesn't look like one they can.
+		JLabel gain = Ui.label("+" + Ui.num(deal.each) + " gp", deal.locked ? Ui.MUTED : Margin.PROFIT, true);
+		JLabel icon = Ui.itemIcon(itemManager, item.iconId());
+		// The whole row explains itself on hover, not only its second line.
+		for (JComponent part : new JComponent[]{where, gain, icon})
+		{
+			if (part != null)
+			{
+				part.setToolTipText(tip);
+			}
+		}
+		// The name's tip starts with the name, which a long one has cut short.
+		name.setToolTipText(Ui.tip(item.label() + ". " + deal.tip));
 		// The profit shares the name's line, so where to buy and sell has the row's whole width.
 		JPanel center = Ui.list(2);
-		center.add(Ui.line(star(Ui.label(item.label(), Color.WHITE, false), item.members), gain));
+		center.add(Ui.line(name, gain));
 		center.add(where);
-		return Ui.row(Ui.itemIcon(itemManager, item.iconId()), center, null).fade(fade(item.members))
+		if (deal.needs != null)
+		{
+			center.add(Ui.wrapped(Ui.esc("Needs " + deal.needs), Ui.ACCENT, Ui.INNER - 52));
+		}
+		return Ui.row(icon, center, null).fade(fade(item.members))
 			.click(() -> open.accept(new Ref(false, deal.item)));
+	}
+
+	/**
+	 * A deal's second line, each shop it names a link to that shop's keeper (for a shop that buys, the item page
+	 * doesn't list it); the rest plain. A long line loses its end.
+	 */
+	private JComponent where(MoneyMakers.Deal deal)
+	{
+		Color color = deal.locked ? Ui.MUTED : Ui.DIM;
+		List<JLabel> parts = new ArrayList<>();
+		String rest = deal.where;
+		for (int s : deal.shops)
+		{
+			Shop shop = data.shops[s];
+			int at = rest.indexOf(shop.name);
+			if (at < 0)
+			{
+				continue;
+			}
+			if (at > 0)
+			{
+				parts.add(Ui.label(rest.substring(0, at), color, true));
+			}
+			parts.add(shop.owner == null ? Ui.label(shop.name, color, true)
+				: Ui.link(shop.name, color, true, () -> open.accept(new Ref(true, shop.owner))));
+			rest = rest.substring(at + shop.name.length());
+		}
+		if (!rest.isEmpty())
+		{
+			parts.add(Ui.label(rest, color, true));
+		}
+		// Each part but the last keeps its width, up to most of what is left, so the last one is what gets cut.
+		JComponent line = parts.get(parts.size() - 1);
+		for (int i = parts.size() - 2; i >= 0; i--)
+		{
+			JPanel pair = new JPanel(new BorderLayout());
+			pair.setOpaque(false);
+			pair.add(Ui.cap(parts.get(i), (Ui.INNER - 52) * 2 / 3), BorderLayout.WEST);
+			pair.add(line, BorderLayout.CENTER);
+			line = pair;
+		}
+		return line;
 	}
 
 	// Routing
@@ -1467,10 +1571,11 @@ final class Pages
 	}
 
 	/**
-	 * "Path to closest" (every place at once, the cheapest wins) and "Clear path"; null if there's nothing to route or
-	 * no route plugin. Logged out they show, greyed, so the feature can be found.
+	 * "Path to closest" (every place at once, the cheapest wins; only for {@code many} places, as one place's row sets
+	 * its own route) and "Clear path"; null if there's nothing to route or no route plugin. Logged out they show,
+	 * greyed, so the feature can be found.
 	 */
-	private JComponent routeAll(Set<WorldPoint> points)
+	private JComponent routeAll(Set<WorldPoint> points, boolean many)
 	{
 		if (points.isEmpty() || !router.installed())
 		{
@@ -1479,11 +1584,12 @@ final class Pages
 		boolean ready = router.canRoute();
 		JPanel line = new JPanel(new GridLayout(1, 2, 4, 0));
 		line.setOpaque(false);
-		for (Ui.Flat button : new Ui.Flat[]{
-			new Ui.Flat("Path to closest", null, ready ? "Show the way to whichever of these places is quickest to reach"
-				: "Log in to show the way", () -> router.route(points)),
-			new Ui.Flat("Clear path", null, ready ? "Remove the path from the map" : "Log in to show the way",
-				router::clear)})
+		Ui.Flat closest = new Ui.Flat("Path to closest", null,
+			ready ? "Show the way to whichever of these places is quickest to reach" : "Log in to show the way",
+			() -> router.route(points));
+		Ui.Flat clear = new Ui.Flat("Clear path", null, ready ? "Remove the path from the map" : "Log in to show the way",
+			router::clear);
+		for (Ui.Flat button : many ? new Ui.Flat[]{closest, clear} : new Ui.Flat[]{clear})
 		{
 			button.setEnabled(ready);
 			line.add(button);
@@ -1626,12 +1732,6 @@ final class Pages
 		{
 			top.add(icon, BorderLayout.WEST);
 		}
-		JPanel titles = Ui.list(2);
-		JLabel title = star(Ui.label(name, Color.WHITE, false), members);
-		title.setFont(FontManager.getRunescapeBoldFont());
-		titles.add(title);
-		titles.add(Ui.label(subtitle, Ui.DIM, true));
-		top.add(titles, BorderLayout.CENTER);
 		// Stacked, so the bookmark button doesn't take the title's width.
 		JPanel buttons = new JPanel(new GridLayout(0, 1, 0, 2));
 		buttons.setOpaque(false);
@@ -1656,6 +1756,11 @@ final class Pages
 			east.add(buttons);
 			top.add(east, BorderLayout.EAST);
 		}
+		JPanel titles = Ui.list(2);
+		titles.add(title(name, members, Ui.INNER - 12 - (icon == null ? 0 : icon.getPreferredSize().width + 6)
+			- (buttons.getComponentCount() == 0 ? 0 : buttons.getPreferredSize().width + 6)));
+		titles.add(Ui.label(subtitle, Ui.DIM, true));
+		top.add(titles, BorderLayout.CENTER);
 		JPanel card = Ui.list(6);
 		card.add(top);
 		if (examine != null)
@@ -1671,11 +1776,24 @@ final class Pages
 		return Ui.card(card);
 	}
 
+	/** A page's name in bold, wrapping onto a second line when it is wider than {@code width}, as it names the page. */
+	private JLabel title(String name, int members, int width)
+	{
+		JLabel title = star(Ui.label(name, Color.WHITE, false), members);
+		title.setFont(FontManager.getRunescapeBoldFont());
+		int room = width - (title.getIcon() == null ? 0 : title.getIcon().getIconWidth() + title.getIconTextGap());
+		if (title.getPreferredSize().width > width)
+		{
+			title.setText(Ui.wrappedText(name, room));
+		}
+		return title;
+	}
+
 	/** Shows on the header's bookmark button whether the page is bookmarked. */
 	private static JLabel bookmark(JLabel chip, boolean on)
 	{
 		chip.setIcon(on ? Ui.BOOKMARKED : Ui.BOOKMARK);
-		chip.setToolTipText(on ? "Bookmarked on the start page; click to take it off" : "Bookmark this page on the start page");
+		chip.setToolTipText(on ? "Bookmarked; click to remove" : "Bookmark this page on the start page");
 		return chip;
 	}
 
