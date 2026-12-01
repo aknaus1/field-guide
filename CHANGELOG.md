@@ -41,6 +41,8 @@ First release.
 - **Profit settings:** the **Profit** section turns the flip, high alch and recipe profit lines on or off, and
   sets whether they count the 2% GE tax on what sells there (**Include GE tax**) and the nature rune an alch uses
   (**Count nature rune**), and the least profit per item worth a line (**Minimum profit**).
+- **Shop pay data:** the bundled data records what each shop pays for the items it buys (including ones it
+  doesn't stock), the shops that only buy, and each general store's pay rate.
 - **NPC pages:** a Combat stats card for each version, drawn as level tiles with skill icons, an accuracy and
   strength table by style, defence bars with the lowest in green, a bar for each max hit, and attack styles and
   immunities as chips (its level tiles stay in view when it's closed); locations with spawn counts, drops by drop

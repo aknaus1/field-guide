@@ -1163,7 +1163,11 @@ final class Pages
 		{
 			for (int s : data.npcShops[index])
 			{
-				page.add(shopStock(s));
+				// A shop that only buys has no stock to list.
+				if (data.shopStock[s].length > 0)
+				{
+					page.add(shopStock(s));
+				}
 			}
 		}
 		return page;

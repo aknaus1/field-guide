@@ -17,6 +17,7 @@ import collections
 import gzip
 import html
 import json
+import math
 import pathlib
 import re
 import sys
@@ -86,6 +87,8 @@ MODE_CATEGORY = re.compile(r" League$|^Deadman|^Grid Master$|^Quest Speedrunning
 RECLAIM_SELLERS = {"Diango"}
 # The Wiki's sell price for an item a shop buys but never sells.
 NOT_SOLD_PRICE = 10_000_000_000
+# The seller category of the shops that buy any tradeable item, at a share of its value.
+GENERAL_STORES = "General stores"
 INFINITE_STOCK = -1  # the snapshot's stock int for "∞" (see the coverage report)
 UNKNOWN_STOCK = -2  # the stock int for "N/A" or "Unknown" on a row the shop does sell
 # Bonus field order inside "ab" and "db": stab, slash, crush, magic, ranged (the in-game equipment screen order).
@@ -1198,6 +1201,7 @@ def build_shops(raw, stats, items, npcs, npc_index, rules=None, reqs=None):
         if seller not in infos and count > 5:
             stats.review["NPC sellers (no shop infobox) with more than 5 stock rows"][seller] = count
     kept = collections.defaultdict(list)  # seller -> rows
+    buying = collections.defaultdict(list)  # seller -> rows the shop pays for, sold or not
     for row in raw["storeline"]:
         seller = norm_name(row["sold_by"])
         info = json.loads(row.get("sold_item_json") or "{}")
@@ -1214,16 +1218,23 @@ def build_shops(raw, stats, items, npcs, npc_index, rules=None, reqs=None):
             reason = "seller is in an other-game-mode category (Deadman Mode)"
         elif seller in RECLAIM_SELLERS:
             reason = "reclaim-only seller (Diango)"
-        elif not isinstance(price, int) or price >= NOT_SOLD_PRICE:
-            reason = "not sold: the Wiki's 10,000,000,000 sell price marks an item the shop only buys"
-        elif stock == 0:
-            reason = "zero default stock"
         else:
             reason = None
+        item = None
         if reason is None:
             item = items.ref(row["sold_item"])
             if item is None:
                 reason = "item removed from the game"
+        # What the shop pays at its default stock: "N/A" when it doesn't buy the item, which is not the same as
+        # 0. Rows it only buys, or doesn't stock, still count here.
+        pay = number(row.get("store_buy_price"))
+        if reason is None and isinstance(pay, int) and pay >= 0:
+            buying[seller].append({"row": row, "info": info, "item": item, "pay": pay, "currency": currency,
+                                   "notes": notes})
+        if reason is None and (not isinstance(price, int) or price >= NOT_SOLD_PRICE):
+            reason = "not sold: the Wiki's 10,000,000,000 sell price marks an item the shop only buys"
+        elif reason is None and stock == 0:
+            reason = "zero default stock"
         if reason:
             stats.dropped["stock"][reason] += 1
             continue
@@ -1232,7 +1243,7 @@ def build_shops(raw, stats, items, npcs, npc_index, rules=None, reqs=None):
         kept[seller].append({"row": row, "info": info, "item": item, "price": price, "currency": currency,
                              "notes": notes, "stock": stock if stock is not None else UNKNOWN_STOCK})
 
-    shops, stock = [], []
+    shops, stock, buys = [], [], []
     currency_cache = {}
     rules = {} if rules is None else rules
     reqs = Requirements() if reqs is None else reqs
@@ -1250,8 +1261,9 @@ def build_shops(raw, stats, items, npcs, npc_index, rules=None, reqs=None):
             stats.join("distinct currencies -> item", index is not None)
         return currency_cache[name]
 
-    for seller in sorted(kept):
-        rows = kept[seller]
+    for seller in sorted(set(kept) | set(buying)):
+        # A shop that only buys is placed and labelled from the rows it buys.
+        rows = kept.get(seller) or buying[seller]
         shop_infos = sorted(infos.get(seller, []), key=lambda r: r.get("page_name_sub") or "")
         first = shop_infos[0] if shop_infos else None
         record = {"n": plain(first.get("shop_name")) if first and plain(first.get("shop_name")) else seller,
@@ -1301,10 +1313,14 @@ def build_shops(raw, stats, items, npcs, npc_index, rules=None, reqs=None):
             stats.review["shops without a curated rule in tools/shop-rules.json (no requirement assumed)"][seller] += 1
             rule = {}
         record["req"] = [reqs.ref(text) for text in rule.get("req") or []]
+        if any(c == GENERAL_STORES for c in categories.get(seller, [])):
+            rate = general_rate(seller, buying.get(seller, []), items, stats)
+            if rate:
+                record["gen"] = rate
         shop_index = len(shops)
         shops.append(record)
         groups = collections.OrderedDict()
-        for r in rows:
+        for r in kept.get(seller, []):
             groups.setdefault(r["item"], []).append(r)
         for item, variants in groups.items():
             # The row without a note sets the price. With one, noted variants matter only when they change the
@@ -1346,11 +1362,58 @@ def build_shops(raw, stats, items, npcs, npc_index, rules=None, reqs=None):
             stats.join("stock item -> item infobox (not a stub)", not items.records[item].get("stub"))
             if not items.has_ids(item):
                 stats.review["unjoined stock items (stubs or no ids)"][items.records[item]["n"]] += 1
+        bought = collections.OrderedDict()
+        for r in buying.get(seller, []):
+            bought.setdefault(r["item"], []).append(r)
+        for item, variants in bought.items():
+            # As for stock, the row without a note sets the price the shop pays.
+            primary = next((v for v in variants if not v["notes"]), variants[0])
+            currency = currency_index(primary["currency"])
+            if currency is None:
+                stats.dropped["buys"]["paid in a currency that isn't an item"] += 1
+                continue
+            noted = "note variant of another row (the row without a note sets the pay)"
+            stats.dropped["buys"][noted] += len(variants) - 1
+            delta = number(primary["row"].get("store_delta"))
+            buys.append([shop_index, item, primary["pay"], currency, delta if delta is not None else 0])
     stats.kept["shops"] = len(shops)
     stats.kept["stock"] = len(stock)
-    stats.dropped["shops"]["no stock row left after the rules above"] = len(seller_rows) - len(shops)
+    stats.kept["buys"] = len(buys)
+    stats.counts["shops that only buy"] = len(set(buying) - set(kept))
+    stats.dropped["shops"]["no stock or buy row left after the rules above"] = len(seller_rows) - len(shops)
     stats.counts["shop requirements"] = len(reqs.records)
-    return shops, stock
+    return shops, stock, buys
+
+
+def general_rate(seller, rows, items, stats):
+    """[rate, delta] for a general store, which buys any tradeable item: the share of an item's value it pays, per
+    mille, and how far that falls per item it holds, per mille of value. The rate is read from what the Wiki says
+    it pays for items worth at least 1,000 coins (a pay rounded down is then within 1 of value x rate), as its
+    multiplier field is sometimes wrong; the multiplier is the fallback. None when neither is known."""
+    seen, stated, deltas = collections.Counter(), collections.Counter(), collections.Counter()
+    for r in rows:
+        if r["currency"] != "Coins":
+            continue
+        value = items.records[r["item"]].get("val") or 0
+        if value >= 1000:
+            seen[math.ceil(1000 * r["pay"] / value - 1e-9)] += 1
+        multiplier = number(r["info"].get("Store buy multiplier"))
+        if isinstance(multiplier, int) and multiplier > 0:
+            stated[multiplier] += 1
+        delta = number(r["row"].get("store_delta"))
+        if isinstance(delta, int) and delta > 0:
+            deltas[delta] += 1
+
+    def mode(counter):  # the most common, the lower on a tie
+        return max(counter.items(), key=lambda kv: (kv[1], -kv[0]))[0] if counter else None
+    rate = mode(seen) or mode(stated)
+    if rate is None:
+        stats.review["general stores with no pay rate (no gen)"][seller] += 1
+        return None
+    if stated and mode(stated) != rate:
+        stats.review["general stores paying a different rate than their multiplier says (paid rate kept)"][
+            f"{seller}: pays {rate}, multiplier {mode(stated)}"] += 1
+    return [rate, mode(deltas) or 0]
 
 
 def offers(seller, rule, item, variants, currency_index, reqs, items, stats):
@@ -1753,13 +1816,14 @@ def build(raw, generated, rules=None, uses=None):
     npcs, npc_index = build_npcs(raw, stats, drop_sources)
     build_locations(raw, stats, npcs, npc_index)
     reqs = Requirements()
-    shops, stock = build_shops(raw, stats, items, npcs, npc_index, rules or {}, reqs)
+    shops, stock, buys = build_shops(raw, stats, items, npcs, npc_index, rules or {}, reqs)
     recipes = build_recipes(raw, stats, items)
     drops = build_drops(raw, stats, items, npc_index, npcs)
     match_drop_versions(npcs, drops)
     gather = build_gather(raw, stats, items, npcs, npc_index, drops)
-    records = sort_stubs(items, stock, recipes, drops, gather)
-    records = drop_unused_interface_items(records, stock, recipes, drops, gather, stats)
+    # Buy rows keep the item and currency where stock rows do, so one pass remaps both.
+    records = sort_stubs(items, stock + buys, recipes, drops, gather)
+    records = drop_unused_interface_items(records, stock + buys, recipes, drops, gather, stats)
     apply_uses(records, uses or {}, stats)
     stats.join_how = items.how
     stats.ambiguous = items.ambiguous
@@ -1768,7 +1832,7 @@ def build(raw, generated, rules=None, uses=None):
         if SUSPICIOUS.search(page):
             stats.review["drop sources whose name suggests another game mode (kept)"][page] += 1
     snapshot = {"schema": SCHEMA, "generated": generated, "source": SOURCE, "items": records, "npcs": npcs,
-                "shops": shops, "stock": stock, "reqs": reqs.records, "recipes": recipes, "drops": drops,
+                "shops": shops, "stock": stock, "buys": buys, "reqs": reqs.records, "recipes": recipes, "drops": drops,
                 "gather": gather}
     return snapshot, stats
 
@@ -1917,6 +1981,9 @@ def check(snapshot):
             problems.append(f"shops[{i}].req is not a list of requirement indexes")
         if "owner" in shop and not 0 <= shop["owner"] < len(npcs):
             problems.append(f"shops[{i}].owner out of range")
+        if "gen" in shop and (len(shop["gen"]) != 2 or not all(isinstance(v, int) and v >= 0 for v in shop["gen"])
+                              or shop["gen"][0] == 0):
+            problems.append(f"shops[{i}].gen is {shop['gen']!r}, not [rate, delta]")
 
     def item_ref(value, where):
         if not isinstance(value, int) or not 0 <= value < len(items):
@@ -1944,6 +2011,16 @@ def check(snapshot):
             item_ref(row[3], f"stock[{i}] currency")
         if not isinstance(row[6], str):
             problems.append(f"stock[{i}] notes is not a string")
+    for i, row in enumerate(snapshot.get("buys", [])):
+        if len(row) != 5:
+            problems.append(f"buys[{i}] has {len(row)} fields")
+            continue
+        if not 0 <= row[0] < len(shops):
+            problems.append(f"buys[{i}] shop index out of range")
+        item_ref(row[1], f"buys[{i}]")
+        item_ref(row[3], f"buys[{i}] currency")
+        if isinstance(row[2], bool) or not isinstance(row[2], int) or row[2] < 0:
+            problems.append(f"buys[{i}] pay is {row[2]!r}, not a whole number of at least 0")
     for i, recipe in enumerate(snapshot["recipes"]):
         empty_values(recipe, f"recipes[{i}]")
         item_ref(recipe["out"][0], f"recipes[{i}].out")

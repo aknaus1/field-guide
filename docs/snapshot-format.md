@@ -10,7 +10,7 @@
 | --- | --- |
 | `infobox_item` | name, version, `item_id[]`, examine, value, high alch, weight, buy limit, tradeable, members, removal date |
 | `infobox_bonuses` | the 14 equipment bonuses, slot, attack speed and range, combat style |
-| `storeline`, `infobox_shop`, `map` | shop stock, price, currency, notes, location and coordinates; `LeagueRegion` gives the region |
+| `storeline`, `infobox_shop`, `map` | shop stock, price, currency, notes, what the shop pays (`store_buy_price`), location and coordinates; `LeagueRegion` gives the region |
 | `recipe` | `production_json`: materials and quantities, tools, facility, skills (level, xp, boostable), output and quantity, ticks, members. Rows with `source_template` `skill info` are gathering methods |
 | `dropsline` | source page, item, `drop_json`: rarity text, quantity low/high, rolls, drop type, notes, drop level, and a `rare_drop_table` flag |
 | `infobox_monster`, `infobox_npc` | name, version, `id[]`/`npc_id[]`, combat level, hitpoints, examine, members, location text; `infobox_monster` also gives the combat stats |
@@ -23,7 +23,8 @@
 - **Dropped:** other game modes and events (Leagues, Deadman, Speedrun, historic); reclaim-only sellers such
   as Diango; stock rows with no default stock; and removed items (`removal_date` set), with their recipes, drops
   and stock rows.
-- **Kept:** non-coin currencies. Noted variants are one row per shop.
+- **Kept:** non-coin currencies. Noted variants are one row per shop. A row the shop only buys, or doesn't
+  stock by default, still gives a `buys` row, and a shop that only buys is still a shop (with no stock rows).
 - **Every name referenced** by a recipe, drop or stock row becomes an item record, even with no item infobox.
   Such a "stub" has only a name and no ids, so the plugin shows it without an icon and still links to it.
 - **Drop sources that aren't NPCs** (chests, caskets, minigames) become NPC records of kind `other`. Their page
@@ -86,7 +87,11 @@ no value; don't write `null` or `""`. The two big tables are positional arrays.
       "m": 0,
       "places": [ { "label": "Lumbridge", "region": "Misthalin",
                     "map": 0, "x": 3212, "y": 3246, "pl": 0 } ],
-      "req": [3]                     // requirements (indexes into reqs) the shop needs, all of them; [] if none
+      "req": [3],                    // requirements (indexes into reqs) the shop needs, all of them; [] if none
+      "gen": [400, 30]               // general stores only, which buy any tradeable item: [rate, delta], what it
+                                     // pays per mille of value and how far that falls per one it holds, per mille
+                                     // of value. The rate is what the Wiki says it pays for items worth 1,000+,
+                                     // not its multiplier field (Rasolo's says 50, he pays 100). Omitted otherwise
     }
   ],
 
@@ -98,6 +103,13 @@ no value; don't write `null` or `""`. The two big tables are positional arrays.
   //   reqs or -1. The player pays the cheapest one they meet; none met, the shop doesn't sell it to them.
   //   [] when the row's own price needs nothing beyond the shop.
   "stock": [[0, 5, 1, 7, 5, 0, "", []]],
+
+  // Positional: [shop, item, pay, currency, delta], what a shop pays for an item at its default stock
+  //   pay: the Wiki's store_buy_price; 0 is a price. A shop that won't buy an item ("N/A") has no row
+  //   currency: an item index; a row paid in a currency that isn't an item is left out
+  //   delta: Wiki store_delta, or 0. As in stock, the row without a note sets the pay
+  //   An older snapshot without buys reads as having none.
+  "buys": [[0, 5, 10240, 7, 30]],
 
   // Shop requirements, from tools/shop-rules.json (curated from the Wiki, which has no such Bucket field).
   // Composites refer to earlier entries. "vb" is the diary reward varbit, 1 once claimed.
