@@ -12,7 +12,7 @@ import java.util.function.IntToLongFunction;
 
 /**
  * What one make of a recipe costs and earns at Grand Exchange prices: the materials it uses up (tools are kept)
- * against its output. An item without a price leaves its side unknown, never free.
+ * against selling its output. An item without a price leaves its side unknown, never free.
  */
 final class Margin
 {
@@ -45,8 +45,11 @@ final class Margin
 		return item.tradeable == 1 && item.iconId() > 0;
 	}
 
-	/** {@code price} gives a priceable item record's price, 0 when it has none. */
-	static Margin of(GuideData data, Recipe recipe, IntToLongFunction price)
+	/**
+	 * {@code price} gives a priceable item record's price, 0 when it has none; the output is worth what selling it
+	 * on the GE brings under {@code settings} (after tax, when it counts), per item.
+	 */
+	static Margin of(GuideData data, Recipe recipe, IntToLongFunction price, Profit settings)
 	{
 		List<String> unpriced = new ArrayList<>();
 		double cost = 0;
@@ -70,7 +73,8 @@ final class Margin
 		{
 			xp += Math.max(0, ((Number) skill[2]).doubleValue());
 		}
-		return new Margin(costKnown ? Math.round(cost) : -1, each <= 0 ? -1 : Math.round(each * recipe.output[1]), xp,
+		return new Margin(costKnown ? Math.round(cost) : -1,
+			each <= 0 ? -1 : Math.round(settings.sale(each) * recipe.output[1]), xp,
 			unpriced, unpriced.size() == recipe.materials.length + 1);
 	}
 

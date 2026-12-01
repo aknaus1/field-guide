@@ -123,18 +123,6 @@ public interface FieldGuideConfig extends Config
 	}
 
 	@ConfigItem(
-		keyName = "recipeProfit",
-		name = "Show recipe profit",
-		description = "On recipe rows, show what one make costs and earns at Grand Exchange prices",
-		section = displaySection,
-		position = 13
-	)
-	default boolean recipeProfit()
-	{
-		return true;
-	}
-
-	@ConfigItem(
 		keyName = "rememberRecent",
 		name = "Remember recent lookups",
 		description = "List the last pages you opened on the start page; turning this off clears the list",
@@ -144,5 +132,86 @@ public interface FieldGuideConfig extends Config
 	default boolean rememberRecent()
 	{
 		return true;
+	}
+
+	@ConfigSection(
+		name = "Profit",
+		description = "Which profit lines pages show, and how they count Grand Exchange tax and runes",
+		position = 20
+	)
+	String profitSection = "profit";
+
+	@ConfigItem(
+		keyName = "flipProfit",
+		name = "Show flip profit",
+		description = "On shop rows, show how far to buy the stock down and still profit selling on the GE",
+		section = profitSection,
+		position = 21
+	)
+	default boolean flipProfit()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "alchProfit",
+		name = "Show alch profit",
+		description = "In an item's Uses, show when high alching it beats selling it on the GE",
+		section = profitSection,
+		position = 22
+	)
+	default boolean alchProfit()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "recipeProfit",
+		name = "Show recipe profit",
+		description = "On recipe rows, show what one make costs and earns at Grand Exchange prices",
+		section = profitSection,
+		position = 23
+	)
+	default boolean recipeProfit()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "geTax",
+		name = "Include GE tax",
+		description = "Count the 2% Grand Exchange tax on what selling there brings (flips, alchs against selling, "
+			+ "recipe output)",
+		section = profitSection,
+		position = 24
+	)
+	default boolean geTax()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "natureRune",
+		name = "Count nature rune",
+		description = "Take the nature rune that High Level Alchemy uses up off alch profits",
+		section = profitSection,
+		position = 25
+	)
+	default boolean natureRune()
+	{
+		return true;
+	}
+
+	@Range(min = 1)
+	@ConfigItem(
+		keyName = "minProfit",
+		name = "Minimum profit",
+		description = "The least gp per item a flip or alch line shows; flips stop buying below it",
+		section = profitSection,
+		position = 27
+	)
+	default int minProfit()
+	{
+		return 1;
 	}
 }

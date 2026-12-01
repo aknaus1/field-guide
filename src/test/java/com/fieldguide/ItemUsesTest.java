@@ -117,13 +117,22 @@ public class ItemUsesTest
 		// Tradeable items wait for prices, so their line is not among the ones built at once.
 		assertTrue(lines(1127).stream().noneMatch(l -> l.startsWith("High alch")));
 
-		assertEquals("High alch: 1,200 gp more than selling on the GE, after a nature rune",
-			ItemUses.alchProfit(2000, 700, 100).toString());
-		assertEquals("High alch: 300 gp more than selling on the GE (nature rune not counted)",
-			ItemUses.alchProfit(1000, 700, 0).toString());
-		assertNull(ItemUses.alchProfit(1000, 4300, 100));
-		assertNull(ItemUses.alchProfit(800, 700, 100));
-		assertNull(ItemUses.alchProfit(1000, 0, 100));
+		// Selling at 700 brings 686 after the 2% tax.
+		assertEquals("High alch: 1,214 gp more than selling on the GE, after a nature rune",
+			ItemUses.alchProfit(2000, 700, 100, Profit.DEFAULT).toString());
+		assertEquals("High alch: 314 gp more than selling on the GE (nature rune not counted)",
+			ItemUses.alchProfit(1000, 700, 0, Profit.DEFAULT).toString());
+		assertNull(ItemUses.alchProfit(1000, 4300, 100, Profit.DEFAULT));
+		assertNull(ItemUses.alchProfit(780, 700, 100, Profit.DEFAULT));
+		assertNull(ItemUses.alchProfit(1000, 0, 100, Profit.DEFAULT));
+
+		// The settings: no tax, no nature rune, a higher minimum.
+		ItemUses.Use untaxed = ItemUses.alchProfit(2000, 700, 100, new Profit(false, true, 1));
+		assertEquals("High alch: 1,200 gp more than selling on the GE, after a nature rune", untaxed.toString());
+		assertTrue(untaxed.tip, untaxed.tip.endsWith("before GE tax"));
+		assertEquals("High alch: 1,314 gp more than selling on the GE (nature rune not counted)",
+			ItemUses.alchProfit(2000, 700, 100, new Profit(true, false, 1)).toString());
+		assertNull(ItemUses.alchProfit(1000, 700, 0, new Profit(true, true, 315)));
 	}
 
 	@Test

@@ -71,6 +71,21 @@ public class PagesTest
 			return ROWS;
 		}
 
+		boolean flipProfit = true;
+		boolean alchProfit = true;
+
+		@Override
+		public boolean flipProfit()
+		{
+			return flipProfit;
+		}
+
+		@Override
+		public boolean alchProfit()
+		{
+			return alchProfit;
+		}
+
 		/** Prices by game id besides the whip's; answered later, as the client does, while {@code later} is set. */
 		final java.util.Map<Integer, Long> prices = new java.util.HashMap<>();
 		List<Runnable> later;
@@ -365,10 +380,18 @@ public class PagesTest
 			List<Ui.Row> rows = find(uses, Ui.Row.class, new ArrayList<>());
 			assertEquals(before + 1, rows.size());
 			String text = String.join("\n", texts(rows.get(rows.size() - 1), new ArrayList<>()));
-			assertTrue(text, text.contains("1,000 gp more than selling on the GE (nature rune not counted)"));
+			assertTrue(text, text.contains("1,760 gp more than selling on the GE (nature rune not counted)"));
+
+			// Show alch profit off: the price still comes in, but no row follows it.
+			CONTEXT.alchProfit = false;
+			CONTEXT.later.clear();
+			Section<?> off = section(fresh.page(new GuideData.Ref(false, plate)), "Uses");
+			CONTEXT.later.forEach(Runnable::run);
+			assertFalse(String.join("\n", texts(off, new ArrayList<>())).contains("more than selling on the GE"));
 		}
 		finally
 		{
+			CONTEXT.alchProfit = true;
 			CONTEXT.later = null;
 			CONTEXT.prices.remove(1127);
 		}
@@ -506,8 +529,8 @@ public class PagesTest
 			assertTrue(waiting, waiting.contains("Needs 38 Herblore (boostable)"));
 			CONTEXT.later.forEach(Runnable::run);
 			String text = String.join("\n", texts(section(page, "Made by"), new ArrayList<>()));
-			// 9,000 + 300 against 12,000, over 87.5 xp.
-			assertTrue(text, text.contains("Cost 9,300") && text.contains("Profit +2,700") && text.contains("31 gp/xp"));
+			// 9,000 + 300 against 12,000 less the 2% GE tax (11,760), over 87.5 xp.
+			assertTrue(text, text.contains("Cost 9,300") && text.contains("Profit +2,460") && text.contains("28 gp/xp"));
 			assertFalse(text, text.contains("GE prices ..."));
 			// Rows built again on the same page (a filter, a page turn) fill from the prices already got.
 			int asked = CONTEXT.later.size();
@@ -561,7 +584,7 @@ public class PagesTest
 			CONTEXT.prices.put(139, 12_000L);
 			madeBy.refill();
 			String after = String.join("\n", texts(madeBy, new ArrayList<>()));
-			assertTrue(after, after.contains("Profit +2,700"));
+			assertTrue(after, after.contains("Profit +2,460"));
 		}
 		finally
 		{
@@ -847,9 +870,17 @@ public class PagesTest
 			assertTrue(text, text.contains("Flip: buy all 3, +12 gp"));
 			// The 300 gp Armoury and the 640 gp shop make nothing.
 			assertEquals(text, 3, text.split("Flip:", -1).length - 1);
+
+			// Show flip profit off: no flip lines, even once the price is in.
+			CONTEXT.flipProfit = false;
+			CONTEXT.later.clear();
+			Section<?> off = open(pages.page(new GuideData.Ref(false, axe)), "Shops");
+			CONTEXT.later.forEach(Runnable::run);
+			assertFalse(String.join("\n", texts(off, new ArrayList<>())).contains("Flip:"));
 		}
 		finally
 		{
+			CONTEXT.flipProfit = true;
 			CONTEXT.later = null;
 			CONTEXT.prices.remove(1353);
 		}

@@ -4,16 +4,12 @@ package com.fieldguide;
  * Buying from a shop to sell on the Grand Exchange. A shop's price rises as its stock falls: the unit bought with
  * {@code k} fewer than the default stock costs {@code floor(price + value * delta * k)}, capped at the price plus five
  * times the item's value (the Wiki's shop calculator, with delta per mille of value; within 1 gp where the shop's
- * markup isn't a whole multiple of the value, as the snapshot keeps only the rounded price). Buying stays worth it while a
- * unit costs less than its GE price after tax, so the result is the stock to buy down to, a level that holds whatever
- * the shop has when the player arrives.
+ * markup isn't a whole multiple of the value, as the snapshot keeps only the rounded price). Buying stays worth it
+ * while a unit makes the {@link Profit} minimum selling on the GE, so the result is the stock to buy down to, a level
+ * that holds whatever the shop has when the player arrives.
  */
 final class Flip
 {
-	/** The GE tax on a sale: 2% of each item's price, rounded down, at most 5m per item. */
-	static final int TAX_PERCENT = 2;
-	static final long TAX_CAP = 5_000_000;
-
 	/** Units worth buying from the default stock; the stock left after them; their total profit. */
 	final int bought;
 	final int left;
@@ -24,8 +20,9 @@ final class Flip
 	final boolean endless;
 	/** Whether how fast the price rises isn't known, so only the first unit's profit is. */
 	final boolean unknownRise;
+	private final Profit settings;
 
-	private Flip(int bought, int left, long profit, long each, boolean endless, boolean unknownRise)
+	private Flip(int bought, int left, long profit, long each, boolean endless, boolean unknownRise, Profit settings)
 	{
 		this.bought = bought;
 		this.left = left;
@@ -33,12 +30,7 @@ final class Flip
 		this.each = each;
 		this.endless = endless;
 		this.unknownRise = unknownRise;
-	}
-
-	/** What one sale at {@code ge} brings after the GE tax. */
-	static long afterTax(long ge)
-	{
-		return ge - Math.min(TAX_CAP, ge * TAX_PERCENT / 100);
+		this.settings = settings;
 	}
 
 	/** What the unit bought {@code k} below the default stock costs. */
@@ -50,37 +42,38 @@ final class Flip
 
 	/**
 	 * Buying at {@code price} (default stock {@code stock}, which may be {@link GuideData#INFINITE}; a rise of
-	 * {@code delta} per mille of {@code value} per unit, 0 when the Wiki gives none) to sell at GE price {@code ge}.
-	 * Null when not even the first unit makes a profit, or the stock or the GE price isn't known.
+	 * {@code delta} per mille of {@code value} per unit, 0 when the Wiki gives none) to sell at GE price {@code ge},
+	 * buying while a unit makes at least the settings' minimum. Null when not even the first unit does, or the stock
+	 * or the GE price isn't known.
 	 */
-	static Flip of(int price, Integer value, int stock, double delta, long ge)
+	static Flip of(int price, Integer value, int stock, double delta, long ge, Profit settings)
 	{
-		long net = afterTax(ge);
+		long net = settings.sale(ge);
 		long each = net - price;
-		if (ge <= 0 || price <= 0 || each <= 0 || stock == GuideData.UNKNOWN || stock == 0)
+		if (ge <= 0 || price <= 0 || each < settings.min || stock == GuideData.UNKNOWN || stock == 0)
 		{
 			return null;
 		}
 		if (stock == GuideData.INFINITE)
 		{
-			return new Flip(0, 0, 0, each, true, false);
+			return new Flip(0, 0, 0, each, true, false, settings);
 		}
 		if (delta <= 0 || value == null || value <= 0)
 		{
-			return new Flip(0, 0, 0, each, false, true);
+			return new Flip(0, 0, 0, each, false, true, settings);
 		}
 		int bought = 0;
 		long profit = 0;
 		for (; bought < stock; bought++)
 		{
 			long gain = net - unitPrice(price, value, delta, bought);
-			if (gain <= 0)
+			if (gain < settings.min)
 			{
 				break;
 			}
 			profit += gain;
 		}
-		return new Flip(bought, stock - bought, profit, each, false, false);
+		return new Flip(bought, stock - bought, profit, each, false, false, settings);
 	}
 
 	/** The row's line, such as "Flip: buy down to 7 left, +2,340 gp". */
@@ -101,8 +94,9 @@ final class Flip
 	/** The line's tooltip: where the numbers come from. */
 	String tip(long ge, double delta)
 	{
-		String sale = "Sells for " + Ui.num(ge) + " gp on the GE, " + Ui.num(afterTax(ge)) + " after the "
-			+ TAX_PERCENT + "% tax";
+		String sale = "Sells for " + Ui.num(ge) + " gp on the GE" + (settings.tax ? ", " + Ui.num(settings.sale(ge))
+			+ " " + settings.taxNote() : " (" + settings.taxNote() + ")")
+			+ (settings.min > 1 ? "; counts units making at least " + Ui.num(settings.min) + " gp" : "");
 		if (endless)
 		{
 			return sale + ". This shop's stock never runs out, so the price stays the same";

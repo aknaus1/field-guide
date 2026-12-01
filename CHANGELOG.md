@@ -20,10 +20,10 @@ First release.
   show: hand-written notes for 241 items (`tools/item-uses.json`, checked against the Wiki), less any line Made by,
   Shops, Gathering or Dropped by already covers; for the rest, the gathering methods that use it up and the shops
   that take it as currency. Worn items near the top of their slot show their rank there, and high alch shows when
-  it beats the GE price. Items with nothing to add have no Uses section.
-- **Recipe profit:** Made by and Used in rows show what one make costs and earns at GE prices, before GE tax
-  ("Cost 9,300 · Profit +2,700 · 31 gp/xp"), and name the parts with no GE price. Turn off with **Show recipe
-  profit**.
+  it beats selling on the GE after tax. Items with nothing to add have no Uses section.
+- **Recipe profit:** Made by and Used in rows show what one make costs and earns at GE prices, selling the
+  output after GE tax ("Cost 9,300 · Profit +2,460 · 28 gp/xp"), and name the parts with no GE price. Turn off
+  with **Show recipe profit**.
 - **Level checks:** recipe and gathering rows say which levels the account still needs ("Needs 72 Herblore
   (boostable)"), and recipe lists can show **Only levels I have** (real levels; boosts and quests aren't counted).
   A level that isn't known is never shown as missing.
@@ -38,6 +38,9 @@ First release.
 - **Store flips:** Shops rows in coins, on item pages and shopkeepers' pages, show how far to buy the stock down
   and still profit selling on the GE after its 2% tax ("Flip: buy down to 7 left, +2,340 gp"), from the Wiki's
   per-unit price rise.
+- **Profit settings:** the **Profit** section turns the flip, high alch and recipe profit lines on or off, and
+  sets whether they count the 2% GE tax on what sells there (**Include GE tax**) and the nature rune an alch uses
+  (**Count nature rune**), and the least profit per item worth a line (**Minimum profit**).
 - **NPC pages:** a Combat stats card for each version, drawn as level tiles with skill icons, an accuracy and
   strength table by style, defence bars with the lowest in green, a bar for each max hit, and attack styles and
   immunities as chips (its level tiles stay in view when it's closed); locations with spawn counts, drops by drop

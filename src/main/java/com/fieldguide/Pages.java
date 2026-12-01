@@ -86,6 +86,24 @@ final class Pages
 			return true;
 		}
 
+		/** Whether shop rows show what flipping them to the GE makes. */
+		default boolean flipProfit()
+		{
+			return true;
+		}
+
+		/** Whether Uses shows a high alch that beats selling on the GE. */
+		default boolean alchProfit()
+		{
+			return true;
+		}
+
+		/** The settings profit figures follow: GE tax, nature runes, the least profit shown. */
+		default Profit profit()
+		{
+			return Profit.DEFAULT;
+		}
+
 		/** The NPC's picture, drawn from its game model once loaded; the placeholder figure until then. EDT. */
 		default JLabel npcIcon(GuideData.Npc npc)
 		{
@@ -280,15 +298,16 @@ final class Pages
 		{
 			lines.add(Ui.row(null, useLabel(use), null));
 		}
-		if (lines.getComponentCount() > 0 && ItemUses.alchs(item) && ItemUses.priced(item))
+		Profit settings = context.profit();
+		if (lines.getComponentCount() > 0 && context.alchProfit() && ItemUses.alchs(item) && ItemUses.priced(item))
 		{
-			int rune = uses.natureRune();
+			int rune = settings.nature ? uses.natureRune() : -1;
 			// The item's GE price and the nature rune's: 0 when RuneLite has none, -1 until it answers.
 			long[] prices = {-1, rune < 0 ? 0 : -1};
 			Runnable fill = () ->
 			{
 				ItemUses.Use use = prices[0] >= 0 && prices[1] >= 0
-					? ItemUses.alchProfit(item.highAlch, prices[0], prices[1]) : null;
+					? ItemUses.alchProfit(item.highAlch, prices[0], prices[1], settings) : null;
 				// The grid keeps a cell for a hidden row, so the row is only added once there is a profit to show.
 				if (use != null)
 				{
@@ -477,7 +496,7 @@ final class Pages
 		{
 			region.addActionListener(e -> section.firstPage());
 		}
-		if (!all.isEmpty() && Margin.priceable(data.items[item]))
+		if (!all.isEmpty() && context.flipProfit() && Margin.priceable(data.items[item]))
 		{
 			context.gePrice(data.items[item].iconId(), p ->
 			{
@@ -562,7 +581,7 @@ final class Pages
 		{
 			return null;
 		}
-		Flip flip = Flip.of(offer.price, data.items[stock.item].value, stock.stock, stock.delta, ge);
+		Flip flip = Flip.of(offer.price, data.items[stock.item].value, stock.stock, stock.delta, ge, context.profit());
 		if (flip == null)
 		{
 			return null;
@@ -852,11 +871,13 @@ final class Pages
 		asked.removeIf(i -> !Margin.priceable(data.items[i]));
 		Runnable fill = () ->
 		{
-			Margin margin = Margin.of(data, recipe, i -> known.getOrDefault(i, 0L));
+			Profit settings = context.profit();
+			Margin margin = Margin.of(data, recipe, i -> known.getOrDefault(i, 0L), settings);
 			Map<String, Color> facts = margin.facts();
 			lines.removeAll();
 			joinFacts(lines, facts.keySet(), facts, Ui.DIM, width);
-			String tip = "One make at Grand Exchange guide prices, before GE tax; tools aren't used up"
+			String tip = "One make at Grand Exchange guide prices, selling the output " + settings.taxNote()
+				+ "; tools aren't used up"
 				+ (margin.unpriced.isEmpty() ? "" : ". No price: " + String.join(", ", margin.unpriced));
 			for (Component line : lines.getComponents())
 			{
@@ -1302,7 +1323,7 @@ final class Pages
 			center.add(access);
 		}
 		Item item = data.items[stock.item];
-		if (Margin.priceable(item) && flipOffer(stock) != null)
+		if (context.flipProfit() && Margin.priceable(item) && flipOffer(stock) != null)
 		{
 			int id = item.iconId();
 			LongConsumer answer = p ->

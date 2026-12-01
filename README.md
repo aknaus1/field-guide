@@ -20,7 +20,7 @@ Every item and NPC name on a page opens its own page. The arrows beside the sear
 - **Item pages** show the GE price, value, high alch, weight, buy limit, examine text and equipment bonuses.
 - **Uses** sum up what stands out about an item, and only what the rest of the page doesn't show: hand-written
   notes for some items, the bait or currency it's used as, gear near the top of its slot, and high alching when it
-  beats the GE. Items with nothing to add skip the section.
+  beats selling on the GE. Items with nothing to add skip the section.
 - **Shops** that sell the item in any currency, showing the price your account pays (quest and diary discounts
   included) and what you still need where you can't buy yet. Sort by price or travel time, or pick one region.
   Coin shops that undercut the GE show how far to buy the stock down and still profit selling there, here and
@@ -42,8 +42,9 @@ Every item and NPC name on a page opens its own page. The arrows beside the sear
 
 Each page opens its first list and every section with a single row. Click any section's header to open or close
 it, and keep as many open as you like. Long lists come a page at a time with a filter box. **Settings** covers
-where **Lookup** appears, **Page size** (5 rows by default), **Show recipe profit**, **Dim members content** and
-**Remember recent lookups**.
+where **Lookup** appears, **Page size** (5 rows by default), **Dim members content** and **Remember recent
+lookups**. **Profit** turns the flip, high alch and recipe profit lines on or off, sets whether they count the GE
+tax and the nature rune, and sets the least profit per item worth showing.
 
 ## Routing with Shortest Path
 
@@ -66,7 +67,8 @@ work together:
 - All data is bundled, so the plugin makes no network requests (the **Wiki** button only opens your browser).
 - The data is a snapshot of the [Old School RuneScape Wiki](https://oldschool.runescape.wiki/) and can lag behind
   game updates. The start page shows its date.
-- Prices come from RuneLite and follow its price setting. Recipe profit is before GE tax; shop flips are after it.
+- Prices come from RuneLite and follow its price setting. Profit figures count the 2% GE tax on whatever sells on
+  the GE unless **Include GE tax** is off; the few tax-free items show slightly less profit than they make.
 
 ## Support
 
