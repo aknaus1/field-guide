@@ -75,6 +75,7 @@ First release.
   its first list and every single-row section; search results, Bookmarks and Recent start open, and a closed
   Bookmarks or Recent stays closed when the start page is built again. A section can show a short view under its
   header, open or closed. Sections show a page of rows at a time (**Rows per page**, 5 by default; "Page 1 of 4"),
-  with a filter box on longer lists. Long page titles and tooltips wrap.
+  with a filter box on longer lists; a list never gets shorter as its pages turn. Long page titles and tooltips
+  wrap.
 - All data is a bundled OSRS Wiki snapshot: the plugin makes no network requests.
 - README with page screenshots (`docs/images/`), the settings named and a Best Gear Setup section.
