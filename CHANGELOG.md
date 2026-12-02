@@ -5,9 +5,6 @@ what the Plugin Hub shows.
 
 ## Unreleased
 
-- Lists of several pages never get shorter as you page through them, so Prev and Next stay in place and a short
-  last page leaves space under its rows; they only move down, once, for a taller page than any shown before.
-
 ## 0.1.0 (in progress)
 
 First release.
@@ -76,6 +73,7 @@ First release.
   its first list and every single-row section; search results, Bookmarks and Recent start open, and a closed
   Bookmarks or Recent stays closed when the start page is built again. A section can show a short view under its
   header, open or closed. Sections show a page of rows at a time (**Rows per page**, 5 by default; "Page 1 of 4"),
-  with a filter box on longer lists. Long page titles and tooltips wrap.
+  with a filter box on longer lists; a list never gets shorter as its pages turn. Long page titles and tooltips
+  wrap.
 - All data is a bundled OSRS Wiki snapshot: the plugin makes no network requests.
 - README with page screenshots (`docs/images/`), the settings named and a Best Gear Setup section.
