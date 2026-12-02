@@ -1075,6 +1075,8 @@ def build_locations(raw, stats, npcs, npc_index):
 #   count:<n>:<a>,<b>,...   at least n of the listed requirements
 #   any:<a>|<b>|...         any one of them
 #   unknown:<why>           a real requirement the plugin can't check (minigame ranks, all music tracks)
+# A rule's optional "currency" replaces the one the Wiki gives every row of the shop, for reward shops it lists in
+# Coins (Mixology Rewards); a name that isn't an item is written as currency -1 with the name in notes.
 RULES = TOOLS / "shop-rules.json"
 DIARY_TIERS = ("EASY", "MEDIUM", "HARD", "ELITE")
 # Each diary tier's reward varbit (RuneLite's gameval VarbitID *_REWARD, as Quest Helper reads them): 1 once claimed.
@@ -1202,10 +1204,16 @@ def build_shops(raw, stats, items, npcs, npc_index, rules=None, reqs=None):
             stats.review["NPC sellers (no shop infobox) with more than 5 stock rows"][seller] = count
     kept = collections.defaultdict(list)  # seller -> rows
     buying = collections.defaultdict(list)  # seller -> rows the shop pays for, sold or not
+    rules = {} if rules is None else rules
     for row in raw["storeline"]:
         seller = norm_name(row["sold_by"])
         info = json.loads(row.get("sold_item_json") or "{}")
-        currency = plain(row.get("store_currency"))
+        # A curated currency replaces the Wiki's, which says "Coins" for some reward shops (Mixology Rewards).
+        wiki_currency = plain(row.get("store_currency"))
+        currency = (rules.get(seller) or {}).get("currency") or wiki_currency
+        if currency != wiki_currency:
+            stats.review["rows whose currency tools/shop-rules.json replaces"][
+                f"{seller}: {wiki_currency} -> {currency}"] += 1
         notes = plain(row.get("store_notes"))
         price = number(row.get("store_sell_price"))
         stats.review["currencies (all rows)"][currency] += 1
@@ -1245,7 +1253,6 @@ def build_shops(raw, stats, items, npcs, npc_index, rules=None, reqs=None):
 
     shops, stock, buys = [], [], []
     currency_cache = {}
-    rules = {} if rules is None else rules
     reqs = Requirements() if reqs is None else reqs
 
     def currency_index(name):

@@ -2,6 +2,7 @@ package com.fieldguide;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import com.fieldguide.MoneyMakers.Deal;
@@ -141,6 +142,18 @@ public class MoneyMakersTest
 		// Each one sold lowers the pay, so only so many make the minimum.
 		assertTrue(ring.tip, ring.tip.contains(" sold in a row each make at least the minimum profit"));
 		assertBestFirst(all);
+	}
+
+	@Test
+	public void generalStoresDontBuyWhatCantBeAlched()
+	{
+		// The Grid master altar icon scroll is "worth" 2,500,000 but can't be alched; it trades for far less.
+		int scroll = data.itemForId(31205);
+		assertNull(data.items[scroll].highAlch);
+		Map<Integer, Long> prices = Map.of(31205, 83_628L, 1333, 9000L);
+		List<Deal> all = deals(Mode.GE_SHOP, prices, Profit.DEFAULT, Access.NONE, false);
+		assertTrue(of(all, 31205).isEmpty());
+		assertFalse(of(all, 1333).isEmpty());
 	}
 
 	@Test

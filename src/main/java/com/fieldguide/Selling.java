@@ -11,8 +11,8 @@ import java.util.function.IntToLongFunction;
 
 /**
  * Selling to shops for coins: what each shop pays this player for an item, from the shops' own buy rows and, for a
- * tradeable item, the best-paying general store. Each one sold lowers what the shop pays for the next by its delta
- * per mille of the item's value, as buying raises a shop's price (see {@link Flip}).
+ * tradeable item that can be alched, the best-paying general store. Each one sold lowers what the shop pays for the
+ * next by its delta per mille of the item's value, as buying raises a shop's price (see {@link Flip}).
  */
 final class Selling
 {
@@ -87,7 +87,10 @@ final class Selling
 			}
 		}
 		Item it = data.items[item];
-		if (general >= 0 && it.tradeable == 1 && it.value != null && item != coins && !shops.contains(general))
+		// An item that can't be alched (bonds, event and league cosmetics, item sets) isn't counted: its value is often
+		// far above what it trades for, and shops refuse some of them (the Wiki: bonds are never sold in shops).
+		if (general >= 0 && it.tradeable == 1 && it.value != null && it.highAlch != null && it.highAlch > 0
+			&& item != coins && !shops.contains(general))
 		{
 			int[] gen = data.shops[general].gen;
 			int pay = (int) (it.value * (long) gen[0] / 1000);

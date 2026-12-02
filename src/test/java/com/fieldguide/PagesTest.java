@@ -1117,6 +1117,9 @@ public class PagesTest
 			String text = String.join("\n", texts(stock, new ArrayList<>()));
 			assertTrue(text, text.contains("Flip: buy down to 1 left, +8 gp"));
 			assertEquals(text, 1, text.split("Flip:", -1).length - 1);
+			// Each row also says what Bob pays for one, under its price and above the flip.
+			assertTrue(text, text.contains("Steel axe\n200 · stock 3\nBuys for 120 gp\nFlip:"));
+			assertTrue(text, text.contains("Buys for 9 gp"));
 		}
 		finally
 		{

@@ -38,7 +38,7 @@ Notes on the units: *items* fetched are `infobox_item` rows and kept are item re
 | gather row -> source npc record | 625 / 635 (98.4%) |
 | shop owner -> npc (shops with an infobox owner) | 434 / 436 (99.5%) |
 | NPC seller page -> npc | 154 / 156 (98.7%) |
-| distinct currencies -> item | 23 / 35 (65.7%) |
+| distinct currencies -> item | 23 / 36 (63.9%) |
 | LocLine wikitext matches the bucket row (order and coordinates) | 3,062 / 3,062 (100.0%) |
 | npcs (k=npc) with >= 1 location | 5,190 / 6,117 (84.8%) |
 | npcs (k=npc) with >= 1 location with coordinates | 4,179 / 6,117 (68.3%) |
@@ -50,7 +50,7 @@ Notes on the units: *items* fetched are `infobox_item` rows and kept are item re
 | shop places with a League region | 624 / 666 (93.7%) |
 | location `dv` versions (each comma-separated part) -> a drop `version` of the same npc | 633 / 677 (93.5%) |
 
-How item names were resolved (every lookup, including repeats): page: 80,810, display name: 3,821, missing: 1,212, redirect, then page#version: 446, page#version: 301, removed: 41, display name, any case: 8, redirect, then display name: 6, redirect, then page: 4. Lookups with several equally good candidates (first taken): 202 over 35 names.
+How item names were resolved (every lookup, including repeats): page: 80,810, display name: 3,821, missing: 1,213, redirect, then page#version: 446, page#version: 301, removed: 41, display name, any case: 8, redirect, then display name: 6, redirect, then page: 4. Lookups with several equally good candidates (first taken): 202 over 35 names.
 
 mapID distribution for shop places (635 with coordinates): 0: 508, 1-9999: 80, -1: 38, >= 10000: 9. Most common non-zero ids: -1: 38, 29: 21, 10: 19, 6: 9, 28: 7, 23: 5, 20: 4, 5: 4, 32: 3, 12: 3, 10022: 2, 26: 2.
 
@@ -63,10 +63,10 @@ mapID distribution for NPC locations (6,733 with coordinates): 0: 4,092, -1: 1,4
 | items | 3,033,192 | 486,775 |
 | npcs | 4,050,539 | 1,517,251 |
 | shops | 106,696 | 18,486 |
-| stock | 177,707 | 28,690 |
+| stock | 177,827 | 28,725 |
 | recipes | 556,427 | 67,921 |
 | drops | 2,192,521 | 346,013 |
-| whole file | 10,273,263 | 2,496,853 |
+| whole file | 10,273,254 | 2,496,858 |
 
 | record | count |
 | --- | --- |
@@ -301,11 +301,11 @@ Top 30 of each, with counts.
 | Heskel | 7 |
 | Imiago | 7 |
 
-### Currencies (all rows) (40 distinct, 6,400 total)
+### Currencies (all rows) (41 distinct, 6,400 total)
 
 | value | count |
 | --- | --- |
-| Coins | 5,680 |
+| Coins | 5,668 |
 | Points | 127 |
 | Tokkul | 126 |
 | Trading sticks | 74 |
@@ -318,6 +318,7 @@ Top 30 of each, with counts.
 | NMZ | 17 |
 | Tithe | 15 |
 | None | 14 |
+| Mox, aga and lye resin | 12 |
 | Supply Credits | 11 |
 | Void Knight commendation points | 11 |
 | Zeal Tokens | 11 |
@@ -334,9 +335,8 @@ Top 30 of each, with counts.
 | Brimhaven voucher | 5 |
 | Speedrun Points | 5 |
 | Frog token | 4 |
-| Stardust | 4 |
 
-### Currencies that are not items (stock currency -1, name in notes) (12 distinct, 261 total)
+### Currencies that are not items (stock currency -1, name in notes) (13 distinct, 267 total)
 
 | value | count |
 | --- | --- |
@@ -350,6 +350,7 @@ Top 30 of each, with counts.
 | Zeal Tokens | 11 |
 | Supply Credits | 10 |
 | Foundry Reputation | 9 |
+| Mox, aga and lye resin | 6 |
 | points | 4 |
 | pieces of eight | 1 |
 
@@ -753,6 +754,12 @@ Top 30 of each, with counts.
 | 1-5 | 1 |
 | 109–127 | 1 |
 
+### Rows whose currency tools/shop-rules.json replaces (1 distinct, 12 total)
+
+| value | count |
+| --- | --- |
+| Mixology Rewards: Coins -> Mox, aga and lye resin | 12 |
+
 ### Shops placed from their NPC's locations (no map row) (8 distinct, 15 total)
 
 | value | count |
@@ -862,9 +869,9 @@ Top 30 of each, with counts.
 | storeline | 2 | 2.0 |
 | total | 752 | 705.6 |
 
-This run sent 0 requests and took 3.5 s to build the snapshot and report.
+This run sent 0 requests and took 3.3 s to build the snapshot and report.
 
-- **Size: go.** The gzipped snapshot is 2,496,853 bytes (2.50 MB), under the 5 MB flag.
+- **Size: go.** The gzipped snapshot is 2,496,858 bytes (2.50 MB), under the 5 MB flag.
 - **Links: go.** Every reference is an index into `items` or `npcs`; a name without an infobox is a stub, so every row is clickable by construction.
 - **Icons: go, with one gap to review.** Item references with game ids (so `ItemManager` can draw an icon): stock item 99.6%, drop item 98.5%, recipe output 88.3%, recipe material 99.1%, recipe tool 97.4%. Below 90%: recipe output 88.3%: 379 are stubs (no item infobox: built furniture, ship parts and other non-items, which have no icon to show) and 314 are infobox items without game ids (314 of them Construction `(interface item)` pages).
 - **Routing: the main risk.** Off mapID 0: NPC locations 39% (1,455 on -1, 1,186 on other ids), shop places 20% (38 on -1, 89 on other ids). If -1 turns out to be real game coordinates (likely, see section 6) most NPC locations route; the other ids need a translation table.

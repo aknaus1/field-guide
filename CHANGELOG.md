@@ -5,6 +5,16 @@ what the Plugin Hub shows.
 
 ## Unreleased
 
+- Money makers: a long item name wraps beside its profit instead of being cut short.
+- Money makers: a general store no longer counts as buying an item that can't be alched (bonds, event and League
+  cosmetics, item sets), whose value is often far above its GE price (a Grid master altar icon scroll showed a
+  1.5m sale).
+- Shop pages: each item the shop sells also says what the shop pays for one ("Buys for 120 gp"), greyed while
+  the shop turns you away; hover for how much less it pays for each one you sell.
+- Data: Mixology Rewards is paid in resin, not coins (a `currency` in `tools/shop-rules.json` replaces the Wiki's
+  "Coins"), so its stock, such as the chugging barrel, no longer reads as a cheap coin buy in Money makers or on
+  item pages.
+
 ## 0.1.0 (in progress)
 
 First release.

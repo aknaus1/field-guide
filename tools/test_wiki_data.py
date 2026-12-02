@@ -524,6 +524,24 @@ class SnapshotShapeTest(unittest.TestCase):
         self.assertEqual({"k": "skill", "s": "SMITHING", "l": 85}, reqs[bar[1][2]])
         self.assertFalse(stats.review["shop notes without a curated rule (an unknown requirement)"])
 
+    def test_shop_rule_currency_replaces_the_wikis(self):
+        raw = fixture()
+        for row in raw["storeline"]:
+            if row["sold_item"] == "Rune scimitar" and not row["store_notes"]:
+                row["store_buy_price"] = "10240"
+        rules = {"Lumbridge General Store": {"currency": "Mox, aga and lye resin"}}
+        snapshot, stats = wiki_data.build(raw, "2026-11-24T12:00:00Z", rules)
+        self.assertEqual([], wiki_data.check(snapshot))
+        items = snapshot["items"]
+        rows = {items[r[1]]["n"]: r for r in snapshot["stock"] if r[0] == 0}
+        # Not an item, so -1 with the name in notes: the Wiki's "Coins" no longer reads as coins.
+        self.assertEqual(-1, rows["Rune scimitar"][3])
+        self.assertTrue(rows["Rune scimitar"][6].startswith("Mox, aga and lye resin"))
+        self.assertTrue(all(o[1] == -1 for o in rows["Rune scimitar"][7]))
+        # Nor does the shop pay coins for what it buys.
+        self.assertNotIn(0, [r[0] for r in snapshot["buys"]])
+        self.assertTrue(stats.review["rows whose currency tools/shop-rules.json replaces"])
+
     def test_requirement_strings(self):
         reqs = wiki_data.Requirements()
         count = reqs.ref("count:2:quest:A,quest:B,quest:C")

@@ -62,7 +62,7 @@ public class GuideDataTest
 		assertEquals(7108, data.npcs.length);
 		assertEquals(593, data.shops.length);
 		assertEquals(4835, data.stock.length);
-		assertEquals(4149, data.buys.length);
+		assertEquals(4143, data.buys.length);
 		assertEquals(5917, data.recipes.length);
 		assertEquals(40059, data.drops.length);
 		assertEquals(635, data.gather.length);
@@ -156,6 +156,20 @@ public class GuideDataTest
 		// A general store buys anything at 40% of its value, 3% less per one it holds; a specialty shop doesn't.
 		assertArrayEquals(new int[]{400, 30}, data.shops[shop("Lumbridge General Store")].gen);
 		assertNull(data.shops[shop("Bob's Brilliant Axes.")].gen);
+	}
+
+	@Test
+	public void rewardShopsTheWikiCallsCoinsAreNot()
+	{
+		// The Wiki lists Mixology Rewards in Coins; tools/shop-rules.json sets its resin, which isn't an item.
+		int mixology = shop("Mixology Rewards");
+		assertTrue(data.shopStock[mixology].length > 0);
+		for (int row : data.shopStock[mixology])
+		{
+			assertEquals(-1, data.stock[row].currency);
+			assertTrue(data.stock[row].notes.startsWith("Mox, aga and lye resin"));
+		}
+		assertTrue(Arrays.stream(data.buys).noneMatch(b -> b.shop == mixology));
 	}
 
 	@Test

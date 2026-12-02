@@ -1374,8 +1374,8 @@ final class Pages
 	}
 
 	/**
-	 * A row of a shop's stock: the item, the price, and what flipping it to the GE makes (see {@link Flip}), added
-	 * under the price once RuneLite's price answers. A click opens the item.
+	 * A row of a shop's stock: the item, the price, what the shop pays for one, and what flipping it to the GE makes
+	 * (see {@link Flip}), added under those once RuneLite's price answers. A click opens the item.
 	 */
 	private JComponent stockRow(Stock stock, Shop shop)
 	{
@@ -1383,6 +1383,12 @@ final class Pages
 		JPanel center = Ui.list(2);
 		center.add(star(Ui.label(data.items[stock.item].label(), Color.WHITE, false), members));
 		center.add(price(stock));
+		JLabel pays = pays(stock);
+		if (pays != null)
+		{
+			center.add(pays);
+		}
+		int flipAt = center.getComponentCount();
 		JLabel access = access(stock);
 		if (access != null)
 		{
@@ -1401,7 +1407,7 @@ final class Pages
 				JLabel flip = flip(stock, p);
 				if (flip != null)
 				{
-					center.add(flip, 2);
+					center.add(flip, flipAt);
 					center.revalidate();
 					center.repaint();
 				}
@@ -1417,6 +1423,29 @@ final class Pages
 		}
 		return Ui.row(Ui.itemIcon(itemManager, data.items[stock.item].iconId()), center, null)
 			.fade(fade(shop.members | members)).click(() -> open.accept(new Ref(false, stock.item)));
+	}
+
+	/**
+	 * What the shop pays for one of a stock row's item while it holds its usual stock ("Buys for 400 gp"); null when
+	 * it doesn't buy it. Dim while the shop turns the player away.
+	 */
+	private JLabel pays(Stock stock)
+	{
+		GuideData.Buy buy = Arrays.stream(data.itemBuys[stock.item]).mapToObj(b -> data.buys[b])
+			.filter(b -> b.shop == stock.shop).findFirst().orElse(null);
+		if (buy == null)
+		{
+			return null;
+		}
+		Access.Offer offer = context.access().selling(data, buy.shop, buy.pay, buy.currency);
+		String currency = "Coins".equals(data.items[buy.currency].name) ? "gp" : data.items[buy.currency].name;
+		JLabel label = Ui.label("Buys for " + Ui.num(buy.pay) + " " + currency,
+			offer.status == Access.Status.OPEN ? Ui.DIM : Ui.MUTED, true);
+		Integer value = data.items[stock.item].value;
+		long drop = value == null ? 0 : (long) Math.floor(value * buy.delta / 1000 + 1e-6);
+		label.setToolTipText(Ui.tip("What the shop pays for one while it holds its usual stock"
+			+ (drop > 0 ? "; " + Ui.num(drop) + " " + currency + " less for each one you sell" : "")));
+		return Ui.cap(label, Ui.INNER - 16);
 	}
 
 	// Money makers
@@ -1499,15 +1528,22 @@ final class Pages
 		JLabel gain = Ui.label("+" + Ui.num(deal.each) + " gp", deal.locked ? Ui.MUTED : Margin.PROFIT, true);
 		JLabel icon = Ui.itemIcon(itemManager, item.iconId());
 		// The whole row explains itself on hover, not only its second line.
-		for (JComponent part : new JComponent[]{where, gain, icon})
+		for (JComponent part : new JComponent[]{name, where, gain, icon})
 		{
 			if (part != null)
 			{
 				part.setToolTipText(tip);
 			}
 		}
-		// The name's tip starts with the name, which a long one has cut short.
-		name.setToolTipText(Ui.tip(item.label() + ". " + deal.tip));
+		// A long name wraps beside the profit rather than losing its end; the profit stays on its first line.
+		int width = Ui.INNER - 52 - gain.getPreferredSize().width - 6;
+		if (name.getPreferredSize().width > width)
+		{
+			// The members star sits after the text, so the text wraps short of it.
+			name.setText(Ui.wrappedText(item.label(), width
+				- (name.getIcon() == null ? 0 : name.getIcon().getIconWidth() + name.getIconTextGap())));
+			gain.setVerticalAlignment(JLabel.TOP);
+		}
 		// The profit shares the name's line, so where to buy and sell has the row's whole width.
 		JPanel center = Ui.list(2);
 		center.add(Ui.line(name, gain));
