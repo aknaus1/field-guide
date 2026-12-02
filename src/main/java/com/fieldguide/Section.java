@@ -3,6 +3,7 @@ package com.fieldguide;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Cursor;
+import java.awt.Dimension;
 import java.awt.GridLayout;
 import java.awt.Rectangle;
 import java.util.ArrayList;
@@ -32,12 +33,15 @@ import net.runelite.client.ui.components.IconTextField;
  * The sections of a page form a {@link Group}: each opens and closes on its own, so any number can be open, and the
  * top one with more than one row starts open. A section of a group with no rows is left out of the page, and one with
  * a single row starts open too. A section of no group (search results, the start page's lists) starts open. Rows stay
- * data until their page is shown: a closed section builds none, and its on-open hook (such as asking for travel
- * times) runs only when it is first open. A section may also have a short view of its rows ({@link #brief}), shown
+ * data until their section is open: a closed section builds none, and its on-open hook (such as asking for travel
+ * times) runs only when it is first open. A list of several pages keeps the height of its tallest page as its pages
+ * turn, so it builds every row once to measure them when it opens. A section may also have a short view of its rows ({@link #brief}), shown
  * under the header whether it is open or closed. EDT only.
  */
 final class Section<T> extends JPanel
 {
+	/** The space between rows. */
+	private static final int ROW_GAP = 1;
 	/** The page's sections, which keeps whether this one is open; null for a section on its own. */
 	private final Group group;
 	/** Whether a section of no group is open. */
@@ -64,7 +68,23 @@ final class Section<T> extends JPanel
 	private final JLabel count = Ui.label("", Ui.DIM, true);
 	private final JPanel body = new JPanel(new BorderLayout(0, 4));
 	private final JPanel controls = Ui.list(4);
-	private final JPanel rows = Ui.list(1);
+	private final JPanel rows = Ui.list(ROW_GAP);
+	/**
+	 * Holds the rows at their own height, and at least {@link #tallest}: a list of several pages keeps one height as
+	 * its pages turn, so the pager stays put and a short last page leaves space under its rows.
+	 */
+	private final JPanel frame = new JPanel(new BorderLayout())
+	{
+		@Override
+		public Dimension getPreferredSize()
+		{
+			Dimension size = super.getPreferredSize();
+			size.height = Math.max(size.height, tallest);
+			return size;
+		}
+	};
+	/** The height of this list's tallest page of rows; 0 for a single page, or not yet measured. */
+	private int tallest;
 	private final JPanel pager = new JPanel(new BorderLayout());
 	private final JLabel prev = new Ui.Flat("Prev", Ui.BACK, "Previous page", () -> turn(-1));
 	private final JLabel next = new Ui.Flat("Next", Ui.FORWARD, "Next page", () -> turn(1));
@@ -128,7 +148,9 @@ final class Section<T> extends JPanel
 		body.setOpaque(false);
 		body.setBorder(new EmptyBorder(0, Ui.PAD, Ui.PAD, Ui.PAD));
 		body.add(controls, BorderLayout.NORTH);
-		body.add(rows, BorderLayout.CENTER);
+		frame.setOpaque(false);
+		frame.add(rows, BorderLayout.NORTH);
+		body.add(frame, BorderLayout.CENTER);
 		body.add(pager, BorderLayout.SOUTH);
 		add(body, BorderLayout.CENTER);
 	}
@@ -283,6 +305,8 @@ final class Section<T> extends JPanel
 	void firstPage()
 	{
 		page = 0;
+		// Different rows (another drop-down choice, filter text) may be a different height, so measure them again.
+		tallest = 0;
 		refill();
 	}
 
@@ -341,11 +365,7 @@ final class Section<T> extends JPanel
 			{
 				view.page = page;
 			}
-			rows.removeAll();
-			for (int i = page * pageSize; i < Math.min(shown.size(), (page + 1) * pageSize); i++)
-			{
-				rows.add(build.apply(shown.get(i)));
-			}
+			fillRows(shown, pages);
 			if (shown.isEmpty())
 			{
 				// With no rows at all (still loading), the filter isn't what left it empty.
@@ -360,6 +380,32 @@ final class Section<T> extends JPanel
 		revalidate();
 		repaint();
 		return this;
+	}
+
+	/**
+	 * Builds the current page's rows, and keeps a list of several pages at the height of its tallest page, as rows
+	 * differ in height (a row may have an extra line). Every page is built once to measure it when the list is first
+	 * shown open, and again after the rows change ({@link #firstPage}); the current page keeps the rows built for
+	 * that, so each row is built once. A page that grows later (rows sorted again) raises the height.
+	 */
+	private void fillRows(List<T> shown, int pages)
+	{
+		rows.removeAll();
+		int current = page * pageSize;
+		if (pages <= 1)
+		{
+			tallest = 0;
+		}
+		boolean measure = pages > 1 && tallest == 0;
+		for (int from = measure ? 0 : current; from < shown.size() && (measure || from == current); from += pageSize)
+		{
+			JPanel into = from == current ? rows : Ui.list(ROW_GAP);
+			shown.subList(from, Math.min(shown.size(), from + pageSize)).forEach(row -> into.add(build.apply(row)));
+			if (pages > 1)
+			{
+				tallest = Math.max(tallest, into.getPreferredSize().height);
+			}
+		}
 	}
 
 	private void addFilter()

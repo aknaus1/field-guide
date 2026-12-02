@@ -5,6 +5,9 @@ what the Plugin Hub shows.
 
 ## Unreleased
 
+- Lists of several pages keep one height as you page through them, so Prev and Next stay in place and a short
+  last page leaves space under its rows.
+
 ## 0.1.0 (in progress)
 
 First release.
