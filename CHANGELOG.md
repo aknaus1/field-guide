@@ -5,16 +5,6 @@ what the Plugin Hub shows.
 
 ## Unreleased
 
-- Money makers: a long item name wraps beside its profit instead of being cut short.
-- Money makers: a general store no longer counts as buying an item that can't be alched (bonds, event and League
-  cosmetics, item sets), whose value is often far above its GE price (a Grid master altar icon scroll showed a
-  1.5m sale).
-- Shop pages: each item the shop sells also says what the shop pays for one ("Buys for 120 gp"), greyed while
-  the shop turns you away; hover for how much less it pays for each one you sell.
-- Data: Mixology Rewards is paid in resin, not coins (a `currency` in `tools/shop-rules.json` replaces the Wiki's
-  "Coins"), so its stock, such as the chugging barrel, no longer reads as a cheap coin buy in Money makers or on
-  item pages.
-
 ## 0.1.0 (in progress)
 
 First release.
@@ -52,12 +42,14 @@ First release.
   sets whether they count the 2% GE tax on what sells there (**Include GE tax**) and the nature rune an alch uses
   (**Include nature rune cost**), and the least profit per item worth a line (**Minimum profit**).
 - **Shop pay data:** the bundled data records what each shop pays for the items it buys (including ones it
-  doesn't stock), the shops that only buy, and each general store's pay rate.
+  doesn't stock), the shops that only buy, and each general store's pay rate. A shopkeeper's page says what the
+  shop pays for each item it sells ("Buys for 120 gp").
 - **Money makers:** a start-page list of ways to make money at GE prices, the most profit per item first, in six
   modes: shop to GE, GE to high alch, shop to high alch, making items from GE materials, and GE to shop and shop to
-  shop, selling to the shop that pays the most (general stores pay their share of any tradeable item's value). It
-  follows the Profit settings, and **Hide locked shops in Money makers** leaves out shops the account can't trade
-  with yet; a locked deal says what it needs, with its profit greyed. A shop's name on a row opens its shopkeeper.
+  shop, selling to the shop that pays the most (general stores pay their share of the value of any tradeable item
+  that can be alched). It follows the Profit settings, and **Hide locked shops in Money makers** leaves out shops
+  the account can't trade with yet; a locked deal says what it needs, with its profit greyed. A shop's name on a
+  row opens its shopkeeper.
 - **NPC pages:** a Combat stats card for each version, drawn as level tiles with skill icons, an accuracy and
   strength table by style, defence bars with the lowest in green, a bar for each max hit, and attack styles and
   immunities as chips (its level tiles stay in view when it's closed); locations with spawn counts, drops by drop
