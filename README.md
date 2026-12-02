@@ -32,7 +32,8 @@ same page with the same filter and drop-down choices, scrolled to the same place
 - **Drops** with quantity, rarity and the kills for a 50% and 90% chance at that rate (hover for 99%).
 - **Gathering:** fishing spots, hunter creatures, rocks, trees and thieving targets, with level, XP and bait.
 - **NPC pages:** combat stats for each version (levels, bonuses, defences, max hits, weakness, Slayer level and
-  immunities), locations with spawn counts, drops by table and the shop the NPC runs.
+  immunities), locations with spawn counts, drops by table and the shop the NPC runs, with what it sells each
+  item for and what it pays for one.
 - **Money makers** on the start page list ways to turn coins into more at GE prices, the most profit per item first:
   buying from shops to sell on the GE, buying on the GE or from shops to high alch, making items from GE
   materials, and selling to the shop that pays the most (general stores included), bought on the GE or from

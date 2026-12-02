@@ -1755,13 +1755,14 @@
   "Mixology Rewards": {
    "req": [],
    "items": {},
+   "currency": "Mox, aga and lye resin",
    "wiki": "https://oldschool.runescape.wiki/w/Mixology_Rewards",
    "quote": "Participating in mixology requires level 60 Herblore and completion of Children of the Sun",
    "unsure": true,
    "sources": {
     "req": "https://oldschool.runescape.wiki/w/Mastering_Mixology"
    },
-   "comment": "Wiki only gates participation (earning resin); it does not say whether Supervisor Lalo's shop opens without 60 Herblore and Children of the Sun."
+   "comment": "Wiki only gates participation (earning resin); it does not say whether Supervisor Lalo's shop opens without 60 Herblore and Children of the Sun. Paid in mox, aga and lye resin points; the Wiki's stock rows say Coins, so the currency is set here."
   },
   "Moon Clan Fine Clothes.": {
    "req": [
