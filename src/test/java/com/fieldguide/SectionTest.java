@@ -182,7 +182,7 @@ public class SectionTest
 	}
 
 	@Test
-	public void turningPagesKeepsTheListOneHeight() throws Exception
+	public void turningPagesNeverMakesTheListShorter() throws Exception
 	{
 		SwingUtilities.invokeAndWait(() ->
 		{
@@ -192,30 +192,54 @@ public class SectionTest
 			{
 				rows.add("r" + i);
 			}
-			Section<String> list = new Section<>("Drops", null, 5, () -> rows, SectionTest::row, "").refill();
-			int height = list.getPreferredSize().height;
+			List<JPanel> built = new ArrayList<>();
+			Section<String> list = new Section<>("Drops", null, 5, () -> rows, r ->
+			{
+				JPanel row = row(r);
+				built.add(row);
+				return row;
+			}, "").refill();
+			// Only the shown page is built: building a row can ask for prices, pictures and travel times.
+			assertEquals(5, built.size());
+			int first = list.getPreferredSize().height;
 			click(pagerButton(list, "Next"));
 			assertTrue(labels(list).contains("Page 2 of 3"));
-			assertEquals(height, list.getPreferredSize().height);
+			int tallest = list.getPreferredSize().height;
+			assertTrue("r7's second line makes page 2 taller", tallest > first);
 			click(pagerButton(list, "Next"));
 			assertTrue(labels(list).contains("Page 3 of 3"));
-			assertEquals(height, list.getPreferredSize().height);
+			assertEquals(tallest, list.getPreferredSize().height);
 			click(pagerButton(list, "Prev"));
 			click(pagerButton(list, "Prev"));
-			assertEquals(height, list.getPreferredSize().height);
+			assertEquals(tallest, list.getPreferredSize().height);
 
-			// Opened at its short last page (the page built again), it is as tall from the start.
+			// A row that grows once it is shown (price lines arriving) raises the height, which then stays: page 1
+			// with two more lines is taller than page 2 with one.
+			JPanel shown = built.get(built.size() - 1);
+			shown.add(new JLabel("Cost 100 gp"));
+			shown.add(new JLabel("Profit +10 gp"));
+			shown.invalidate();
+			int grown = list.getPreferredSize().height;
+			assertTrue(grown > tallest);
+			click(pagerButton(list, "Next"));
+			assertEquals(grown, list.getPreferredSize().height);
+
+			// Other rows (a filter or drop-down change) start again from their own height.
+			list.firstPage();
+			assertEquals(first, list.getPreferredSize().height);
+
+			// Opened at its short last page (left there, the page built again), it reserves a full page of rows.
 			Section.View view = new Section.View();
 			view.page = 2;
 			Section<String> again = new Section<>("Drops", null, 5, () -> rows, SectionTest::row, "").keep(view)
 				.refill();
 			assertTrue(labels(again).contains("Page 3 of 3"));
-			assertEquals(height, again.getPreferredSize().height);
+			assertEquals(first, again.getPreferredSize().height);
 
 			// Rows that fit on one page have no pager and take only their own height.
 			Section<String> one = new Section<>("Drops", null, 5, () -> rows.subList(0, 2), SectionTest::row, "")
 				.refill();
-			assertTrue(one.getPreferredSize().height < height);
+			assertTrue(one.getPreferredSize().height < first);
 		});
 	}
 
@@ -281,8 +305,8 @@ public class SectionTest
 				built[0]++;
 				return new JLabel(row);
 			}, "None").filter(r -> r, true, "Filter").keep(view).refill();
-			// One fill builds each row once: every page is measured, and the shown page keeps its measured rows.
-			assertEquals(12, built[0]);
+			// One fill builds only the shown page's rows.
+			assertEquals(5, built[0]);
 			assertTrue(texts(list).containsAll(List.of("r6", "r10", "Page 2 of 3")));
 			assertEquals(1, view.page);
 			assertEquals("r", view.filter);
