@@ -445,12 +445,13 @@ final class Access
 				others.put(id, name);
 			}
 		});
+		// Every subscriber gets the same map, so none of them can change what the others see.
 		Map<String, Object> payload = new HashMap<>();
 		payload.put("version", 1);
 		payload.put("known", known);
-		payload.put("coins", coins);
-		payload.put("other", others);
-		return payload;
+		payload.put("coins", Collections.unmodifiableMap(coins));
+		payload.put("other", Collections.unmodifiableMap(others));
+		return Collections.unmodifiableMap(payload);
 	}
 
 	/** An offer's currency name: its item's, or the row's own, named first in its notes. */
@@ -500,17 +501,21 @@ final class Access
 		return Character.toUpperCase(lower.charAt(0)) + lower.substring(1);
 	}
 
-	/** RuneLite's quest for a constant name, or null when this client has none by that name. */
-	static Quest quest(String name)
+	/** RuneLite's quests by constant name, for the requirement checks every shop row makes. */
+	private static final Map<String, Quest> QUESTS = new HashMap<>();
+
+	static
 	{
 		for (Quest quest : Quest.values())
 		{
-			if (quest.name().equals(name))
-			{
-				return quest;
-			}
+			QUESTS.put(quest.name(), quest);
 		}
-		return null;
+	}
+
+	/** RuneLite's quest for a constant name, or null when this client has none by that name. */
+	static Quest quest(String name)
+	{
+		return name == null ? null : QUESTS.get(name);
 	}
 
 }

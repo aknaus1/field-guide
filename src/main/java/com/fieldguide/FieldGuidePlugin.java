@@ -40,6 +40,8 @@ import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
+import net.runelite.client.events.ExternalPluginsChanged;
+import net.runelite.client.events.PluginChanged;
 import net.runelite.client.events.PluginMessage;
 import net.runelite.client.events.ProfileChanged;
 import net.runelite.client.events.RuneScapeProfileChanged;
@@ -94,9 +96,9 @@ public class FieldGuidePlugin extends Plugin
 	static final String SHOP_ACCESS = "shopAccess";
 	private static final String PROGRESS_KEY = "progress";
 	private static final String BEST_GEAR_SETUP = "Best Gear Setup";
-	/** Settings whose change builds the shown page again. */
-	/** How many GE prices to look up per client tick. */
+	/** How many GE prices to look up per frame. */
 	private static final int PRICE_BATCH = 2000;
+	/** Settings whose change builds the shown page again. */
 	private static final Set<String> REFRESH_KEYS = Set.of("dimMembers", "pageSize", "recipeProfit", "flipProfit",
 		"alchProfit", "geTax", "natureRune", "minProfit", "hideLocked");
 
@@ -119,6 +121,8 @@ public class FieldGuidePlugin extends Plugin
 	private Set<Integer> diaryVarbits = Collections.emptySet();
 	/** Namespaces of the plugins that asked for {@link Access#payload}; each gets it again when it changes. */
 	private final Set<String> subscribers = ConcurrentHashMap.newKeySet();
+	/** The names of the plugins that are on, or null to read them again (a plugin started, stopped or installed). */
+	private volatile Set<String> activePlugins;
 
 	private FieldGuidePanel panel;
 	private NavigationButton navButton;
@@ -136,7 +140,7 @@ public class FieldGuidePlugin extends Plugin
 	@Override
 	protected void startUp()
 	{
-		npcIcons = new NpcIcons(client, clientThread);
+		npcIcons = new NpcIcons(client, clientThread, executor);
 		panel = new FieldGuidePanel(itemManager, new Router(), new Settings());
 		navButton = NavigationButton.builder()
 			.tooltip("Field Guide")
@@ -178,6 +182,11 @@ public class FieldGuidePlugin extends Plugin
 	/** Client thread: shops can be answered now; read the account and tell other plugins. */
 	private void dataLoaded(GuideData loaded)
 	{
+		if (data != loaded)
+		{
+			// Stopped (or restarted) since the load: don't announce data that's gone.
+			return;
+		}
 		Set<Integer> varbits = new HashSet<>();
 		for (GuideData.Req req : loaded.reqs)
 		{
@@ -201,13 +210,19 @@ public class FieldGuidePlugin extends Plugin
 		Map<String, Object> stopped = new HashMap<>();
 		stopped.put("version", 1);
 		stopped.put("stopped", true);
-		subscribers.forEach(ns -> eventBus.post(new PluginMessage(ns, SHOP_ACCESS, stopped)));
+		Set<String> told = new HashSet<>(subscribers);
 		subscribers.clear();
 		sent = null;
 		access = Access.NONE;
-		levels.clear();
+		// Other plugins' messages and the levels are the client thread's, like every other post and read.
+		clientThread.invoke(() ->
+		{
+			told.forEach(ns -> eventBus.post(new PluginMessage(ns, SHOP_ACCESS, stopped)));
+			levels.clear();
+		});
 		clientToolbar.removeNavigation(navButton);
 		navButton = null;
+		activePlugins = null;
 		panel = null;
 		bookmarks = null;
 		npcIcons.stop();
@@ -386,17 +401,35 @@ public class FieldGuidePlugin extends Plugin
 		});
 	}
 
-	/** Whether a plugin with this name is installed and on. */
+	/** Whether a plugin with this name is installed and on. Pages ask per row, so the answer is kept until one changes. */
 	private boolean active(String name)
 	{
-		for (Plugin plugin : pluginManager.getPlugins())
+		Set<String> on = activePlugins;
+		if (on == null)
 		{
-			if (name.equals(plugin.getName()) && pluginManager.isPluginActive(plugin))
+			on = new HashSet<>();
+			for (Plugin plugin : pluginManager.getPlugins())
 			{
-				return true;
+				if (pluginManager.isPluginActive(plugin))
+				{
+					on.add(plugin.getName());
+				}
 			}
+			activePlugins = on;
 		}
-		return false;
+		return on.contains(name);
+	}
+
+	@Subscribe
+	public void onPluginChanged(PluginChanged event)
+	{
+		activePlugins = null;
+	}
+
+	@Subscribe
+	public void onExternalPluginsChanged(ExternalPluginsChanged event)
+	{
+		activePlugins = null;
 	}
 
 	@Subscribe
@@ -487,11 +520,15 @@ public class FieldGuidePlugin extends Plugin
 		{
 			return;
 		}
-		access = Access.load(configManager.getRSProfileConfiguration(FieldGuideConfig.GROUP, PROGRESS_KEY));
-		levels.clear();
-		readPending = true;
-		refreshPanel();
-		publishChanged();
+		// RuneLite announces a profile change on the thread that caused it; the levels and messages are the client's.
+		clientThread.invoke(() ->
+		{
+			access = Access.load(configManager.getRSProfileConfiguration(FieldGuideConfig.GROUP, PROGRESS_KEY));
+			levels.clear();
+			readPending = true;
+			refreshPanel();
+			publishChanged();
+		});
 	}
 
 	/** Sends what shops sell this account to every subscriber, unless it is what they last got; true if it sent. */
@@ -662,30 +699,27 @@ public class FieldGuidePlugin extends Plugin
 			return config.hideLocked();
 		}
 
+		/** Prices a batch per frame, so a long list doesn't hold up the game, then answers on the EDT. */
 		@Override
 		public void gePrices(int[] ids, Consumer<Map<Integer, Long>> prices)
 		{
-			priceFrom(ids, 0, new HashMap<>(), prices);
-		}
-
-		/** Prices a batch per client tick, so a long list doesn't hold up the game, then answers on the EDT. */
-		private void priceFrom(int[] ids, int from, Map<Integer, Long> got, Consumer<Map<Integer, Long>> prices)
-		{
+			Map<Integer, Long> got = new HashMap<>();
+			int[] next = {0};
+			// A task that returns false stays queued for the next frame.
 			clientThread.invokeLater(() ->
 			{
-				int to = Math.min(ids.length, from + PRICE_BATCH);
-				for (int i = from; i < to; i++)
+				int to = Math.min(ids.length, next[0] + PRICE_BATCH);
+				for (int i = next[0]; i < to; i++)
 				{
 					got.put(ids[i], (long) itemManager.getItemPrice(ids[i]));
 				}
+				next[0] = to;
 				if (to < ids.length)
 				{
-					priceFrom(ids, to, got, prices);
+					return false;
 				}
-				else
-				{
-					SwingUtilities.invokeLater(() -> prices.accept(got));
-				}
+				SwingUtilities.invokeLater(() -> prices.accept(got));
+				return true;
 			});
 		}
 

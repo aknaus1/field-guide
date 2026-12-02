@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentLinkedDeque;
+import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
 import javax.imageio.ImageIO;
 import javax.swing.ImageIcon;
@@ -57,6 +58,8 @@ final class NpcIcons
 
 	private final Client client;
 	private final ClientThread clientThread;
+	/** Decodes the bundled pictures, off the EDT. */
+	private final Executor executor;
 	/** EDT: drawn pictures by key (an NPC id, or a lower-case name for records without ids), least recent first. */
 	private final Map<Object, BufferedImage> drawn = new LinkedHashMap<Object, BufferedImage>(64, 0.75f, true)
 	{
@@ -75,10 +78,11 @@ final class NpcIcons
 	private final Map<String, Integer> names = new HashMap<>();
 	private int scanned;
 
-	NpcIcons(Client client, ClientThread clientThread)
+	NpcIcons(Client client, ClientThread clientThread, Executor executor)
 	{
 		this.client = client;
 		this.clientThread = clientThread;
+		this.executor = executor;
 	}
 
 	/** EDT: a label showing the placeholder now and the NPC's picture once it is drawn. */
@@ -91,11 +95,6 @@ final class NpcIcons
 			return label;
 		}
 		BufferedImage image = drawn.get(key);
-		if (image == null && npc.image != null)
-		{
-			image = bundled(npc.image);
-			drawn.put(key, image);
-		}
 		if (image != null)
 		{
 			show(label, image);
@@ -110,6 +109,13 @@ final class NpcIcons
 		labels = new ArrayList<>();
 		labels.add(label);
 		waiting.put(key, labels);
+		if (npc.image != null)
+		{
+			// A list can show dozens of bundled pictures, so they are decoded off the EDT too.
+			String base64 = npc.image;
+			executor.execute(() -> finish(key, bundled(base64)));
+			return label;
+		}
 		queue.add(new Request(key));
 		if (running.compareAndSet(false, true))
 		{

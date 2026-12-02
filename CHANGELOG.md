@@ -39,8 +39,10 @@ First release.
   and still profit selling on the GE after its 2% tax ("Flip: buy down to 7 left, +2,340 gp"), from the Wiki's
   per-unit price rise.
 - **Profit settings:** the **Profit** section turns the flip, high alch and recipe profit lines on or off, and
-  sets whether they count the 2% GE tax on what sells there (**Include GE tax**) and the nature rune an alch uses
-  (**Include nature rune cost**), and the least profit per item worth a line (**Minimum profit**).
+  sets whether they count the 2% GE tax on what sells there (**Include GE tax**; items the GE doesn't tax, such as
+  bonds, energy potions, basic tools, low-level food, ammunition and teleports, are never charged it) and the
+  nature rune an alch uses (**Include nature rune cost**), and the least profit per item worth a line (**Minimum
+  profit**).
 - **Shop pay data:** the bundled data records what each shop pays for the items it buys (including ones it
   doesn't stock), the shops that only buy, and each general store's pay rate.
 - **Money makers:** a start-page list of ways to make money at GE prices, the most profit per item first, in six

@@ -162,15 +162,16 @@ final class MoneyMakers
 				continue;
 			}
 			long ge = alch ? 0 : price.applyAsLong(stock.item);
+			Profit selling = settings.selling(item);
 			Flip flip = alch ? Flip.at(offer.price, item.value, stock.stock, stock.delta, item.highAlch - rune, settings)
-				: Flip.of(offer.price, item.value, stock.stock, stock.delta, ge, settings);
+				: Flip.of(offer.price, item.value, stock.stock, stock.delta, ge, selling);
 			if (flip == null)
 			{
 				continue;
 			}
 			String shop = data.shops[stock.shop].name;
 			String sale = alch ? "alchs for " + Ui.num(item.highAlch) + rune(rune)
-				: "sells for " + Ui.num(ge) + " on the GE, " + settings.taxNote();
+				: "sells for " + Ui.num(ge) + " on the GE, " + selling.taxNote();
 			// The flip's own line without its "Flip: ": how far to buy down, or the profit on each.
 			String tip = "Costs " + Ui.num(offer.price) + " at " + shop + "; " + sale + "; "
 				+ flip.text().substring("Flip: ".length()) + (locked ? ". Needs " + offer.reason : "");
@@ -243,7 +244,9 @@ final class MoneyMakers
 				Stock stock = data.stock[row];
 				Access.Offer offer = access.offer(data, stock);
 				boolean coins = offer.currency >= 0 && "Coins".equals(data.items[offer.currency].name);
-				if (coins && offer.price > 0 && !(hideLocked && offer.status == Access.Status.LOCKED)
+				// As for a flip, a row whose stock isn't known (or is none) can't say how many to buy.
+				boolean stocked = stock.stock != GuideData.UNKNOWN && stock.stock != 0;
+				if (coins && stocked && offer.price > 0 && !(hideLocked && offer.status == Access.Status.LOCKED)
 					&& (buy == null || offer.price < buy.price))
 				{
 					cheapest = stock;
@@ -261,7 +264,7 @@ final class MoneyMakers
 			int price = buy.price;
 			int units = Selling.units(k -> Selling.payAt(sale.pay, item.value, sale.delta, k)
 				- Flip.unitPrice(price, item.value == null ? 0 : item.value, from.delta, k),
-				from.stock == GuideData.INFINITE ? Selling.ENDLESS : Math.max(0, from.stock), settings.min);
+				from.stock == GuideData.INFINITE ? Selling.ENDLESS : from.stock, settings.min);
 			String shop = data.shops[from.shop].name;
 			// Both shops, the line's point, fill it; the prices are in the tooltip.
 			deals.add(new Deal(i, sale.pay - price, shop + ARROW + data.shops[sale.shop].name, "Costs " + Ui.num(price) + " at " + shop + "; " + sold(data, sale)
@@ -301,7 +304,8 @@ final class MoneyMakers
 			String level = skill == null ? "" : skill[0] + " " + ((Number) skill[1]).intValue() + " · ";
 			deals.add(new Deal(recipe.outputItem(), each, level + Ui.num(margin.cost) + ARROW + Ui.num(margin.value),
 				"One make: the materials cost " + Ui.num(margin.cost) + " on the GE and the output sells for "
-					+ Ui.num(margin.value) + ", " + settings.taxNote() + "; tools aren't used up", null));
+					+ Ui.num(margin.value) + ", " + settings.selling(data.items[recipe.outputItem()]).taxNote()
+					+ "; tools aren't used up", null));
 		}
 	}
 }

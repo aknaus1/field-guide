@@ -364,7 +364,7 @@ final class Pages
 			Runnable fill = () ->
 			{
 				ItemUses.Use use = prices[0] >= 0 && prices[1] >= 0
-					? ItemUses.alchProfit(item.highAlch, prices[0], prices[1], settings) : null;
+					? ItemUses.alchProfit(item.highAlch, prices[0], prices[1], settings.selling(item)) : null;
 				// The grid keeps a cell for a hidden row, so the row is only added once there is a profit to show.
 				if (use != null)
 				{
@@ -511,9 +511,12 @@ final class Pages
 		JComboBox<String> region = options.size() > 2
 			? Ui.combo("Show the shops in one region", options.toArray(new String[0])) : null;
 		Access access = context.access();
+		// Each row's offer, worked out once: the rows sort again at every filter keystroke and travel time.
+		Map<ShopRow, Access.Offer> offers = new HashMap<>();
+		all.forEach(r -> offers.put(r, access.offer(data, r.stock)));
 		// Rows the player can buy first, at their own price; then the ones they can't, by price.
-		Comparator<ShopRow> byPrice = Comparator.comparingInt((ShopRow r) -> access.offer(data, r.stock).status.ordinal())
-			.thenComparingInt(r -> access.offer(data, r.stock).price)
+		Comparator<ShopRow> byPrice = Comparator.comparingInt((ShopRow r) -> offers.get(r).status.ordinal())
+			.thenComparingInt(r -> offers.get(r).price)
 			.thenComparing(r -> r.shop.name);
 		// The item's GE price for the rows' flip lines: 0 when there is none, -1 until RuneLite answers.
 		long[] ge = {-1};
@@ -641,7 +644,8 @@ final class Pages
 		{
 			return null;
 		}
-		Flip flip = Flip.of(offer.price, data.items[stock.item].value, stock.stock, stock.delta, ge, context.profit());
+		Item item = data.items[stock.item];
+		Flip flip = Flip.of(offer.price, item.value, stock.stock, stock.delta, ge, context.profit().selling(item));
 		if (flip == null)
 		{
 			return null;
@@ -826,6 +830,13 @@ final class Pages
 				}
 			}
 		}
+		// With no line above the parts, the first part carries the star: starred before the flow sizes it, so the
+		// star doesn't cut the name short.
+		boolean starPart = usedIn < 0 && center.getComponentCount() == 0 && !parts.isEmpty();
+		if (starPart)
+		{
+			star(parts.get(0), recipe.members);
+		}
 		if (!parts.isEmpty())
 		{
 			center.add(Ui.flow(parts, width));
@@ -834,13 +845,9 @@ final class Pages
 		{
 			center.add(prices(recipe, width));
 		}
-		if (usedIn < 0 && center.getComponentCount() > 0 && center.getComponent(0) instanceof JLabel)
+		if (usedIn < 0 && !starPart && center.getComponentCount() > 0 && center.getComponent(0) instanceof JLabel)
 		{
 			star((JLabel) center.getComponent(0), recipe.members);
-		}
-		else if (usedIn < 0 && !parts.isEmpty())
-		{
-			star(parts.get(0), recipe.members);
 		}
 		Ui.Row row = Ui.row(icon, center, null).fade(fade(recipe.members));
 		return usedIn < 0 ? row : row.click(() -> open.accept(new Ref(false, out)));
@@ -937,7 +944,8 @@ final class Pages
 			Map<String, Color> facts = margin.facts();
 			lines.removeAll();
 			joinFacts(lines, facts.keySet(), facts, Ui.DIM, width);
-			String tip = "One make at Grand Exchange guide prices, selling the output " + settings.taxNote()
+			String tip = "One make at Grand Exchange guide prices, selling the output "
+				+ settings.selling(data.items[recipe.outputItem()]).taxNote()
 				+ "; tools aren't used up"
 				+ (margin.unpriced.isEmpty() ? "" : ". No price: " + String.join(", ", margin.unpriced));
 			for (Component line : lines.getComponents())
@@ -1107,12 +1115,14 @@ final class Pages
 		Comparator<Drop> byName = Comparator.comparing(d -> data.npcs[d.npc].name);
 		// Rarer last, and rarities that aren't one number after every number.
 		Comparator<Drop> byRarity = Comparator.comparingDouble((Drop d) -> d.rarity < 0 ? 2 : -d.rarity);
-		Section<Drop> section = section("Dropped by", () ->
+		// Sorted once per choice, not at every filter keystroke and page turn (Coins has 2,000 sources).
+		Map<Integer, List<Drop>> sorted = new HashMap<>();
+		Section<Drop> section = section("Dropped by", () -> sorted.computeIfAbsent(sort.getSelectedIndex(), choice ->
 		{
 			List<Drop> rows = new ArrayList<>(all);
-			rows.sort(sort.getSelectedIndex() == 0 ? byRarity.thenComparing(byName) : byName.thenComparing(byRarity));
+			rows.sort(choice == 0 ? byRarity.thenComparing(byName) : byName.thenComparing(byRarity));
 			return rows;
-		}, d -> dropRow(d, true), "Nothing drops this")
+		}), d -> dropRow(d, true), "Nothing drops this")
 			.filter(d -> data.npcs[d.npc].label() + " " + d.version + " " + d.notes, false, "Filter sources")
 			.controls(all.size() > 1 ? sort : null);
 		sort.addActionListener(e -> section.firstPage());
