@@ -775,14 +775,17 @@ final class GuideData
 	/** Reads the bundled snapshot. Call off the client thread: it takes a moment. */
 	static GuideData load(Gson gson) throws IOException
 	{
-		InputStream in = GuideData.class.getResourceAsStream(RESOURCE);
-		if (in == null)
+		try (InputStream in = GuideData.class.getResourceAsStream(RESOURCE))
 		{
-			throw new IOException("Bundled Wiki data is missing");
-		}
-		try (Reader reader = new InputStreamReader(new GZIPInputStream(in), StandardCharsets.UTF_8))
-		{
-			return read(gson, reader);
+			if (in == null)
+			{
+				throw new IOException("Bundled Wiki data is missing");
+			}
+			// The resource closes even when its gzip header is bad and the reader is never made.
+			try (Reader reader = new InputStreamReader(new GZIPInputStream(in), StandardCharsets.UTF_8))
+			{
+				return read(gson, reader);
+			}
 		}
 	}
 

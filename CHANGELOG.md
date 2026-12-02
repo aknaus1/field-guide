@@ -5,6 +5,18 @@ what the Plugin Hub shows.
 
 ## Unreleased
 
+- Profit figures leave out the GE tax on the items the GE doesn't tax: bonds, energy potions, basic tools, low-level
+  food, ammunition and teleports (the Wiki's list).
+- A members recipe with no line above its materials no longer cuts the first material's name short for its star.
+- Shop to shop leaves out shop rows whose stock the Wiki doesn't give, instead of "0 bought and sold".
+- Wiki NPC pictures are decoded off the panel's thread; travel-time rows no longer each scan the installed plugins;
+  Shops and Dropped by sort once per choice, not at every filter keystroke.
+- Turning the plugin off just as its data loads no longer tells other plugins it is ready; the stopped message,
+  profile changes and GE price batches run on the client thread, a batch per frame; the shop access message is
+  read-only.
+- Third-party notices: the item notes cover 241 pages, and other game modes keep their items and NPCs (only their
+  shop rows are dropped).
+
 ## 0.1.0 (in progress)
 
 First release.

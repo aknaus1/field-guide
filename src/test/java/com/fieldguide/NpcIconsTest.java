@@ -2,15 +2,23 @@ package com.fieldguide;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
+import java.util.ArrayList;
 import java.util.Base64;
+import java.util.List;
 import javax.imageio.ImageIO;
+import javax.swing.Icon;
+import javax.swing.JLabel;
+import javax.swing.SwingUtilities;
+import net.runelite.api.Client;
 import net.runelite.api.Model;
+import net.runelite.client.callback.ClientThread;
 import org.junit.Test;
 
 /** Drawing an NPC's picture from a lit model, and which game NPC a record asks for. */
@@ -128,6 +136,36 @@ public class NpcIconsTest
 		when(model.getFaceColors2()).thenReturn(colours);
 		when(model.getFaceColors3()).thenReturn(third);
 		return model;
+	}
+
+	@Test
+	public void bundledPicturesAreDecodedOffThePanelsThreadOncePerNpc() throws Exception
+	{
+		BufferedImage picture = new BufferedImage(20, 20, BufferedImage.TYPE_INT_ARGB);
+		ByteArrayOutputStream png = new ByteArrayOutputStream();
+		ImageIO.write(picture, "png", png);
+		GuideData.Npc kebbit = npc("Razor-backed kebbit", "npc", (int[]) null);
+		kebbit.image = Base64.getEncoder().encodeToString(png.toByteArray());
+		List<Runnable> decodes = new ArrayList<>();
+		NpcIcons icons = new NpcIcons(mock(Client.class), mock(ClientThread.class), decodes::add);
+		JLabel[] labels = new JLabel[2];
+		SwingUtilities.invokeAndWait(() ->
+		{
+			labels[0] = icons.icon(kebbit);
+			labels[1] = icons.icon(kebbit);
+		});
+		// Both labels wait for one decode, which the EDT hasn't run.
+		assertEquals(1, decodes.size());
+		Icon placeholder = labels[0].getIcon();
+		decodes.get(0).run();
+		SwingUtilities.invokeAndWait(() ->
+		{
+			assertNotSame(placeholder, labels[0].getIcon());
+			assertNotSame(placeholder, labels[1].getIcon());
+			// Kept once decoded: the next label shows it at once.
+			assertNotSame(placeholder, icons.icon(kebbit).getIcon());
+		});
+		assertEquals(1, decodes.size());
 	}
 
 	private static GuideData.Npc npc(String name, String kind, int[]... ids)

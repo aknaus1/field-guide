@@ -47,7 +47,7 @@ final class Margin
 
 	/**
 	 * {@code price} gives a priceable item record's price, 0 when it has none; the output is worth what selling it
-	 * on the GE brings under {@code settings} (after tax, when it counts), per item.
+	 * on the GE brings under {@code settings} (after tax, when it counts and the GE taxes the output), per item.
 	 */
 	static Margin of(GuideData data, Recipe recipe, IntToLongFunction price, Profit settings)
 	{
@@ -74,7 +74,7 @@ final class Margin
 			xp += Math.max(0, ((Number) skill[2]).doubleValue());
 		}
 		return new Margin(costKnown ? Math.round(cost) : -1,
-			each <= 0 ? -1 : Math.round(settings.sale(each) * recipe.output[1]), xp,
+			each <= 0 ? -1 : Math.round(settings.selling(data.items[recipe.outputItem()]).sale(each) * recipe.output[1]), xp,
 			unpriced, unpriced.size() == recipe.materials.length + 1);
 	}
 

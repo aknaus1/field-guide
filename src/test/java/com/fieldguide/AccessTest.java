@@ -5,6 +5,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -198,6 +199,10 @@ public class AccessTest
 		assertEquals(Collections.singletonMap(6568, "90,000 Tokkul"), payload.get("other"));
 		Map<Integer, Integer> none = (Map<Integer, Integer>) Access.NONE.payload(data).get("coins");
 		assertTrue("Unknown rows aren't offered", none.isEmpty());
+		// Every subscriber gets the same map, so none can change it for the others.
+		assertThrows(UnsupportedOperationException.class, () -> payload.put("version", 2));
+		assertThrows(UnsupportedOperationException.class,
+			() -> ((Map<Integer, Integer>) payload.get("coins")).clear());
 	}
 
 	@Test

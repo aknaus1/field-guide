@@ -181,7 +181,7 @@ public interface FieldGuideConfig extends Config
 		keyName = "geTax",
 		name = "Include GE tax",
 		description = "Count the 2% GE tax on what selling there brings (flips, alchs against selling, "
-			+ "recipe output)",
+			+ "recipe output); items the GE doesn't tax are never charged it",
 		section = profitSection,
 		position = 24
 	)

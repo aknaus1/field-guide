@@ -76,7 +76,8 @@ work together:
 - The data is a snapshot of the [Old School RuneScape Wiki](https://oldschool.runescape.wiki/) and can lag behind
   game updates. The start page shows its date.
 - Prices come from RuneLite and follow its price setting. Profit figures count the 2% GE tax on whatever sells on
-  the GE unless **Include GE tax** is off; the few tax-free items show slightly less profit than they make.
+  the GE unless **Include GE tax** is off, except on the items the GE doesn't tax (bonds, energy potions, basic
+  tools, low-level food, ammunition and teleports).
 
 ## Support
 

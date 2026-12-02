@@ -20,7 +20,8 @@
 
 ## Generator rules
 
-- **Dropped:** other game modes and events (Leagues, Deadman, Speedrun, historic); reclaim-only sellers such
+- **Dropped:** the shop rows of other game modes and events (Leagues, Deadman, Speedrun, historic: their
+  currencies and sellers; their items and NPCs keep records under the Wiki's names); reclaim-only sellers such
   as Diango; stock rows with no default stock; and removed items (`removal_date` set), with their recipes, drops
   and stock rows.
 - **Kept:** non-coin currencies. Noted variants are one row per shop. A row the shop only buys, or doesn't

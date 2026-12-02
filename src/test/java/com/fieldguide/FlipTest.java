@@ -19,6 +19,31 @@ public class FlipTest
 	}
 
 	@Test
+	public void theItemsTheGeDoesNotTaxSellWithoutIt()
+	{
+		GuideData.Item lobster = item(379);
+		GuideData.Item whip = item(4151);
+		assertTrue(Profit.taxFree(lobster));
+		assertFalse(Profit.taxFree(whip));
+		assertFalse("A record without ids", Profit.taxFree(new GuideData.Item()));
+		assertEquals(1000, Profit.DEFAULT.selling(lobster).sale(1000));
+		assertEquals(980, Profit.DEFAULT.selling(whip).sale(1000));
+		assertEquals("with no GE tax on this item", Profit.DEFAULT.selling(lobster).taxNote());
+		assertEquals("after the 2% GE tax", Profit.DEFAULT.selling(whip).taxNote());
+		assertEquals("before GE tax", new Profit(false, true, 1).selling(lobster).taxNote());
+		assertEquals(50, new Profit(true, true, 50).selling(lobster).min);
+		// Sells for 210 with no tax: units cost 200, 204 and 208, so all three profit (two after tax).
+		assertEquals(3, Flip.of(200, 200, 3, 20, 210, Profit.DEFAULT.selling(lobster)).bought);
+	}
+
+	private static GuideData.Item item(int id)
+	{
+		GuideData.Item item = new GuideData.Item();
+		item.ids = new int[]{id};
+		return item;
+	}
+
+	@Test
 	public void thePriceRisesByDeltaPerMilleOfValueAndStopsAtFiveTimesIt()
 	{
 		// The Wiki calculator's own case: 50 gp at 100%, 3% per unit, 5 below default stock costs 57.

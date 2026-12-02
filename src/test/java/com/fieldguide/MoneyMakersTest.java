@@ -156,6 +156,11 @@ public class MoneyMakersTest
 		assertTrue(of(all, 1965).get(0).where.endsWith(" → Lunderwin"));
 		assertBestFirst(all);
 		assertTrue(deals(Mode.SHOP_SHOP, Map.of(), new Profit(true, true, 406), Access.NONE, false).isEmpty());
+		// A shop whose stock the Wiki doesn't give can't say how many to buy, so it is no source.
+		for (Deal deal : all)
+		{
+			assertFalse(deal.tip, deal.tip.contains("; 0 bought and sold"));
+		}
 	}
 
 	@Test
