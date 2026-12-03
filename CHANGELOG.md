@@ -5,9 +5,6 @@ what the Plugin Hub shows.
 
 ## Unreleased
 
-- **Best setup** only shows when Best Gear Setup can answer it (1.1.5 or later, which asks Field Guide for shop
-  access); with an older Best Gear Setup the button did nothing.
-
 ## 0.1.0 (in progress)
 
 First release.
@@ -71,7 +68,7 @@ First release.
   and gathering rows show the travel time and set the destination; **Path to closest** routes to the nearest
   one. Destinations go to GPS instead when it's on.
 - A monster's Combat stats open it in [Best Gear Setup](https://runelite.net/plugin-hub/show/best-gear-setup)
-  with **Best setup**, and Best Gear Setup results can be looked up here. Both need Best Gear Setup 1.1.5 or later.
+  with **Best setup**, and Best Gear Setup results can be looked up here. Both need Best Gear Setup 1.1.5 or later; with an older one, **Best setup** isn't shown.
 - Other plugins can ask what shops sell the account (`fieldguide` / `shopAccess`, answered in their own namespace
   and again whenever that changes); Best Gear Setup's **No GE** uses it.
 - Members content is marked for free-to-play and logged-out players, and faded on a free-to-play account
