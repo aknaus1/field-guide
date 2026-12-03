@@ -75,7 +75,7 @@ final class Pages
 		/** Calls back on the EDT with the item's Grand Exchange price as RuneLite knows it, or 0 when it has none. */
 		void gePrice(int itemId, LongConsumer price);
 
-		/** Whether the Best Gear Setup plugin is installed and on. */
+		/** Whether a Best Gear Setup that can open on a monster (1.1.5 or later) is installed and on. */
 		boolean bestSetupInstalled();
 
 		/** Asks Best Gear Setup to open on this monster; {@code level} 0 when unknown. */
