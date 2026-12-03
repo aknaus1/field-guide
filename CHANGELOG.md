@@ -5,6 +5,9 @@ what the Plugin Hub shows.
 
 ## Unreleased
 
+- **Best setup** only shows when Best Gear Setup can answer it (1.1.5 or later, which asks Field Guide for shop
+  access); with an older Best Gear Setup the button did nothing.
+
 ## 0.1.0 (in progress)
 
 First release.

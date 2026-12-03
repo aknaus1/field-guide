@@ -96,6 +96,7 @@ public class FieldGuidePlugin extends Plugin
 	static final String SHOP_ACCESS = "shopAccess";
 	private static final String PROGRESS_KEY = "progress";
 	private static final String BEST_GEAR_SETUP = "Best Gear Setup";
+	private static final String BEST_GEAR_SETUP_NAMESPACE = "bestgearsetup";
 	/** How many GE prices to look up per frame. */
 	private static final int PRICE_BATCH = 2000;
 	/** Settings whose change builds the shown page again. */
@@ -733,7 +734,8 @@ public class FieldGuidePlugin extends Plugin
 		@Override
 		public boolean bestSetupInstalled()
 		{
-			return active(BEST_GEAR_SETUP);
+			// Only Best Gear Setup 1.1.5 and later answer "lookup", and those subscribe to shopAccess when they start.
+			return active(BEST_GEAR_SETUP) && subscribers.contains(BEST_GEAR_SETUP_NAMESPACE);
 		}
 
 		@Override
@@ -750,7 +752,7 @@ public class FieldGuidePlugin extends Plugin
 				request.put("level", level);
 			}
 			// Best Gear Setup's own menu opens it from the client thread; ask from there too.
-			clientThread.invoke(() -> eventBus.post(new PluginMessage("bestgearsetup", "lookup", request)));
+			clientThread.invoke(() -> eventBus.post(new PluginMessage(BEST_GEAR_SETUP_NAMESPACE, "lookup", request)));
 		}
 
 		@Override
