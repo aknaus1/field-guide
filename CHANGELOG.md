@@ -5,6 +5,8 @@ what the Plugin Hub shows.
 
 ## Unreleased
 
+## 0.1.1 (in progress)
+
 - **Navigation:** jump to a page by number and manage bookmarks and individual recent lookups from the lists.
 - **Saved lookups:** keep the NPC variant selected in search when reopening a bookmark or recent lookup.
 - **Other versions:** compare items on the same Wiki page, including GE cost per dose for potions.

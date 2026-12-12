@@ -30,7 +30,7 @@ dependencies {
 
 group = 'com.fieldguide'
 // Keep in step with version= in runelite-plugin.properties, which is what the Plugin Hub shows.
-version = '0.1.0'
+version = '0.1.1'
 
 java {
 	sourceCompatibility = JavaVersion.VERSION_11
