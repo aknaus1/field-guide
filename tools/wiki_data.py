@@ -1065,6 +1065,109 @@ def build_locations(raw, stats, npcs, npc_index):
                                               "infobox location text only (no coordinates)"] += 1
 
 
+# LocLine also describes pickable crops, scenery and quest objects. Only join ordinary loose-item pages
+# explicitly listed here. Exact titles keep variants (e.g. Rope (Olaf's Quest)) separate.
+PICKUP_PAGES = {
+    "Air rune", "Amulet mould", "Ashes", "Beer", "Beer glass", "Big bones", "Big fishing net", "Bird snare",
+    "Blood rune", "Blue dragon scale", "Body rune", "Bones", "Bowl", "Bowl of water", "Box trap", "Bracelet mould",
+    "Brass key", "Bread", "Bronze axe", "Bronze bar", "Bronze nails", "Bronze pickaxe", "Bucket", "Bucket of milk",
+    "Bucket of sand", "Bucket of water", "Burnt bones", "Cake tin", "Chaos rune", "Cheese", "Chisel", "Chocolate bar",
+    "Clay", "Coins", "Cooked meat", "Cosmic rune", "Death rune", "Earth rune", "Egg", "Empty sack", "Feather",
+    "Fire rune", "Fishing bait", "Fishing rod", "Fly fishing rod", "Glassblowing pipe", "Gold bar", "Gold necklace",
+    "Gold ore", "Gold ring", "Hammer", "Harpoon", "Holy mould", "Iron axe", "Iron bar", "Iron nails", "Iron pickaxe",
+    "Iron spit", "Jug", "Jug of water", "Jug of wine", "Knife", "Leather boots", "Leather gloves", "Lobster pot",
+    "Lockpick", "Logs", "Mind rune", "Mithril pickaxe", "Nature rune", "Necklace mould", "Needle", "Papyrus",
+    "Pestle and mortar", "Pie dish", "Plank", "Pot", "Rake", "Red spiders' eggs", "Ring mould", "Rope", "Saw",
+    "Shears", "Snape grass", "Soft clay", "Spade", "Steel bar", "Steel pickaxe", "Steel platebody", "Steel platelegs",
+    "Swamp tar", "Thread", "Tiara mould", "Tinderbox", "Vial", "Vial of water", "Water rune", "White berries", "Wolf bones",
+}
+PICKUP_POINT = re.compile(r"(\d{1,5}),\s*(\d{1,5})(?:,qty:\s*\d+(?:-\d+)?)?(?:,respawn:\d+)?")
+LANDMARK_RADIUS = 12
+
+
+def valid_tile(point):
+    return isinstance(point, list) and len(point) == 2 and all(type(c) is int and 0 < c < 16384 for c in point)
+
+
+def pickup_points(coords):
+    """Reject a truncated row, a bad tile or unexpected annotations rather than losing a condition or plane."""
+    if not isinstance(coords, list) or not 0 < len(coords) < 100:
+        return []
+    points = []
+    for coord in coords:
+        match = PICKUP_POINT.fullmatch(coord) if isinstance(coord, str) else None
+        if not match:
+            return []
+        point = [int(value) for value in match.groups()]
+        if not valid_tile(point):
+            return []
+        if point not in points:
+            points.append(point)
+    return points
+
+
+def pickup_name(landmarks, points, plane):
+    """A nearby NPC landmark on this map and plane, only if all the pickup tiles are within 12 tiles of it."""
+    x, y = points[0]
+    nearby = []
+    for a in range(x - LANDMARK_RADIUS, x + LANDMARK_RADIUS + 1):
+        for b in range(y - LANDMARK_RADIUS, y + LANDMARK_RADIUS + 1):
+            if (a, b) in landmarks:
+                distance = max(max(abs(px - a), abs(py - b)) for px, py in points)
+                if distance <= LANDMARK_RADIUS:
+                    nearby.append((distance, landmarks[a, b]))
+    return "Near " + min(nearby)[1] if nearby else f"{x}, {y} · Plane {plane}"
+
+
+def build_pickups(raw, stats, records, npcs):
+    """Join the cached item LocLine rows directly. The Bucket has no names or access conditions."""
+    items = collections.defaultdict(list)
+    for item in records:
+        items[item["p"]].append(item)
+    landmarks = collections.defaultdict(dict)
+    npc_pages = {npc["p"] for npc in npcs}
+    for npc in npcs:
+        for loc in npc.get("loc", []):
+            name = loc.get("name", "")
+            if (not name[:1].isupper() or len(name) > 28 or "\n" in name or "," in name
+                    or re.match(r"(?:Near|Around|Scattered|See) |[-\w ]+ of ", name)):
+                continue
+            for point in loc.get("pts", []):
+                landmarks[loc["map"], loc["pl"]].setdefault(tuple(point), name)
+    for row in raw["locline"]:
+        page = norm_name(row["page_name"])
+        if page not in items or page in npc_pages:
+            continue
+        stats.fetched["item pickups"] += 1
+        item = items[page][0]
+        region = region_text(row.get("leagueregion"))
+        plane, mapid = row.get("plane"), row.get("mapid", 0)
+        dropped = stats.dropped["item pickups"]
+        if page not in PICKUP_PAGES:
+            dropped["outside the loose-item list"] += 1
+            continue
+        if (len(items[page]) != 1 or len(item.get("ids", [])) != 1 or "v" in item or item["n"] != page
+                or norm_name(row.get("page_name_sub") or page) != page):
+            dropped["ambiguous item or version"] += 1
+            continue
+        if (not region or region == "General" or "," in region or type(plane) is not int or not 0 <= plane <= 3
+                or type(mapid) is not int or not -1 <= mapid < 2**31):
+            dropped["unknown region, map or plane"] += 1
+            continue
+        points = pickup_points(row.get("coordinates"))
+        if not points:
+            dropped["missing, truncated or unrecognised coordinates"] += 1
+            continue
+        name = pickup_name(landmarks[mapid, plane], points, plane)
+        site = {"name": name, "region": region, "map": mapid, "pl": plane,
+                "pts": points, "m": item["m"] or flag(row, "members")}
+        if site in item.setdefault("loc", []):
+            dropped["duplicate site"] += 1
+            continue
+        item["loc"].append(site)
+        stats.kept["item pickups"] += 1
+
+
 # --- Shop requirements --------------------------------------------------------------------------------------
 # What a player needs before a shop sells them something, and which conditions give a cheaper price. The Wiki's
 # Bucket tables don't have this, so it is hand-curated in tools/shop-rules.json, each shop with the Wiki page and
@@ -1831,6 +1934,7 @@ def build(raw, generated, rules=None, uses=None):
     # Buy rows keep the item and currency where stock rows do, so one pass remaps both.
     records = sort_stubs(items, stock + buys, recipes, drops, gather)
     records = drop_unused_interface_items(records, stock + buys, recipes, drops, gather, stats)
+    build_pickups(raw, stats, records, npcs)
     apply_uses(records, uses or {}, stats)
     stats.join_how = items.how
     stats.ambiguous = items.ambiguous
@@ -1959,6 +2063,12 @@ def check(snapshot):
         if "use" in item and not all(isinstance(line, list) and len(line) == 2
                                      and all(isinstance(s, str) and s for s in line) for line in item["use"]):
             problems.append(f"items[{i}].use is not a list of [lead, text] strings")
+        for j, site in enumerate(item.get("loc", [])):
+            if (not isinstance(site, dict) or not isinstance(site.get("name"), str) or site.get("region") not in REGIONS
+                    or type(site.get("pl")) is not int or site["pl"] not in range(4) or type(site.get("map")) is not int
+                    or type(site.get("m")) is not int or site["m"] not in (0, 1) or not site.get("pts")
+                    or not isinstance(site["pts"], list) or not all(map(valid_tile, site["pts"]))):
+                problems.append(f"items[{i}].loc[{j}] has invalid pickup data")
     for i, npc in enumerate(npcs):
         empty_values(npc, f"npcs[{i}]")
         if npc.get("k") not in ("npc", "other"):
@@ -2139,8 +2249,8 @@ def report(snapshot, stats, meta, build_seconds, out_path):
 
     lines += ["## 1. Rows per dataset", ""]
     rows = []
-    for name in ("items", "bonuses", "npcs", "locations", "locations from infoboxes", "shops", "stock", "recipes",
-                 "drops", "gather"):
+    for name in ("items", "bonuses", "npcs", "locations", "locations from infoboxes", "item pickups", "shops",
+                 "stock", "recipes", "drops", "gather"):
         dropped = stats.dropped.get(name, collections.Counter())
         reasons = "; ".join(f"{reason}: {count:,}" for reason, count in dropped.most_common() if count) or "none"
         rows.append((name, f"{stats.fetched[name]:,}", f"{stats.kept[name]:,}", reasons))
@@ -2148,7 +2258,8 @@ def report(snapshot, stats, meta, build_seconds, out_path):
     lines += ["Notes on the units: *items* fetched are `infobox_item` rows and kept are item records (stubs are "
               "counted in section 3); *npcs* fetched are `infobox_monster` + `infobox_npc` rows and kept are version "
               "entries (`ver`); *locations* are `locline` rows (LocLine templates); *locations from infoboxes* fetched "
-              "are monster/NPC pages without a LocLine and kept are the locations their infoboxes give; *shops* "
+              "are monster/NPC pages without a LocLine and kept are the locations their infoboxes give; "
+              "*item pickups* are the subset of LocLine rows on item pages without a corresponding NPC; *shops* "
               "fetched are distinct `storeline` sellers; *stock* kept rows are the snapshot's one-row-per-shop-and-"
               "item rows.", ""]
 
@@ -2211,6 +2322,9 @@ def report(snapshot, stats, meta, build_seconds, out_path):
     kinds = collections.Counter(n["k"] for n in snapshot["npcs"])
     counts = [("items (infobox)", sum(1 for i in items if not i.get("stub"))),
               ("items with ids", sum(1 for i in items if "ids" in i)),
+              ("items with pickup sites", sum(1 for i in items if i.get("loc"))),
+              ("pickup sites with a nearby landmark", sum(loc["name"].startswith("Near ") for i in items
+                                                         for loc in i.get("loc", []))),
               ("items with equipment stats", sum(1 for i in items if "eq" in i)),
               ("stubs", sum(1 for i in items if i.get("stub"))),
               ("npcs, kind npc", kinds["npc"]), ("npcs, kind other", kinds["other"]),
@@ -2311,11 +2425,14 @@ def notes(snapshot, stats):
     minus_one = (sum(1 for loc in locations if loc.get("map") == -1), sum(1 for p in places if p.get("map") == -1))
     regions = len(stats.review["shops whose rows name several League regions (region is set per place)"])
     lines = ["## 6. Judgment calls and contract changes", "", "### Judgment calls", "",
-             "- **LocLine coordinates come from page wikitext, not the bucket.** Module:LocLine truncates "
+             "- **NPC LocLine coordinates come from page wikitext.** Module:LocLine truncates "
              "`coordinates[]` to 100 entries (5 locations here have more) and the bucket has no location name. "
              "Each page's LocLine/ObjectLocLine/NPCLocLine templates are matched to its bucket rows by order "
              f"(coordinates agree on {pct(*stats.joins['LocLine wikitext matches the bucket row (order and coordinates)'])}"
              "); members, plane, mapID and region come from the bucket row.",
+             "- **Item pickups** use the cached LocLine bucket for selected loose-item pages with one unambiguous "
+             "item and region. A nearby NPC landmark names a site only within 12 tiles of every point on the same "
+             "map and plane. Other sites show coordinates. Access and current availability are unknown.",
              "- **NPC pages without a LocLine** get locations from their infobox: each `{{Map}}` in `map`/`mapN` "
              "(polygons and lines become their rounded centroid) named by `location`/`locationN`, or a name-only "
              "entry (no `map`, `pl`, `pts`) when the infobox has a location text but no map. This needed the "

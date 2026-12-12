@@ -2,6 +2,7 @@ package com.fieldguide;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 import com.google.gson.Gson;
 import java.awt.Color;
 import java.io.IOException;
@@ -83,6 +84,39 @@ public class MarginTest
 		Margin m = Margin.of(data, data.recipes[0], i -> PRICES.getOrDefault(i, 0L), Profit.DEFAULT);
 		assertEquals(354, m.value);
 		assertEquals(List.of("Cost 250 gp", "Profit +104 gp", "1.7 gp/xp"), new ArrayList<>(m.facts().keySet()));
+	}
+
+	@Test
+	public void coinFeesAreKnownEvenWithoutAMarketQuote() throws IOException
+	{
+		GuideData guide = GuideData.load(new Gson());
+		int gloves = guide.itemForId(10075);
+		int fur = guide.itemForId(10115);
+		int coins = guide.itemForId(995);
+		assertFalse(Margin.priceable(guide.items[coins]));
+		GuideData.Recipe recipe = guide.recipes[guide.itemMadeBy[gloves][0]];
+		Margin batch = Margin.of(guide, recipe, i ->
+		{
+			assertTrue("Only the fur and gloves need GE quotes", i == gloves || i == fur);
+			return i == gloves ? 2000 : 300;
+		}, Profit.DEFAULT, 3);
+		// Each pair takes two furs and a fixed fee of 600 gp.
+		assertEquals(3600, batch.cost);
+		assertEquals(5880, batch.value);
+		assertTrue(batch.unpriced.isEmpty());
+	}
+
+	@Test
+	public void batchesScaleBeforeRoundingAndKeepTaxPerItem()
+	{
+		Margin batch = Margin.of(data, data.recipes[0], i -> PRICES.getOrDefault(i, 0L), Profit.DEFAULT, 4);
+		assertEquals(1000, batch.cost);
+		assertEquals(4 * 354, batch.value);
+		assertEquals(240, batch.xp, 0);
+		// Two half-herbs worth 101 gp each and two feathers worth 3 gp each.
+		Margin fraction = Margin.of(data, data.recipes[5], i -> i == 0 ? 101 : i == 6 ? 3 : 120, UNTAXED, 2);
+		assertEquals(107, fraction.cost);
+		assertEquals(240, fraction.value);
 	}
 
 	@Test

@@ -6,6 +6,10 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.GridLayout;
 import java.awt.Rectangle;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -13,6 +17,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -20,6 +25,7 @@ import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JTextField;
 import javax.swing.JViewport;
 import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
@@ -96,7 +102,9 @@ final class Section<T> extends JPanel
 	private final JPanel pager = new JPanel(new BorderLayout());
 	private final JLabel prev = new Ui.Flat("Prev", Ui.BACK, "Previous page", () -> turn(-1));
 	private final JLabel next = new Ui.Flat("Next", Ui.FORWARD, "Next page", () -> turn(1));
-	private final JLabel at = Ui.label("", Ui.DIM, true);
+	private final JLabel at = Ui.link("", Ui.TEXT, true, this::choosePage);
+	private JTextField pageNumber;
+	private int pageCount;
 	private Function<T, String> text;
 	private String hint;
 	private boolean alwaysFilter;
@@ -108,6 +116,8 @@ final class Section<T> extends JPanel
 	/** How many drop-downs the section has, which numbers each one's kept choice. */
 	private int combos;
 	private Runnable onOpen;
+	private Consumer<List<T>> onMatches;
+	private boolean folded;
 	private boolean opened;
 	private int page;
 
@@ -147,6 +157,7 @@ final class Section<T> extends JPanel
 		add(top, BorderLayout.NORTH);
 
 		at.setHorizontalAlignment(JLabel.CENTER);
+		at.setToolTipText("Click to enter a page number");
 		next.setHorizontalTextPosition(JLabel.LEADING);
 		pager.setOpaque(false);
 		pager.add(prev, BorderLayout.WEST);
@@ -189,7 +200,8 @@ final class Section<T> extends JPanel
 	 */
 	Section<T> controls(JComponent... components)
 	{
-		JPanel line = new JPanel(new GridLayout(1, 0, 4, 0));
+		// A single control can hide when the mode changes. BorderLayout then gives it zero height.
+		JPanel line = new JPanel(components.length == 1 ? new BorderLayout() : new GridLayout(1, 0, 4, 0));
 		line.setOpaque(false);
 		for (JComponent component : components)
 		{
@@ -237,6 +249,20 @@ final class Section<T> extends JPanel
 	Section<T> onOpen(Runnable action)
 	{
 		onOpen = action;
+		return this;
+	}
+
+	/** Update actions that apply to every matching row, including other pages. */
+	Section<T> onMatches(Consumer<List<T>> action)
+	{
+		onMatches = action;
+		return this;
+	}
+
+	/** Secondary lists such as shop buyers should not displace the item's main sources. */
+	Section<T> folded()
+	{
+		folded = true;
 		return this;
 	}
 
@@ -329,8 +355,11 @@ final class Section<T> extends JPanel
 			setVisible(group == null || !all.isEmpty());
 			if (group != null && !all.isEmpty())
 			{
-				single = all.size() == 1;
-				group.claim(this, single);
+				single = !folded && all.size() == 1;
+				if (!folded)
+				{
+					group.claim(this, single);
+				}
 			}
 		}
 		boolean open = isOpen();
@@ -344,7 +373,9 @@ final class Section<T> extends JPanel
 				onOpen.run();
 			}
 		}
-		if (open && filter == null && text != null && all.size() > 1 && (alwaysFilter || all.size() > pageSize))
+		// Removing a bookmark can shrink the list to one page while a filter is still in use.
+		if (open && filter == null && text != null && !all.isEmpty()
+			&& (all.size() > 1 && (alwaysFilter || all.size() > pageSize) || view != null && !view.filter.isEmpty()))
 		{
 			addFilter();
 		}
@@ -355,6 +386,10 @@ final class Section<T> extends JPanel
 		String query = filter == null ? "" : filter.getText().trim().toLowerCase(Locale.ROOT);
 		List<T> shown = query.isEmpty() ? all : all.stream()
 			.filter(row -> text.apply(row).toLowerCase(Locale.ROOT).contains(query)).collect(Collectors.toList());
+		if (open && onMatches != null)
+		{
+			onMatches.accept(shown);
+		}
 		count.setText(pending ? ""
 			: query.isEmpty() ? Ui.num(all.size()) : Ui.num(shown.size()) + " of " + Ui.num(all.size()));
 		summary.removeAll();
@@ -367,6 +402,11 @@ final class Section<T> extends JPanel
 		if (open)
 		{
 			int pages = Math.max(1, (shown.size() + pageSize - 1) / pageSize);
+			if (pages != pageCount)
+			{
+				finishChoosing();
+				pageCount = pages;
+			}
 			// No rows yet (still loading) keeps the page: the rows may come back.
 			page = shown.isEmpty() ? page : Math.max(0, Math.min(page, pages - 1));
 			if (view != null)
@@ -384,6 +424,10 @@ final class Section<T> extends JPanel
 			at.setText("Page " + Math.min(page + 1, pages) + " of " + pages);
 			prev.setEnabled(page > 0);
 			next.setEnabled(page < pages - 1);
+		}
+		else
+		{
+			finishChoosing();
 		}
 		revalidate();
 		repaint();
@@ -449,14 +493,124 @@ final class Section<T> extends JPanel
 
 	private void turn(int by)
 	{
+		finishChoosing();
 		page += by;
 		refill();
 		reveal(false);
 	}
 
-	private boolean isOpen()
+	/** Swap the page count for a number field only while the player is choosing a page. */
+	private void choosePage()
+	{
+		if (pageNumber != null || pageCount < 2)
+		{
+			return;
+		}
+		JTextField field = new JTextField(Integer.toString(page + 1));
+		pageNumber = field;
+		field.setFont(at.getFont());
+		field.setHorizontalAlignment(JTextField.CENTER);
+		field.setBackground(Ui.ROW);
+		field.setForeground(Color.WHITE);
+		field.setCaretColor(Color.WHITE);
+		field.setToolTipText("Enter a page from 1 to " + pageCount + " or press Escape to cancel");
+		field.addActionListener(e ->
+		{
+			int target;
+			try
+			{
+				target = Integer.parseInt(field.getText().trim());
+			}
+			catch (NumberFormatException ex)
+			{
+				target = 0;
+			}
+			if (target > 0 && target <= pageCount)
+			{
+				turn(target - 1 - page);
+			}
+			else
+			{
+				field.setText("1 to " + pageCount);
+				field.selectAll();
+			}
+		});
+		field.addKeyListener(new KeyAdapter()
+		{
+			@Override
+			public void keyPressed(KeyEvent e)
+			{
+				if (e.getKeyCode() == KeyEvent.VK_ESCAPE)
+				{
+					e.consume();
+					finishChoosing();
+				}
+			}
+		});
+		field.addFocusListener(new FocusAdapter()
+		{
+			@Override
+			public void focusLost(FocusEvent e)
+			{
+				if (pageNumber == field)
+				{
+					finishChoosing();
+				}
+			}
+		});
+		pager.remove(at);
+		pager.add(field, BorderLayout.CENTER);
+		pager.revalidate();
+		pager.repaint();
+		field.requestFocusInWindow();
+		field.selectAll();
+	}
+
+	private void finishChoosing()
+	{
+		if (pageNumber != null)
+		{
+			pager.remove(pageNumber);
+			pageNumber = null;
+			at.setForeground(Ui.TEXT);
+			pager.add(at, BorderLayout.CENTER);
+			pager.revalidate();
+			pager.repaint();
+		}
+	}
+
+	boolean isOpen()
 	{
 		return group == null ? alone : group.isOpen(this);
+	}
+
+	String title()
+	{
+		return name;
+	}
+
+	/** A jump opens a closed section and returns to the start of one that is already open. */
+	void jump()
+	{
+		if (isOpen())
+		{
+			reveal(true);
+		}
+		else
+		{
+			toggle();
+		}
+	}
+
+	/** A collapsed calculator shouldn't reserve a whole expanded batch's worth of empty space. */
+	static void resizeRows(JComponent child)
+	{
+		Section<?> section = (Section<?>) SwingUtilities.getAncestorOfClass(Section.class, child);
+		if (section != null)
+		{
+			section.tallest = 0;
+			section.revalidate();
+		}
 	}
 
 	private void toggle()
@@ -521,6 +675,25 @@ final class Section<T> extends JPanel
 		}
 	}
 
+	/** Small controls in a row. Keep their values in history without retaining any Swing components. */
+	static final class Input
+	{
+		boolean expanded;
+		String text;
+		int choice;
+		GuideData.Ref selected;
+
+		Input copy()
+		{
+			Input copy = new Input();
+			copy.expanded = expanded;
+			copy.text = text;
+			copy.choice = choice;
+			copy.selected = selected;
+			return copy;
+		}
+	}
+
 	/** The sections of one page and which of them are open; each opens and closes without touching the others. */
 	static final class Group
 	{
@@ -531,6 +704,7 @@ final class Section<T> extends JPanel
 		private final Set<Integer> settled = new HashSet<>();
 		/** Each section's page and filter text, by its position on the page. */
 		private final Map<Integer, View> views = new HashMap<>();
+		private final Map<List<Object>, Input> inputs = new HashMap<>();
 		/** Whether the top section with more than one row is still to be opened, at its first fill. */
 		private boolean top = true;
 
@@ -544,8 +718,15 @@ final class Section<T> extends JPanel
 			again.open.addAll(open);
 			again.settled.addAll(settled);
 			views.forEach((at, view) -> again.views.put(at, new View(view)));
+			inputs.forEach((key, value) -> again.inputs.put(key, value.copy()));
 			again.top = top;
 			return again;
+		}
+
+		/** Sorting and filtering can move a row. Use the snapshot record as its identity. */
+		Input input(String tool, Object row)
+		{
+			return inputs.computeIfAbsent(List.of(tool, row), k -> new Input());
 		}
 
 		private View view(int at)

@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.IntConsumer;
+import java.util.regex.Pattern;
 import java.util.zip.GZIPInputStream;
 
 /**
@@ -63,6 +64,9 @@ final class GuideData
 		/** Curated lines saying what the item is for, each {lead, text}; null for most items. */
 		@SerializedName("use")
 		String[][] notes;
+		/** Static ground pickup sites, absent on most pages and in older snapshots. */
+		@SerializedName("loc")
+		Location[] locations;
 		int stub;
 
 		/** The game item id for icons, or -1 for records without ids (stubs and some infobox items). */
@@ -168,6 +172,23 @@ final class GuideData
 		{
 			return extendsName(name, page) ? name + page.substring(name.length())
 				: page != null && !page.equals(name) ? name + " (" + page + ")" : name;
+		}
+
+		/** The version that explains a search hit when the NPC's own label doesn't match. */
+		Version matchingVersion(String query)
+		{
+			String q = key(query);
+			if (versions != null && !q.isEmpty() && !key(label()).contains(q))
+			{
+				for (Version version : versions)
+				{
+					if (version.name != null && key(name + " " + version.name).contains(q))
+					{
+						return version;
+					}
+				}
+			}
+			return null;
 		}
 	}
 
@@ -536,8 +557,8 @@ final class GuideData
 	private final Map<String, Integer> itemByName = new HashMap<>();
 	private final Map<Integer, int[]> npcById = new HashMap<>();
 	private final Map<String, Integer> npcByName = new HashMap<>();
-	private final String[] itemKeys;
-	private final String[] npcKeys;
+	private final String[][] itemKeys;
+	private final String[][] npcKeys;
 
 	private GuideData(String generated, Item[] items, Npc[] npcs, Shop[] shops, Stock[] stock, Buy[] buys,
 		Req[] reqs, Recipe[] recipes, Drop[] drops, Gather[] gather)
@@ -599,11 +620,21 @@ final class GuideData
 			}
 		});
 
-		itemKeys = new String[items.length];
+		itemKeys = new String[items.length][];
 		for (int i = 0; i < items.length; i++)
 		{
-			itemKeys[i] = items[i].name.toLowerCase(Locale.ROOT);
-			itemByName.putIfAbsent(itemKeys[i], i);
+			Item item = items[i];
+			List<String> keys = keys(item.name, item.page, item.label());
+			if (item.version != null)
+			{
+				addKey(keys, item.name + " " + item.version);
+				if (item.page != null)
+				{
+					addKey(keys, item.page + " " + item.version);
+				}
+			}
+			itemKeys[i] = keys.toArray(new String[0]);
+			itemByName.putIfAbsent(item.name.toLowerCase(Locale.ROOT), i);
 			if (items[i].ids != null)
 			{
 				for (int id : items[i].ids)
@@ -612,19 +643,23 @@ final class GuideData
 				}
 			}
 		}
-		npcKeys = new String[npcs.length];
+		npcKeys = new String[npcs.length][];
 		for (int i = 0; i < npcs.length; i++)
 		{
 			Npc npc = npcs[i];
-			npcKeys[i] = npc.name.toLowerCase(Locale.ROOT);
+			List<String> keys = keys(npc.name, npc.page, npc.label());
 			if (!npc.isOther())
 			{
-				npcByName.putIfAbsent(npcKeys[i], i);
+				npcByName.putIfAbsent(npc.name.toLowerCase(Locale.ROOT), i);
 			}
 			if (npc.versions != null)
 			{
 				for (Version version : npc.versions)
 				{
+					if (version.name != null)
+					{
+						addKey(keys, npc.name + " " + version.name);
+					}
 					for (int id : version.ids == null ? new int[0] : version.ids)
 					{
 						int[] known = npcById.get(id);
@@ -641,6 +676,7 @@ final class GuideData
 					}
 				}
 			}
+			npcKeys[i] = keys.toArray(new String[0]);
 		}
 	}
 
@@ -669,7 +705,7 @@ final class GuideData
 		{
 			for (int candidate : candidates)
 			{
-				if (npcKeys[candidate].equals(key))
+				if (npcs[candidate].name.equalsIgnoreCase(key))
 				{
 					return candidate;
 				}
@@ -684,44 +720,117 @@ final class GuideData
 	{
 		final boolean npc;
 		final int index;
+		/** The variant matched by this search, before any manual drop-down choice. */
+		final Version version;
 
 		Ref(boolean npc, int index)
 		{
+			this(npc, index, null);
+		}
+
+		Ref(boolean npc, int index, Version version)
+		{
 			this.npc = npc;
 			this.index = index;
+			this.version = version;
 		}
 	}
 
-	/**
-	 * Items and NPCs whose name matches {@code query} (case-insensitive): exact matches, then prefix, then
-	 * substring; items before NPCs within each, in snapshot order. At most {@code limit} hits.
-	 */
+	/** A Wiki title, a displayed label and a typed query can spell the same variant with different separators. */
+	private static final Pattern SEPARATORS = Pattern.compile("[()_\\s]+");
+
+	private static String key(String text)
+	{
+		return SEPARATORS.matcher(text.toLowerCase(Locale.ROOT)).replaceAll(" ").trim();
+	}
+
+	private static List<String> keys(String name, String page, String label)
+	{
+		List<String> keys = new ArrayList<>();
+		addKey(keys, name);
+		if (page != null && !page.equals(name))
+		{
+			addKey(keys, page);
+		}
+		if (!label.equals(name) && !label.equals(page))
+		{
+			addKey(keys, label);
+		}
+		return keys;
+	}
+
+	private static void addKey(List<String> keys, String text)
+	{
+		String alias = key(text);
+		if (!keys.contains(alias))
+		{
+			keys.add(alias);
+		}
+	}
+
+	/** Exact names, exact aliases, prefixes, then substrings. Each record appears only in its best tier. */
 	List<Ref> search(String query, int limit)
 	{
-		String q = query.trim().toLowerCase(Locale.ROOT);
+		return search(query, limit, Scope.ALL);
+	}
+
+	enum Scope
+	{
+		ALL, ITEMS, NPCS, DROP_SOURCES
+	}
+
+	/** Filter before limiting the hits, so a common item prefix can't hide all matching NPCs. */
+	List<Ref> search(String query, int limit, Scope scope)
+	{
+		String q = key(query);
 		List<Ref> hits = new ArrayList<>();
 		if (q.isEmpty())
 		{
 			return hits;
 		}
-		for (int tier = 0; tier < 3 && hits.size() < limit; tier++)
+		for (int tier = 0; tier < 4 && hits.size() < limit; tier++)
 		{
-			collect(hits, itemKeys, false, q, tier, limit);
-			collect(hits, npcKeys, true, q, tier, limit);
+			if (scope == Scope.ALL || scope == Scope.ITEMS)
+			{
+				collect(hits, itemKeys, false, q, tier, limit, scope);
+			}
+			if (scope != Scope.ITEMS)
+			{
+				collect(hits, npcKeys, true, q, tier, limit, scope);
+			}
 		}
 		return hits;
 	}
 
-	private static void collect(List<Ref> hits, String[] keys, boolean npc, String q, int tier, int limit)
+	private void collect(List<Ref> hits, String[][] keys, boolean npc, String q, int tier, int limit, Scope scope)
 	{
 		for (int i = 0; i < keys.length && hits.size() < limit; i++)
 		{
-			String key = keys[i];
-			boolean exact = key.equals(q);
-			boolean prefix = !exact && key.startsWith(q);
-			if (tier == 0 ? exact : tier == 1 ? prefix : !exact && !prefix && key.contains(q))
+			if (npc && scope != Scope.ALL && npcs[i].isOther() != (scope == Scope.DROP_SOURCES))
 			{
-				hits.add(new Ref(npc, i));
+				continue;
+			}
+			int best = 4;
+			for (int j = 0; j < keys[i].length; j++)
+			{
+				String alias = keys[i][j];
+				if (alias.equals(q))
+				{
+					best = j == 0 ? 0 : 1;
+					break;
+				}
+				if (tier >= 2 && alias.startsWith(q))
+				{
+					best = 2;
+				}
+				else if (tier == 3 && best > 3 && alias.contains(q))
+				{
+					best = 3;
+				}
+			}
+			if (best == tier)
+			{
+				hits.add(new Ref(npc, i, npc ? npcs[i].matchingVersion(q) : null));
 			}
 		}
 	}

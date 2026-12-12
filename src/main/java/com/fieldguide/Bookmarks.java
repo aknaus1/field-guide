@@ -5,7 +5,7 @@ import com.fieldguide.GuideData.Ref;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -27,15 +27,15 @@ final class Bookmarks
 	static final String RECENT = "recentLookups";
 	static final int MAX_BOOKMARKS = 50;
 	static final int MAX_RECENT = 10;
+	/** A separate line after the original key, so older versions still see the same NPC page. */
+	private static final String VARIANT = "variant\t";
 
 	private final GuideData data;
 	private final UnaryOperator<String> read;
 	private final BooleanSupplier remember;
 	private final BiConsumer<String, String> save;
-	private final List<String> bookmarks = new ArrayList<>();
-	private final List<String> recent = new ArrayList<>();
-	/** The record of each key in the lists. */
-	private final Map<String, Ref> refs = new HashMap<>();
+	private final List<Ref> bookmarks = new ArrayList<>();
+	private final List<Ref> recent = new ArrayList<>();
 	/** What each config key held when last read or saved here ("" for nothing), so another writer's change shows. */
 	private final Map<String, String> saved = new HashMap<>();
 
@@ -66,20 +66,16 @@ final class Bookmarks
 		}
 		saved.put(BOOKMARKS, marked);
 		saved.put(RECENT, opened);
-		bookmarks.clear();
-		bookmarks.addAll(split(marked));
-		recent.clear();
-		if (remember.getAsBoolean())
-		{
-			recent.addAll(split(opened));
-		}
-		else if (!opened.isEmpty())
+		if (!remember.getAsBoolean() && !opened.isEmpty())
 		{
 			save(RECENT, "");
+			opened = "";
 		}
-		refs.clear();
-		Set<String> wanted = new HashSet<>(bookmarks);
-		wanted.addAll(recent);
+		Map<String, String> pins = split(marked);
+		Map<String, String> visits = split(opened);
+		Map<String, Ref> refs = new HashMap<>();
+		Set<String> wanted = new HashSet<>(pins.keySet());
+		wanted.addAll(visits.keySet());
 		// One pass over the snapshot finds every saved key that still has a record.
 		for (int i = 0; !wanted.isEmpty() && i < data.items.length + data.npcs.length; i++)
 		{
@@ -90,8 +86,8 @@ final class Bookmarks
 				refs.put(key, ref);
 			}
 		}
-		keep(bookmarks, MAX_BOOKMARKS);
-		keep(recent, MAX_RECENT);
+		restore(bookmarks, pins, refs, MAX_BOOKMARKS);
+		restore(recent, visits, refs, MAX_RECENT);
 		return true;
 	}
 
@@ -117,26 +113,30 @@ final class Bookmarks
 	}
 
 	/** New refs, so opening one counts as a new visit to the page (see {@link Pages#page}). */
-	private List<Ref> refs(List<String> keys)
+	private List<Ref> refs(List<Ref> list)
 	{
-		return keys.stream().map(refs::get).map(r -> new Ref(r.npc, r.index)).collect(Collectors.toList());
+		return list.stream().map(r -> new Ref(r.npc, r.index, r.version)).collect(Collectors.toList());
 	}
 
 	boolean bookmarked(Ref ref)
 	{
-		return bookmarks.contains(key(ref));
+		return bookmarks.stream().anyMatch(r -> samePage(r, ref));
+	}
+
+	private static boolean samePage(Ref a, Ref b)
+	{
+		return a.npc == b.npc && a.index == b.index;
 	}
 
 	/** Bookmarks a page (first in the list; past the cap the oldest goes) or takes its bookmark off. True if now bookmarked. */
 	boolean toggle(Ref ref)
 	{
-		String key = key(ref);
-		boolean add = !bookmarks.remove(key);
+		boolean add = !bookmarks.removeIf(r -> samePage(r, ref));
 		if (add)
 		{
-			push(bookmarks, key, ref, MAX_BOOKMARKS);
+			push(bookmarks, ref, MAX_BOOKMARKS);
 		}
-		save(BOOKMARKS, String.join("\n", bookmarks));
+		saveList(BOOKMARKS, bookmarks);
 		return add;
 	}
 
@@ -145,10 +145,17 @@ final class Bookmarks
 	{
 		if (remember.getAsBoolean())
 		{
-			String key = key(ref);
-			recent.remove(key);
-			push(recent, key, ref, MAX_RECENT);
-			save(RECENT, String.join("\n", recent));
+			recent.removeIf(r -> samePage(r, ref));
+			push(recent, ref, MAX_RECENT);
+			saveList(RECENT, recent);
+		}
+	}
+
+	void forget(Ref ref)
+	{
+		if (recent.removeIf(r -> samePage(r, ref)))
+		{
+			saveList(RECENT, recent);
 		}
 	}
 
@@ -165,20 +172,56 @@ final class Bookmarks
 		save.accept(key, value);
 	}
 
-	private void push(List<String> keys, String key, Ref ref, int cap)
+	private static void push(List<Ref> list, Ref ref, int cap)
 	{
-		keys.add(0, key);
-		refs.put(key, ref);
-		keep(keys, cap);
+		list.add(0, ref);
+		if (list.size() > cap)
+		{
+			list.remove(cap);
+		}
 	}
 
-	/** Drops keys without a record, then any past the cap. */
-	private void keep(List<String> keys, int cap)
+	private void saveList(String group, List<Ref> list)
 	{
-		keys.removeIf(key -> !refs.containsKey(key));
-		while (keys.size() > cap)
+		List<String> lines = new ArrayList<>();
+		for (Ref ref : list)
 		{
-			keys.remove(keys.size() - 1);
+			lines.add(key(ref));
+			if (ref.version != null && ref.version.name != null)
+			{
+				lines.add(VARIANT + ref.version.name);
+			}
+		}
+		save(group, String.join("\n", lines));
+	}
+
+	/** A removed or renamed variant still leaves the bookmarked page. */
+	private void restore(List<Ref> into, Map<String, String> keys, Map<String, Ref> refs, int cap)
+	{
+		into.clear();
+		for (Map.Entry<String, String> entry : keys.entrySet())
+		{
+			Ref ref = refs.get(entry.getKey());
+			if (ref == null)
+			{
+				continue;
+			}
+			if (ref.npc && !entry.getValue().isEmpty() && data.npcs[ref.index].versions != null)
+			{
+				for (GuideData.Version version : data.npcs[ref.index].versions)
+				{
+					if (entry.getValue().equals(version.name))
+					{
+						ref = new Ref(true, ref.index, version);
+						break;
+					}
+				}
+			}
+			into.add(ref);
+			if (into.size() == cap)
+			{
+				break;
+			}
 		}
 	}
 
@@ -188,16 +231,20 @@ final class Bookmarks
 	}
 
 	/** The saved keys in order, each once. */
-	private static List<String> split(String saved)
+	private static Map<String, String> split(String saved)
 	{
-		Set<String> keys = new LinkedHashSet<>();
-		for (String key : saved.split("\n"))
+		Map<String, String> keys = new LinkedHashMap<>();
+		String[] lines = saved.split("\n");
+		for (int i = 0; i < lines.length; i++)
 		{
-			if (!key.isEmpty())
+			String key = lines[i];
+			if (!key.isEmpty() && !key.startsWith(VARIANT))
 			{
-				keys.add(key);
+				String version = i + 1 < lines.length && lines[i + 1].startsWith(VARIANT)
+					? lines[++i].substring(VARIANT.length()) : "";
+				keys.putIfAbsent(key, version);
 			}
 		}
-		return new ArrayList<>(keys);
+		return keys;
 	}
 }
