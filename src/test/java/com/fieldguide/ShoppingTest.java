@@ -42,6 +42,26 @@ public class ShoppingTest
 	}
 
 	@Test
+	public void membershipMustBeConfirmedBeforeCheckingOffGracefulHood()
+	{
+		int hood = data.itemForId(11850);
+		Map<Integer, Long> wanted = Map.of(hood, 1L);
+		Shopping unknown = Shopping.stops(data, wanted, Access.NONE, null).get(0);
+		assertTrue(unknown.uncertain);
+		assertTrue(unknown.available.isEmpty());
+		assertTrue(unknown.costs.isEmpty());
+		assertEquals(0, unknown.covered);
+		assertEquals(0, unknown.coverage, 0);
+		assertTrue(unknown.lines.get(0).contains("Check membership"));
+		Shopping locked = Shopping.stops(data, wanted, Access.NONE, false).get(0);
+		assertTrue(locked.unavailable);
+		assertTrue(locked.available.isEmpty());
+		Shopping open = Shopping.stops(data, wanted, Access.NONE, true).get(0);
+		assertEquals(wanted, open.available);
+		assertEquals(Long.valueOf(35), open.costs.values().iterator().next());
+	}
+
+	@Test
 	public void shopTotalsFollowTheCheckOffQuantitiesAfterALevelChange()
 	{
 		Shopping locked = aubury(Access.load("q=;s=RUNECRAFT:98;v="));

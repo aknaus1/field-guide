@@ -189,6 +189,21 @@ public class FieldGuidePanelTest
 	}
 
 	@Test
+	public void exactVariantWinsOverAnEarlierPartialMatch() throws Exception
+	{
+		SwingUtilities.invokeAndWait(() ->
+		{
+			setup();
+			search.setText("Muttadile_(Large)");
+			click(button("Bookmark this page"));
+			assertEquals("Large", marks.bookmarks().get(0).version.name);
+			search.postActionEvent();
+			assertEquals(Integer.valueOf(250), marks.recent().get(0).version.hitpoints);
+			assertEquals("Large (Challenge Mode)", data.search("Muttadile Large Chal", 1).get(0).version.name);
+		});
+	}
+
+	@Test
 	public void listActionsDoNotOpenTheRow() throws Exception
 	{
 		SwingUtilities.invokeAndWait(() ->

@@ -73,6 +73,17 @@ public class CurrencyShopsTest
 	}
 
 	@Test
+	public void membersRewardsRequireConfirmedMembershipForNumericBudgets()
+	{
+		CurrencyShops shops = setup();
+		List<Reward> marks = shops.rewards(data.itemForId(11849));
+		assertTrue(shops.within(marks, "35").stream().anyMatch(r -> r.stock.item == data.itemForId(11850)));
+		when(context.members()).thenReturn(null);
+		assertTrue(shops.within(marks, "35").isEmpty());
+		assertEquals(marks, shops.within(marks, ""));
+	}
+
+	@Test
 	public void spendSectionOpensOnlyOnRequestAndLinksToTheRewardAndShopkeeper() throws Exception
 	{
 		SwingUtilities.invokeAndWait(() ->

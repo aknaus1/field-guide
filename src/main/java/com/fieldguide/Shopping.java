@@ -37,19 +37,19 @@ final class Shopping
 			{
 				Stock stock = data.stock[row];
 				Shopping stop = stops.computeIfAbsent(stock.shop, s -> new Shopping(data.shops[s]));
-				stop.include(data, stock, quantity, access.offer(data, stock), member);
+				stop.include(data, stock, quantity, access.offer(data, stock, member));
 			}
 		});
 		return new ArrayList<>(stops.values());
 	}
 
-	private void include(GuideData data, Stock stock, long wanted, Access.Offer offer, Boolean member)
+	private void include(GuideData data, Stock stock, long wanted, Access.Offer offer)
 	{
 		Item item = data.items[stock.item];
 		String name = item.label();
-		if (offer.status == Access.Status.LOCKED || Boolean.FALSE.equals(member) && (shop.members == 1 || item.members == 1))
+		if (offer.status == Access.Status.LOCKED)
 		{
-			lines.add(name + " · Needs " + (offer.status == Access.Status.LOCKED ? offer.reason : "membership"));
+			lines.add(name + " · Needs " + offer.reason);
 			unavailable = true;
 			return;
 		}

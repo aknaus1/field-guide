@@ -178,17 +178,27 @@ final class GuideData
 		Version matchingVersion(String query)
 		{
 			String q = key(query);
+			Version partial = null;
 			if (versions != null && !q.isEmpty() && !key(label()).contains(q))
 			{
 				for (Version version : versions)
 				{
-					if (version.name != null && key(name + " " + version.name).contains(q))
+					if (version.name == null)
+					{
+						continue;
+					}
+					String alias = key(name + " " + version.name);
+					if (alias.equals(q) || key(version.name).equals(q))
 					{
 						return version;
 					}
+					if (partial == null && alias.contains(q))
+					{
+						partial = version;
+					}
 				}
 			}
-			return null;
+			return partial;
 		}
 	}
 

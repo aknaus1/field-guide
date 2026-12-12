@@ -471,6 +471,21 @@ public class PanelShots
 		find(sources, IconTextField.class).get(0).setText("Moss giant");
 		press(sources, "Locations (1)");
 		shot(panel, "73-drop-locations", report);
+		panel.open(new GuideData.Ref(false, data.itemForId(1351)));
+		Section<?> goblins = open(panel, "Dropped by");
+		find(goblins, IconTextField.class).get(0).setText("Goblin Drop table 2");
+		List<GuideData.Location> sites = Pages.dropLocations(data.npcs[npc(data, "Goblin")], "Drop table 2");
+		press(goblins, "Locations (" + sites.size() + ")");
+		JComboBox<?> pick = find(goblins, JComboBox.class).stream().filter(c -> c.getItemCount() == sites.size())
+			.findFirst().orElseThrow();
+		for (int i = 0; i < sites.size(); i++)
+		{
+			if ("Underground Pass".equals(sites.get(i).name))
+			{
+				pick.setSelectedIndex(i);
+			}
+		}
+		shot(panel, "75-same-named-sites", report);
 		find(panel, IconTextField.class).get(0).setText("dragon");
 		find(panel, JComboBox.class).get(0).setSelectedItem("NPCs");
 		shot(panel, "74-search-types", report);

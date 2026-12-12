@@ -328,6 +328,18 @@ final class Access
 			this.reason = reason;
 			this.discounted = discounted;
 		}
+
+		/** Membership is checked live, independently of saved quest and skill progress. */
+		Offer forMembership(Boolean member, int members)
+		{
+			if (members == 0 || Boolean.TRUE.equals(member) || member == null && status == Status.LOCKED)
+			{
+				return this;
+			}
+			Status required = member == null ? Status.UNKNOWN : Status.LOCKED;
+			String need = status == required ? reason + "; membership" : "membership";
+			return new Offer(required, price, currency, need, false);
+		}
 	}
 
 	/**
@@ -356,6 +368,14 @@ final class Access
 			}
 		}
 		return locked;
+	}
+
+	/** A planned purchase requires access to the shop, the item and the selected currency. */
+	Offer offer(GuideData data, Stock stock, Boolean member)
+	{
+		Offer offer = offer(data, stock);
+		int currency = offer.currency < 0 ? 0 : data.items[offer.currency].members;
+		return offer.forMembership(member, data.shops[stock.shop].members | data.items[stock.item].members | currency);
 	}
 
 	/** The row's offer for this player. */

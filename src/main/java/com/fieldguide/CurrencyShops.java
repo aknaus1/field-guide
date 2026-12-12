@@ -102,7 +102,7 @@ final class CurrencyShops
 			return List.of();
 		}
 		return all.stream().filter(r -> r.offer.status == Access.Status.OPEN && r.offer.price <= max
-			&& (r.members == 0 || !Boolean.FALSE.equals(context.members()))).collect(Collectors.toList());
+			&& (r.members == 0 || Boolean.TRUE.equals(context.members()))).collect(Collectors.toList());
 	}
 
 	Section<Reward> panel(int index, Section.Group group)

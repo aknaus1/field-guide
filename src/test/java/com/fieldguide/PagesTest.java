@@ -896,6 +896,40 @@ public class PagesTest
 	}
 
 	@Test
+	public void sameNamedDropSitesRouteToDifferentPoints() throws Exception
+	{
+		GuideData.Npc goblin = java.util.Arrays.stream(data.npcs).filter(n -> "Goblin".equals(n.page))
+			.findFirst().orElseThrow();
+		List<GuideData.Location> sites = Pages.dropLocations(goblin, "Drop table 2");
+		SwingUtilities.invokeAndWait(() ->
+		{
+			FakeRouter paths = new FakeRouter(true);
+			Pages guide = new Pages(data, itemManager, paths, opened::add, CONTEXT);
+			Section<?> sources = open(guide.page(new GuideData.Ref(false, data.itemForId(1351))), "Dropped by");
+			find(sources, IconTextField.class, new ArrayList<>()).get(0).setText("Goblin Drop table 2");
+			click(label(sources, "Locations (" + sites.size() + ")"));
+			JComboBox<?> pick = find(sources, JComboBox.class, new ArrayList<>()).stream()
+				.filter(c -> c.getItemCount() == sites.size()).findFirst().orElseThrow();
+			for (int i = 0; i < sites.size(); i++)
+			{
+				GuideData.Location site = sites.get(i);
+				if ("Underground Pass".equals(site.name))
+				{
+					pick.setSelectedIndex(i);
+					click(label(sources, "Route"));
+					java.util.Set<WorldPoint> expected = new java.util.HashSet<>();
+					for (int[] xy : site.points)
+					{
+						expected.add(new WorldPoint(xy[0], xy[1], site.plane));
+					}
+					assertEquals(expected, paths.routed.get(paths.routed.size() - 1));
+				}
+			}
+			assertEquals(2, paths.routed.size());
+		});
+	}
+
+	@Test
 	public void batchTotalsAndShoppingListUseTheChosenQuantity() throws Exception
 	{
 		SwingUtilities.invokeAndWait(() ->

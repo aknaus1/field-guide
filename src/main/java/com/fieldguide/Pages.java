@@ -783,7 +783,7 @@ final class Pages
 	private JComponent buyers(int index)
 	{
 		Item item = data.items[index];
-		List<Selling.Sale> sales = new Selling(data, context.access(), false).sales(index);
+		List<Selling.Sale> sales = new Selling(data, context.access(), context.members(), false, false).sales(index);
 		for (Selling.Sale sale : sales)
 		{
 			for (int req : data.shops[sale.shop].req)
@@ -1368,7 +1368,14 @@ final class Pages
 	private JComponent dropSites(List<Location> places, int width, Section.Input state)
 	{
 		JPanel box = Ui.list(2);
-		String[] names = places.stream().map(l -> l.name == null ? "Unnamed location" : l.name).toArray(String[]::new);
+		// Swing selects equal strings by their first index. Number each site even when coordinates are missing.
+		String[] names = new String[places.size()];
+		for (int i = 0; i < places.size(); i++)
+		{
+			Location site = places.get(i);
+			String name = site.name == null ? "Unnamed location" : site.name;
+			names[i] = places.size() == 1 ? name : (i + 1) + ". " + name;
+		}
 		JComboBox<String> pick = Ui.ownClick(Ui.combo("Choose a location for this drop table", names));
 		pick.setSelectedIndex(state.choice);
 		JPanel detail = Ui.list(2);
@@ -1380,7 +1387,8 @@ final class Pages
 			Location site = places.get(selected);
 			detail.removeAll();
 			String region = site.region == null ? "" : DOT + site.region;
-			String text = names[selected] + region + (site.members == 1 ? DOT + "Members" : "");
+			String point = places.size() > 1 && site.hasPoints() ? DOT + site.points[0][0] + ", " + site.points[0][1] : "";
+			String text = names[selected] + region + point + (site.members == 1 ? DOT + "Members" : "");
 			detail.add(Ui.wrapped(Ui.esc(text), region.contains("Wilderness") ? Ui.LOSS : Ui.TEXT, width));
 			Set<WorldPoint> target = points(site);
 			if (!target.isEmpty() && router.canRoute())
@@ -1968,7 +1976,7 @@ final class Pages
 			MoneyMakers.Mode mode = modes[pick.getSelectedIndex()];
 			all.clear();
 			all.addAll(MoneyMakers.deals(data, mode, i -> moneyPrices.getOrDefault(data.items[i].iconId(), 0L),
-				context.profit(), context.access(), context.hideLocked(), area.getSelectedIndex() == 1));
+				context.profit(), context.access(), context.members(), context.hideLocked(), area.getSelectedIndex() == 1));
 			filter.run();
 		};
 		area.addActionListener(e ->

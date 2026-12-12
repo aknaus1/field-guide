@@ -32,7 +32,7 @@ public class MoneyMakersTest
 		boolean hideLocked)
 	{
 		return MoneyMakers.deals(data, mode, i -> prices.getOrDefault(data.items[i].iconId(), 0L), settings, access,
-			hideLocked, false);
+			true, hideLocked, false);
 	}
 
 	private static List<Deal> of(List<Deal> deals, int gameId)
@@ -155,15 +155,50 @@ public class MoneyMakersTest
 		Access access = Access.load("q=;s=THIEVING:1,AGILITY:1;v=");
 		int item = data.itemForId(1333);
 		List<Deal> deals = MoneyMakers.deals(data, Mode.GE_SHOP, i -> i == item ? 9000 : 0,
-			Profit.DEFAULT, access, true, true);
+			Profit.DEFAULT, access, true, true, true);
 		Deal alternative = of(deals, 1333).get(0);
 		assertFalse(Selling.wilderness(data.shops[alternative.shops[0]]));
 		assertEquals(14080 - 9000, alternative.each, 0);
 		// A shop-to-shop deal should need no GE lookups, on either leg.
 		List<Deal> trades = MoneyMakers.deals(data, Mode.SHOP_SHOP, i -> { throw new AssertionError(); },
-			Profit.DEFAULT, access, true, true);
+			Profit.DEFAULT, access, true, true, true);
 		assertFalse(trades.isEmpty());
 		assertTrue(trades.stream().flatMapToInt(d -> Arrays.stream(d.shops)).noneMatch(s -> Selling.wilderness(data.shops[s])));
+	}
+
+	@Test
+	public void freeAccountsRankOnlyEligibleShopsWhenHidingLocks()
+	{
+		Access access = Access.load("q=;s=THIEVING:1,AGILITY:1;v=");
+		int scimitar = data.itemForId(1333);
+		List<Deal> loss = MoneyMakers.deals(data, Mode.GE_SHOP, i -> i == scimitar ? 12000 : 0,
+			Profit.DEFAULT, access, false, true, true);
+		assertTrue(loss.isEmpty());
+		List<Deal> profit = MoneyMakers.deals(data, Mode.GE_SHOP, i -> i == scimitar ? 9000 : 0,
+			Profit.DEFAULT, access, false, true, true);
+		assertEquals(10240 - 9000, of(profit, 1333).get(0).each, 0);
+		List<Deal> trades = MoneyMakers.deals(data, Mode.SHOP_SHOP, i -> 0, Profit.DEFAULT, access, false, true, false);
+		assertFalse(trades.isEmpty());
+		for (Deal trade : trades)
+		{
+			assertEquals(0, data.items[trade.item].members);
+			assertEquals(0, data.shops[trade.shops[0]].members);
+			assertEquals(0, data.shops[trade.shops[1]].members);
+		}
+	}
+
+	@Test
+	public void visibleMembersOnlyBuyersExplainMissingOrUnknownMembership()
+	{
+		Access access = Access.load("q=;s=THIEVING:1,AGILITY:1;v=");
+		int item = data.itemForId(1333);
+		Selling.Sale locked = new Selling(data, access, false, false, true).sales(item).get(0);
+		assertTrue(locked.locked());
+		assertTrue(locked.offer.reason.contains("50 Thieving"));
+		assertTrue(locked.offer.reason.contains("membership"));
+		Selling.Sale unknown = new Selling(data, access, null, true, true).sales(item).get(0);
+		assertEquals(Access.Status.UNKNOWN, unknown.offer.status);
+		assertEquals("membership", unknown.offer.reason);
 	}
 
 	@Test
@@ -292,7 +327,7 @@ public class MoneyMakersTest
 		assertTrue(known.where.startsWith("Martin Thwait"));
 		assertTrue(known.tip.contains("13 sold in a row"));
 		assertFalse(Selling.wilderness(data.shops[known.shops[0]]));
-		assertTrue(new Selling(data, access, false).sales(known.item).get(0).estimated);
+		assertTrue(new Selling(data, access, true, false, false).sales(known.item).get(0).estimated);
 	}
 
 	@Test

@@ -127,7 +127,7 @@ final class MoneyMakers
 	 * record's GE price, 0 when it has none; shops that turn the player away are left out when {@code hideLocked}.
 	 */
 	static List<Deal> deals(GuideData data, Mode mode, IntToLongFunction price, Profit settings, Access access,
-		boolean hideLocked, boolean avoidWilderness)
+		Boolean member, boolean hideLocked, boolean avoidWilderness)
 	{
 		long rune = 0;
 		if (mode.needsRune(settings))
@@ -149,13 +149,13 @@ final class MoneyMakers
 				recipes(data, price, settings, access, deals);
 				break;
 			case GE_SHOP:
-				geShop(data, price, settings, new Selling(data, access, hideLocked, avoidWilderness), deals);
+				geShop(data, price, settings, new Selling(data, access, member, hideLocked, avoidWilderness), deals);
 				break;
 			case SHOP_SHOP:
-				shopShop(data, settings, access, hideLocked, avoidWilderness, deals);
+				shopShop(data, settings, access, member, hideLocked, avoidWilderness, deals);
 				break;
 			default:
-				shops(data, mode, price, settings, rune, access, hideLocked, avoidWilderness, deals);
+				shops(data, mode, price, settings, rune, access, member, hideLocked, avoidWilderness, deals);
 		}
 		deals.sort(Comparator.comparingDouble((Deal d) -> -d.each).thenComparing(d -> d.locked)
 			.thenComparing(d -> d.check != null).thenComparing(d -> data.items[d.item].name));
@@ -173,7 +173,7 @@ final class MoneyMakers
 	}
 
 	private static void shops(GuideData data, Mode mode, IntToLongFunction price, Profit settings, long rune,
-		Access access, boolean hideLocked, boolean avoidWilderness, List<Deal> deals)
+		Access access, Boolean member, boolean hideLocked, boolean avoidWilderness, List<Deal> deals)
 	{
 		boolean alch = mode == Mode.SHOP_ALCH;
 		for (Stock stock : data.stock)
@@ -184,7 +184,7 @@ final class MoneyMakers
 			{
 				continue;
 			}
-			Access.Offer offer = access.offer(data, stock);
+			Access.Offer offer = access.offer(data, stock, member);
 			boolean locked = offer.status == Access.Status.LOCKED;
 			if (offer.currency < 0 || !"Coins".equals(data.items[offer.currency].name) || locked && hideLocked)
 			{
@@ -261,10 +261,10 @@ final class MoneyMakers
 		}
 	}
 
-	private static void shopShop(GuideData data, Profit settings, Access access, boolean hideLocked,
+	private static void shopShop(GuideData data, Profit settings, Access access, Boolean member, boolean hideLocked,
 		boolean avoidWilderness, List<Deal> deals)
 	{
-		Selling selling = new Selling(data, access, hideLocked, avoidWilderness);
+		Selling selling = new Selling(data, access, member, hideLocked, avoidWilderness);
 		for (int i = 0; i < data.items.length; i++)
 		{
 			// The cheapest coin price any shop sells it to this player for.
@@ -277,7 +277,7 @@ final class MoneyMakers
 				{
 					continue;
 				}
-				Access.Offer offer = access.offer(data, stock);
+				Access.Offer offer = access.offer(data, stock, member);
 				boolean coins = offer.currency >= 0 && "Coins".equals(data.items[offer.currency].name);
 				// As for a flip, a row whose stock isn't known (or is none) can't say how many to buy.
 				boolean stocked = stock.stock != GuideData.UNKNOWN && stock.stock != 0;

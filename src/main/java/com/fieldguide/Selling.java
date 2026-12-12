@@ -63,21 +63,18 @@ final class Selling
 
 	private final GuideData data;
 	private final Access access;
+	private final Boolean member;
 	private final boolean hideLocked;
 	private final boolean avoidWilderness;
 	private final int coins;
 	/** The general store that pays the most for anything, of those the player may sell to; -1 when none. */
 	private final int general;
 
-	Selling(GuideData data, Access access, boolean hideLocked)
-	{
-		this(data, access, hideLocked, false);
-	}
-
-	Selling(GuideData data, Access access, boolean hideLocked, boolean avoidWilderness)
+	Selling(GuideData data, Access access, Boolean member, boolean hideLocked, boolean avoidWilderness)
 	{
 		this.data = data;
 		this.access = access;
+		this.member = member;
 		this.hideLocked = hideLocked;
 		this.avoidWilderness = avoidWilderness;
 		coins = data.itemForId(995);
@@ -90,7 +87,7 @@ final class Selling
 				continue;
 			}
 			// Compare what stores pay for 1,000 gp of value, with the same tie breaks as explicit buyers.
-			Sale candidate = new Sale(s, gen[0], gen[1], access.selling(data, s, gen[0], coins), true);
+			Sale candidate = new Sale(s, gen[0], gen[1], offer(s, gen[0], 0), true);
 			if (!(hideLocked && candidate.locked()) && (best == null || BEST.compare(candidate, best) < 0))
 			{
 				best = candidate;
@@ -99,26 +96,35 @@ final class Selling
 		general = best == null ? -1 : best.shop;
 	}
 
+	private Access.Offer offer(int shop, int pay, int itemMembers)
+	{
+		return access.selling(data, shop, pay, coins).forMembership(member, data.shops[shop].members | itemMembers);
+	}
+
 	/** The shops that pay coins for an item and that the player may sell to, the best price first. */
 	List<Sale> sales(int item)
 	{
 		List<Sale> sales = new ArrayList<>();
+		Item it = data.items[item];
+		if (hideLocked && it.members == 1 && Boolean.FALSE.equals(member))
+		{
+			return sales;
+		}
 		Set<Integer> shops = new HashSet<>();
 		for (int row : data.itemBuys[item])
 		{
 			Buy buy = data.buys[row];
-			if (avoidWilderness && wilderness(data.shops[buy.shop]))
+			if (buy.currency != coins || buy.pay <= 0 || avoidWilderness && wilderness(data.shops[buy.shop]))
 			{
 				continue;
 			}
-			Access.Offer offer = access.selling(data, buy.shop, buy.pay, buy.currency);
-			if (buy.currency == coins && buy.pay > 0 && !(hideLocked && offer.status == Access.Status.LOCKED))
+			Access.Offer offer = offer(buy.shop, buy.pay, it.members);
+			if (!(hideLocked && offer.status == Access.Status.LOCKED))
 			{
 				sales.add(new Sale(buy.shop, buy.pay, buy.delta, offer, false));
 				shops.add(buy.shop);
 			}
 		}
-		Item it = data.items[item];
 		// An item that can't be alched (bonds, event and league cosmetics, item sets) isn't counted: its value is often
 		// far above what it trades for, and shops refuse some of them (the Wiki: bonds are never sold in shops).
 		if (general >= 0 && it.tradeable == 1 && it.value != null && it.highAlch != null && it.highAlch > 0
@@ -128,7 +134,7 @@ final class Selling
 			int pay = (int) (it.value * (long) gen[0] / 1000);
 			if (pay > 0)
 			{
-				sales.add(new Sale(general, pay, gen[1], access.selling(data, general, pay, coins), true));
+				sales.add(new Sale(general, pay, gen[1], offer(general, pay, it.members), true));
 			}
 		}
 		sales.sort(BEST);

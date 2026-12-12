@@ -7,6 +7,10 @@ what the Plugin Hub shows.
 
 ## 0.1.1 (in progress)
 
+- **Money makers:** check membership before choosing shops on either side of a trade.
+- **Shopping:** keep unverified members' offers out of confirmed quantities, totals and currency budgets.
+- **Search:** prefer exact NPC variant names over partial matches.
+- **Drop locations:** distinguish same-named sites and route to the selected one.
 - **Navigation:** jump to a page by number and manage bookmarks and individual recent lookups from the lists.
 - **Saved lookups:** keep the NPC variant selected in search when reopening a bookmark or recent lookup.
 - **Other versions:** compare items on the same Wiki page, including GE cost per dose for potions.
