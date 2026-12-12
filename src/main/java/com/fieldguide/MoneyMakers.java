@@ -42,29 +42,47 @@ final class MoneyMakers
 			this.tip = tip;
 			this.shops = shops;
 		}
+
+		boolean needsRune(Profit settings)
+		{
+			return settings.nature && (this == GE_ALCH || this == SHOP_ALCH);
+		}
 	}
 
 	/** One way to make money: the item, the profit on one, the line under its name and where its numbers come from. */
 	static final class Deal
 	{
 		final int item;
-		final long each;
+		final double each;
+		/** Coins needed for the first purchase or make, excluding reusable tools. */
+		final long start;
 		final String where;
+		final String prices;
+		/** Profit for consecutive trades from default stock, where the shop's price changes are known. */
+		final String batch;
 		final String tip;
-		/** Whether a shop on the way doesn't trade with this player yet. */
+		/** Whether a shop or recipe is known to be locked. */
 		final boolean locked;
 		/** What the player needs first, such as "Lunar Diplomacy"; null when nothing is locked. */
 		final String needs;
+		/** Requirements the plugin can't verify, distinct from a known lock. */
+		final String check;
 		/** The shops {@link #where} names, in the order it names them, by index in the snapshot's shops. */
 		final int[] shops;
 
-		Deal(int item, long each, String where, String tip, String needs, int... shops)
+		Deal(GuideData data, int item, double each, long start, String prices, String tip, String batch,
+			String needs, String check, int... shops)
 		{
 			this.item = item;
 			this.each = each;
-			this.where = where;
+			this.start = start;
+			this.prices = prices;
+			this.where = shops.length == 0 ? prices : Arrays.stream(shops).mapToObj(s -> data.shops[s].name)
+				.collect(Collectors.joining(ARROW)) + " · " + prices;
 			this.tip = tip;
+			this.batch = batch;
 			this.needs = needs;
+			this.check = check;
 			this.locked = needs != null;
 			this.shops = shops;
 		}
@@ -77,7 +95,7 @@ final class MoneyMakers
 	}
 
 	/** The game ids whose GE prices {@code mode} needs, each once. */
-	static int[] priced(GuideData data, Mode mode)
+	static int[] priced(GuideData data, Mode mode, Profit settings)
 	{
 		IntStream items;
 		switch (mode)
@@ -88,8 +106,8 @@ final class MoneyMakers
 			case GE_SHOP:
 				items = IntStream.range(0, data.items.length).filter(i -> Margin.priceable(data.items[i]));
 				break;
+			case SHOP_ALCH:
 			case SHOP_SHOP:
-				// Shop prices only, but the list still waits on one price like the rest.
 				items = IntStream.empty();
 				break;
 			case RECIPES:
@@ -99,7 +117,8 @@ final class MoneyMakers
 			default:
 				items = IntStream.range(0, data.stock.length).map(r -> data.stock[r].item);
 		}
-		return IntStream.concat(items.map(i -> data.items[i].iconId()), IntStream.of(NATURE_RUNE))
+		IntStream ids = items.filter(i -> Margin.priceable(data.items[i])).map(i -> data.items[i].iconId());
+		return IntStream.concat(ids, mode.needsRune(settings) ? IntStream.of(NATURE_RUNE) : IntStream.empty())
 			.filter(id -> id > 0).distinct().toArray();
 	}
 
@@ -108,10 +127,18 @@ final class MoneyMakers
 	 * record's GE price, 0 when it has none; shops that turn the player away are left out when {@code hideLocked}.
 	 */
 	static List<Deal> deals(GuideData data, Mode mode, IntToLongFunction price, Profit settings, Access access,
-		boolean hideLocked)
+		boolean hideLocked, boolean avoidWilderness)
 	{
-		int nature = data.itemForId(NATURE_RUNE);
-		long rune = settings.nature && nature >= 0 ? Math.max(0, price.applyAsLong(nature)) : 0;
+		long rune = 0;
+		if (mode.needsRune(settings))
+		{
+			int nature = data.itemForId(NATURE_RUNE);
+			rune = nature >= 0 ? price.applyAsLong(nature) : 0;
+			if (rune <= 0)
+			{
+				return List.of();
+			}
+		}
 		List<Deal> deals = new ArrayList<>();
 		switch (mode)
 		{
@@ -119,18 +146,19 @@ final class MoneyMakers
 				geAlch(data, price, settings, rune, deals);
 				break;
 			case RECIPES:
-				recipes(data, price, settings, deals);
+				recipes(data, price, settings, access, deals);
 				break;
 			case GE_SHOP:
-				geShop(data, price, settings, new Selling(data, access, hideLocked), deals);
+				geShop(data, price, settings, new Selling(data, access, hideLocked, avoidWilderness), deals);
 				break;
 			case SHOP_SHOP:
-				shopShop(data, settings, access, new Selling(data, access, hideLocked), hideLocked, deals);
+				shopShop(data, settings, access, hideLocked, avoidWilderness, deals);
 				break;
 			default:
-				shops(data, mode, price, settings, rune, access, hideLocked, deals);
+				shops(data, mode, price, settings, rune, access, hideLocked, avoidWilderness, deals);
 		}
-		deals.sort(Comparator.comparingLong((Deal d) -> -d.each).thenComparing(d -> data.items[d.item].name));
+		deals.sort(Comparator.comparingDouble((Deal d) -> -d.each).thenComparing(d -> d.locked)
+			.thenComparing(d -> d.check != null).thenComparing(d -> data.items[d.item].name));
 		return deals;
 	}
 
@@ -145,13 +173,14 @@ final class MoneyMakers
 	}
 
 	private static void shops(GuideData data, Mode mode, IntToLongFunction price, Profit settings, long rune,
-		Access access, boolean hideLocked, List<Deal> deals)
+		Access access, boolean hideLocked, boolean avoidWilderness, List<Deal> deals)
 	{
 		boolean alch = mode == Mode.SHOP_ALCH;
 		for (Stock stock : data.stock)
 		{
 			Item item = data.items[stock.item];
-			if (alch ? item.highAlch == null || item.highAlch <= 0 : !Margin.priceable(item))
+			if (avoidWilderness && Selling.wilderness(data.shops[stock.shop])
+				|| (alch ? item.highAlch == null || item.highAlch <= 0 : !Margin.priceable(item)))
 			{
 				continue;
 			}
@@ -175,8 +204,10 @@ final class MoneyMakers
 			// The flip's own line without its "Flip: ": how far to buy down, or the profit on each.
 			String tip = "Costs " + Ui.num(offer.price) + " at " + shop + "; " + sale + "; "
 				+ flip.text().substring("Flip: ".length()) + (locked ? ". Needs " + offer.reason : "");
-			deals.add(new Deal(stock.item, flip.each, shop + " · " + Ui.num(offer.price) + ARROW
-				+ Ui.num(alch ? item.highAlch : ge), tip, reason(offer), stock.shop));
+			String batch = flip.endless ? "Unlimited stock" : new Selling.Batch(flip.bought, flip.profit, false).summary();
+			deals.add(new Deal(data, stock.item, flip.each, offer.price + rune, Ui.num(offer.price) + ARROW
+				+ Ui.num(alch ? item.highAlch : ge), tip, batch, reason(Access.Status.LOCKED, offer),
+				reason(Access.Status.UNKNOWN, offer), stock.shop));
 		}
 	}
 
@@ -191,10 +222,10 @@ final class MoneyMakers
 			long each = item.highAlch == null ? 0 : item.highAlch - ge - rune;
 			if (ge > 0 && each >= settings.min)
 			{
-				deals.add(new Deal(i, each, "GE " + Ui.num(ge) + ARROW + "alch " + Ui.num(item.highAlch),
+				deals.add(new Deal(data, i, each, ge + rune, "GE " + Ui.num(ge) + ARROW + "alch " + Ui.num(item.highAlch),
 					"Buys for " + Ui.num(ge) + " on the GE and alchs for " + Ui.num(item.highAlch) + rune(rune)
 						+ (item.buyLimit != null ? "; the GE sells " + Ui.num(item.buyLimit) + " per 4 hours" : ""),
-					null));
+					null, null, null));
 			}
 		}
 	}
@@ -204,7 +235,7 @@ final class MoneyMakers
 	{
 		int[] gen = data.shops[sale.shop].gen;
 		return data.shops[sale.shop].name + " pays " + Ui.num(sale.pay)
-			+ (gen != null ? " (a general store: " + Ui.qty(gen[0] / 10.0) + "% of the value)" : "");
+			+ (sale.estimated ? " (a general store: " + Ui.qty(gen[0] / 10.0) + "% of the value)" : "");
 	}
 
 	private static void geShop(GuideData data, IntToLongFunction price, Profit settings, Selling selling,
@@ -222,18 +253,18 @@ final class MoneyMakers
 			}
 			// Bought on the GE, so no tax; each one sold lowers what the shop pays.
 			Selling.Sale sale = sales.get(0);
-			int units = Selling.units(k -> Selling.payAt(sale.pay, item.value, sale.delta, k) - ge, Selling.ENDLESS,
-				settings.min);
-			// The shop first, as in Shop to GE, so a cut line loses the tail of a price, not where to go.
-			deals.add(new Deal(i, sale.pay - ge, data.shops[sale.shop].name + " · " + Ui.num(ge) + ARROW
+			Selling.Batch batch = Selling.batch(sale, item.value, null, ge, settings.min);
+			deals.add(new Deal(data, i, sale.pay - ge, ge, Ui.num(ge) + ARROW
 				+ Ui.num(sale.pay), "Buys for " + Ui.num(ge) + " on the GE; " + sold(data, sale) + "; "
-				+ Selling.unitsText(units, "sold") + needs(sale.offer), reason(sale.offer), sale.shop));
+				+ batch.tip("sold") + needs(sale.offer), batch.summary(), reason(Access.Status.LOCKED, sale.offer),
+				reason(Access.Status.UNKNOWN, sale.offer), sale.shop));
 		}
 	}
 
-	private static void shopShop(GuideData data, Profit settings, Access access, Selling selling, boolean hideLocked,
-		List<Deal> deals)
+	private static void shopShop(GuideData data, Profit settings, Access access, boolean hideLocked,
+		boolean avoidWilderness, List<Deal> deals)
 	{
+		Selling selling = new Selling(data, access, hideLocked, avoidWilderness);
 		for (int i = 0; i < data.items.length; i++)
 		{
 			// The cheapest coin price any shop sells it to this player for.
@@ -242,12 +273,17 @@ final class MoneyMakers
 			for (int row : data.itemStock[i])
 			{
 				Stock stock = data.stock[row];
+				if (avoidWilderness && Selling.wilderness(data.shops[stock.shop]))
+				{
+					continue;
+				}
 				Access.Offer offer = access.offer(data, stock);
 				boolean coins = offer.currency >= 0 && "Coins".equals(data.items[offer.currency].name);
 				// As for a flip, a row whose stock isn't known (or is none) can't say how many to buy.
 				boolean stocked = stock.stock != GuideData.UNKNOWN && stock.stock != 0;
 				if (coins && stocked && offer.price > 0 && !(hideLocked && offer.status == Access.Status.LOCKED)
-					&& (buy == null || offer.price < buy.price))
+					&& (buy == null || offer.price < buy.price || offer.price == buy.price
+						&& offer.status == Access.Status.OPEN && buy.status != Access.Status.OPEN))
 				{
 					cheapest = stock;
 					buy = offer;
@@ -262,21 +298,20 @@ final class MoneyMakers
 			}
 			Item item = data.items[i];
 			int price = buy.price;
-			int units = Selling.units(k -> Selling.payAt(sale.pay, item.value, sale.delta, k)
-				- Flip.unitPrice(price, item.value == null ? 0 : item.value, from.delta, k),
-				from.stock == GuideData.INFINITE ? Selling.ENDLESS : from.stock, settings.min);
+			Selling.Batch batch = Selling.batch(sale, item.value, from, price, settings.min);
 			String shop = data.shops[from.shop].name;
-			// Both shops, the line's point, fill it; the prices are in the tooltip.
-			deals.add(new Deal(i, sale.pay - price, shop + ARROW + data.shops[sale.shop].name, "Costs " + Ui.num(price) + " at " + shop + "; " + sold(data, sale)
-				+ "; " + Selling.unitsText(units, "bought and sold") + needs(buy) + needs(sale.offer),
-				reason(buy, sale.offer), from.shop, sale.shop));
+			deals.add(new Deal(data, i, sale.pay - price, price, Ui.num(price) + ARROW + Ui.num(sale.pay),
+				"Costs " + Ui.num(price) + " at " + shop + "; " + sold(data, sale)
+				+ "; " + batch.tip("bought and sold") + needs(buy) + needs(sale.offer), batch.summary(),
+				reason(Access.Status.LOCKED, buy, sale.offer), reason(Access.Status.UNKNOWN, buy, sale.offer),
+				from.shop, sale.shop));
 		}
 	}
 
-	/** What the locked ones of {@code offers} need, joined; null when none is locked. */
-	private static String reason(Access.Offer... offers)
+	/** Join the requirements of the buying and selling shops with a given status. */
+	private static String reason(Access.Status status, Access.Offer... offers)
 	{
-		String joined = Arrays.stream(offers).filter(o -> o.status == Access.Status.LOCKED).map(o -> o.reason)
+		String joined = Arrays.stream(offers).filter(o -> o.status == status).map(o -> o.reason)
 			.distinct().collect(Collectors.joining("; "));
 		return joined.isEmpty() ? null : joined;
 	}
@@ -286,26 +321,41 @@ final class MoneyMakers
 		return offer.status == Access.Status.LOCKED ? ". Needs " + offer.reason : "";
 	}
 
-	private static void recipes(GuideData data, IntToLongFunction price, Profit settings, List<Deal> deals)
+	private static void recipes(GuideData data, IntToLongFunction price, Profit settings, Access access, List<Deal> deals)
 	{
 		for (Recipe recipe : data.recipes)
 		{
-			if (recipe.materials.length == 0)
+			double qty = recipe.output[1];
+			if (recipe.materials.length == 0 || qty <= 0)
 			{
 				continue;
 			}
 			Margin margin = Margin.of(data, recipe, price, settings);
-			long each = margin.value - margin.cost;
+			double total = margin.rawValue - margin.rawCost;
+			// Keep the integral sale price intact. Multiplying by a yield such as 0.66 and dividing back can
+			// put an exact 1 gp profit just below the minimum.
+			double each = margin.unitValue - margin.rawCost / qty;
 			if (margin.cost < 0 || margin.value < 0 || each < settings.min)
 			{
 				continue;
 			}
 			Object[] skill = recipe.skillRows == null || recipe.skillRows.length == 0 ? null : recipe.skillRows[0];
 			String level = skill == null ? "" : skill[0] + " " + ((Number) skill[1]).intValue() + " · ";
-			deals.add(new Deal(recipe.outputItem(), each, level + Ui.num(margin.cost) + ARROW + Ui.num(margin.value),
-				"One make: the materials cost " + Ui.num(margin.cost) + " on the GE and the output sells for "
-					+ Ui.num(margin.value) + ", " + settings.selling(data.items[recipe.outputItem()]).taxNote()
-					+ "; tools aren't used up", null));
+			String batch = qty == 1 ? "" : " · " + Ui.qty(qty) + " made · +" + Ui.qty(total) + " gp total";
+			String tools = recipe.tools == null || recipe.tools.length == 0 ? ""
+				: " · " + Arrays.stream(recipe.tools).mapToObj(i -> data.items[i].label()).collect(Collectors.joining(", "));
+			String[] needs = access.levelsShort(recipe.skillRows);
+			// A fractional ingredient can be consumed over several makes, but is bought whole up front.
+			long start = margin.cost;
+			if (Arrays.stream(recipe.materials).anyMatch(m -> m[1] != Math.rint(m[1])))
+			{
+				start = Planning.materials(recipe, 1).entrySet().stream()
+					.mapToLong(e -> Margin.price(data, e.getKey(), price) * e.getValue()).sum();
+			}
+			deals.add(new Deal(data, recipe.outputItem(), each, start, level + Ui.qty(margin.rawCost) + ARROW + Ui.qty(margin.rawValue)
+				+ batch + tools, "One make: the materials cost " + Ui.qty(margin.rawCost) + " on the GE and the output sells for "
+					+ Ui.qty(margin.rawValue) + ", " + settings.selling(data.items[recipe.outputItem()]).taxNote()
+					+ "; tools aren't used up", null, needs == null ? null : needs[0], null));
 		}
 	}
 }

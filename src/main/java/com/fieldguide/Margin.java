@@ -11,38 +11,47 @@ import java.util.Map;
 import java.util.function.IntToLongFunction;
 
 /**
- * What one make of a recipe costs and earns at Grand Exchange prices: the materials it uses up (tools are kept)
+ * What a batch of a recipe costs and earns at Grand Exchange prices: the materials it uses up (tools are kept)
  * against selling its output. An item without a price leaves its side unknown, never free.
  */
 final class Margin
 {
 	static final Color PROFIT = new Color(0x8CC28C);
 	static final Color LOSS = Ui.LOSS;
+	private static final int COINS = 995;
 
 	/** What the materials cost, or -1 when one has no price. */
 	final long cost;
 	/** What the output is worth, or -1 when it has no price. */
 	final long value;
-	/** The xp one make gives, over all its skills. */
+	/** Before rounding to whole coins, for per-item comparisons on fractional inputs and expected yields. */
+	final double rawCost;
+	final double rawValue;
+	/** GE sale proceeds per output, after any tax, or -1 if unpriced. */
+	final long unitValue;
+	/** The xp the batch gives, over all its skills. */
 	final double xp;
 	/** The names of the parts without a price: materials, then the output. */
 	final List<String> unpriced;
 	/** Whether no part has a price. */
 	private final boolean none;
 
-	private Margin(long cost, long value, double xp, List<String> unpriced, boolean none)
+	private Margin(double cost, long unitValue, double quantity, double xp, List<String> unpriced, boolean none)
 	{
-		this.cost = cost;
-		this.value = value;
+		this.rawCost = cost;
+		this.unitValue = unitValue;
+		this.rawValue = unitValue < 0 ? -1 : unitValue * quantity;
+		this.cost = Math.round(cost);
+		this.value = Math.round(rawValue);
 		this.xp = xp;
 		this.unpriced = unpriced;
 		this.none = none;
 	}
 
-	/** Whether the Grand Exchange can price an item: tradeable, with a game id. */
+	/** Coin fees already have a value in gp. Only ask for quotes for other tradeable items with game ids. */
 	static boolean priceable(Item item)
 	{
-		return item.tradeable == 1 && item.iconId() > 0;
+		return item.tradeable == 1 && item.iconId() > 0 && item.iconId() != COINS;
 	}
 
 	/**
@@ -50,6 +59,12 @@ final class Margin
 	 * on the GE brings under {@code settings} (after tax, when it counts and the GE taxes the output), per item.
 	 */
 	static Margin of(GuideData data, Recipe recipe, IntToLongFunction price, Profit settings)
+	{
+		return of(data, recipe, price, settings, 1);
+	}
+
+	/** Tax is per output item. Scale fractional inputs and outputs before rounding the batch totals. */
+	static Margin of(GuideData data, Recipe recipe, IntToLongFunction price, Profit settings, int makes)
 	{
 		List<String> unpriced = new ArrayList<>();
 		double cost = 0;
@@ -73,13 +88,18 @@ final class Margin
 		{
 			xp += Math.max(0, ((Number) skill[2]).doubleValue());
 		}
-		return new Margin(costKnown ? Math.round(cost) : -1,
-			each <= 0 ? -1 : Math.round(settings.selling(data.items[recipe.outputItem()]).sale(each) * recipe.output[1]), xp,
-			unpriced, unpriced.size() == recipe.materials.length + 1);
+		long unitValue = each <= 0 ? -1 : settings.selling(data.items[recipe.outputItem()]).sale(each);
+		return new Margin(costKnown ? cost * makes : -1, unitValue, recipe.output[1] * makes, xp * makes, unpriced,
+			unpriced.size() == recipe.materials.length + 1);
 	}
 
-	private static long price(GuideData data, int item, IntToLongFunction price)
+	/** A coin costs one gp, including when market prices aren't available. */
+	static long price(GuideData data, int item, IntToLongFunction price)
 	{
+		if (data.items[item].iconId() == COINS)
+		{
+			return 1;
+		}
 		return priceable(data.items[item]) ? price.applyAsLong(item) : 0;
 	}
 

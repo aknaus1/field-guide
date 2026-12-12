@@ -120,8 +120,9 @@ public class ItemUsesTest
 		// Selling at 700 brings 686 after the 2% tax.
 		assertEquals("High alch: 1,214 gp more than selling on the GE, after a nature rune",
 			ItemUses.alchProfit(2000, 700, 100, Profit.DEFAULT).toString());
+		assertNull(ItemUses.alchProfit(1000, 700, 0, Profit.DEFAULT));
 		assertEquals("High alch: 314 gp more than selling on the GE (nature rune not counted)",
-			ItemUses.alchProfit(1000, 700, 0, Profit.DEFAULT).toString());
+			ItemUses.alchProfit(1000, 700, 0, new Profit(true, false, 1)).toString());
 		assertNull(ItemUses.alchProfit(1000, 4300, 100, Profit.DEFAULT));
 		assertNull(ItemUses.alchProfit(780, 700, 100, Profit.DEFAULT));
 		assertNull(ItemUses.alchProfit(1000, 0, 100, Profit.DEFAULT));

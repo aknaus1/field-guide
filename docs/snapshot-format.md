@@ -14,7 +14,7 @@
 | `recipe` | `production_json`: materials and quantities, tools, facility, skills (level, xp, boostable), output and quantity, ticks, members. Rows with `source_template` `skill info` are gathering methods |
 | `dropsline` | source page, item, `drop_json`: rarity text, quantity low/high, rolls, drop type, notes, drop level, and a `rare_drop_table` flag |
 | `infobox_monster`, `infobox_npc` | name, version, `id[]`/`npc_id[]`, combat level, hitpoints, examine, members, location text; `infobox_monster` also gives the combat stats |
-| `locline` | NPC spawn points: map id, plane, `coordinates[]`, members, region. It has no location name, so names come from the `{{LocLine}}` parameters in page wikitext |
+| `locline` | NPC spawns and selected loose-item pickups with map id, plane, `coordinates[]`, members and region. NPC location names come from the `{{LocLine}}` parameters in page wikitext. Item sites use nearby landmarks or coordinates. |
 
 `tools/coverage-report.md` gives the row counts, join rates and every row the generator dropped or changed.
 
@@ -58,6 +58,8 @@ no value; don't write `null` or `""`. The two big tables are positional arrays.
               "spd": 4, "rng": "1", "style": "Slash Sword" },
       "use": [["Alchemy", "Each cast of ..."]],  // curated [lead, text] lines from tools/item-uses.json, on every
                                      // record of the page; omitted for most items
+      // Optional "loc" for ground pickups, e.g. on Spade:
+      // [{"name":"Near Draynor Manor","region":"Misthalin","map":0,"pl":0,"pts":[[3120,3359]],"m":0}]
       "stub": 1                      // only on name-only stubs
     }
   ],
@@ -158,6 +160,19 @@ no value; don't write `null` or `""`. The two big tables are positional arrays.
 The plugin builds the reverse indexes at load time (item → shops, recipes made
 by and used in, dropped by, gathered from; npc → drops, shops owned, gathered
 here). They aren't stored. A snapshot without `gather` reads as having none.
+
+### Ground pickups (`items[].loc`)
+
+The cached `locline` table also includes scenery, crops and quest objects. The generator limits pickup sites to
+the loose-item pages listed in `PICKUP_PAGES`. Each must match a single unversioned item with one game ID by
+exact page title. It skips shared NPC pages, uncertain regions, invalid planes, truncated coordinate lists
+and unfamiliar coordinate annotations. It discards quantities and respawn times and de-duplicates tiles within
+each row. Members-only items or sites set `m` to 1.
+
+The table lacks item location names and access conditions. A label such as **Near Draynor Manor** uses an NPC
+location point within 12 tiles of every pickup tile on the same map and plane. Otherwise the label shows the
+first tile and plane. Routing can target any of the row's points. A site describes a possible pickup, with no
+claim about access, current availability or quantity. Items with no such data omit `loc`, as do older snapshots.
 
 ### Monster stats (`ver[].st`)
 

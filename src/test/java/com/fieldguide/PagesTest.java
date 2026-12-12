@@ -21,6 +21,7 @@ import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.client.callback.ClientThread;
@@ -297,7 +298,7 @@ public class PagesTest
 		// A closed section builds no rows but still shows its count; an empty one is left out.
 		assertTrue(find(section(hammer, "Dropped by"), Ui.Row.class, new ArrayList<>()).isEmpty());
 		assertEquals("38", count(hammer, "Dropped by"));
-		assertEquals(List.of("Shops", "Used in", "Dropped by"), titles(hammer));
+		assertEquals(List.of("Shops", "Spawns", "Used in", "Dropped by"), titles(hammer));
 
 		// Opening another section leaves the open one open; closing one leaves the others.
 		open(hammer, "Used in");
@@ -343,8 +344,8 @@ public class PagesTest
 		assertTrue(isOpen(section(staffNew, "Made by")) && isOpen(section(staffNew, "Equipment bonuses")));
 
 		// Single-row sections come first, under the header card; the rest keep page order.
-		assertEquals(List.of("Equipment bonuses", "Made by", "Shops", "Used in", "Dropped by"), titles(staff));
-		assertEquals(List.of("Uses", "Used in", "Shops", "Dropped by"),
+		assertEquals(List.of("Equipment bonuses", "Made by", "Shops", "Sell to", "Used in", "Dropped by"), titles(staff));
+		assertEquals(List.of("Uses", "Used in", "Shops", "Sell to", "Dropped by"),
 			titles(fresh.page(new GuideData.Ref(false, data.itemForId(6571)))));
 	}
 
@@ -378,10 +379,15 @@ public class PagesTest
 			Section<?> uses = section(fresh.page(new GuideData.Ref(false, plate)), "Uses");
 			int before = find(uses, Ui.Row.class, new ArrayList<>()).size();
 			CONTEXT.later.forEach(Runnable::run);
+			assertEquals(before, find(uses, Ui.Row.class, new ArrayList<>()).size());
+			CONTEXT.prices.put(561, 100L);
+			CONTEXT.later.clear();
+			uses = section(fresh.page(new GuideData.Ref(false, plate)), "Uses");
+			CONTEXT.later.forEach(Runnable::run);
 			List<Ui.Row> rows = find(uses, Ui.Row.class, new ArrayList<>());
 			assertEquals(before + 1, rows.size());
 			String text = String.join("\n", texts(rows.get(rows.size() - 1), new ArrayList<>()));
-			assertTrue(text, text.contains("1,760 gp more than selling on the GE (nature rune not counted)"));
+			assertTrue(text, text.contains("1,660 gp more than selling on the GE, after a nature rune"));
 
 			// Show alch profit off: the price still comes in, but no row follows it.
 			CONTEXT.alchProfit = false;
@@ -395,6 +401,7 @@ public class PagesTest
 			CONTEXT.alchProfit = true;
 			CONTEXT.later = null;
 			CONTEXT.prices.remove(1127);
+			CONTEXT.prices.remove(561);
 		}
 	}
 
@@ -411,6 +418,18 @@ public class PagesTest
 			}
 		}
 		return titles;
+	}
+
+	@Test
+	public void versionSearchOpensMatchingStatsAndKeepsManualChoice()
+	{
+		GuideData.Ref hit = data.search("vorkath post-quest", 1).get(0);
+		Section<?> stats = section(pages.page(hit), "Combat stats");
+		JComboBox<?> picker = find(stats, JComboBox.class, new ArrayList<>()).get(0);
+		assertEquals("Post-quest", picker.getSelectedItem());
+		picker.setSelectedIndex(0);
+		stats = section(pages.page(hit), "Combat stats");
+		assertEquals(0, find(stats, JComboBox.class, new ArrayList<>()).get(0).getSelectedIndex());
 	}
 
 	@Test
@@ -627,7 +646,7 @@ public class PagesTest
 		loggedOut.installed = true;
 		JPanel hammer = new Pages(data, itemManager, loggedOut, opened::add, CONTEXT)
 			.page(new GuideData.Ref(false, data.itemForId(2347)));
-		List<Ui.Flat> buttons = find(hammer, Ui.Flat.class, new ArrayList<Ui.Flat>()).stream()
+		List<Ui.Flat> buttons = find(section(hammer, "Shops"), Ui.Flat.class, new ArrayList<Ui.Flat>()).stream()
 			.filter(b -> b.getText().startsWith("Path to closest") || b.getText().startsWith("Clear path"))
 			.collect(java.util.stream.Collectors.toList());
 		assertEquals(2, buttons.size());
@@ -795,6 +814,229 @@ public class PagesTest
 	}
 
 	@Test
+	public void routesUseFilteredMatchesAndNeverReuseAnEmptyResult() throws Exception
+	{
+		SwingUtilities.invokeAndWait(() ->
+		{
+			FakeRouter paths = new FakeRouter(true);
+			Pages guide = new Pages(data, itemManager, paths, opened::add, CONTEXT);
+			Section<?> shops = open(guide.page(new GuideData.Ref(false, data.itemForId(1353))), "Shops");
+			JComboBox<?> region = find(shops, JComboBox.class, new ArrayList<>()).get(1);
+			region.setSelectedItem("Misthalin");
+			click(label(shops, "Path to closest"));
+			assertEquals(java.util.Set.of(new WorldPoint(3230, 3203, 0)), paths.routed.get(0));
+
+			Section<?> spawns = open(guide.page(new GuideData.Ref(false, data.itemForId(952))), "Spawns");
+			JLabel closest = label(spawns, "Path to closest");
+			click(closest);
+			assertTrue(((Collection<?>) paths.routed.get(1)).size() > ROWS);
+			IconTextField filter = find(spawns, IconTextField.class, new ArrayList<>()).get(0);
+			filter.setText("Draynor Manor");
+			click(closest);
+			assertTrue(((Collection<?>) paths.routed.get(2)).contains(new WorldPoint(3120, 3359, 0)));
+			assertTrue(((Collection<?>) paths.routed.get(2)).size() < ROWS);
+			filter.setText("nothing here");
+			assertFalse(closest.isEnabled());
+			click(closest);
+			assertEquals(3, paths.routed.size());
+			assertTrue(((Collection<?>) paths.routed.get(1)).size() > ROWS);
+
+			GuideData.Ref goblin = data.search("Goblin", 50).stream()
+				.filter(r -> r.npc && "Goblin".equals(data.npcs[r.index].page)).findFirst().orElseThrow();
+			Section<?> locations = open(guide.page(goblin), "Locations");
+			find(locations, IconTextField.class, new ArrayList<>()).get(0).setText("Lumbridge");
+			click(label(locations, "Path to closest"));
+			java.util.Set<WorldPoint> expected = new java.util.HashSet<>();
+			for (GuideData.Location place : data.npcs[goblin.index].locations)
+			{
+				if (place.hasPoints() && place.name.contains("Lumbridge"))
+				{
+					for (int[] xy : place.points)
+					{
+						expected.add(new WorldPoint(xy[0], xy[1], place.plane));
+					}
+				}
+			}
+			assertEquals(expected, paths.routed.get(3));
+		});
+	}
+
+	private static JLabel label(Component parent, String text)
+	{
+		return find(parent, JLabel.class, new ArrayList<>()).stream().filter(l -> text.equals(l.getText()))
+			.findFirst().orElseThrow(() -> new AssertionError("Missing " + text));
+	}
+
+	@Test
+	public void routeOnlyToSitesTaggedWithTheExactDropTable() throws Exception
+	{
+		GuideData.Npc giant = java.util.Arrays.stream(data.npcs).filter(n -> "Moss giant".equals(n.page))
+			.findFirst().orElseThrow();
+		assertTrue(Pages.dropLocations(giant, "Catacombs").isEmpty());
+		assertTrue(Pages.dropLocations(giant, "").isEmpty());
+		List<GuideData.Location> sites = Pages.dropLocations(giant, "Catacombs of Kourend");
+		assertEquals(1, sites.size());
+		GuideData.Location site = sites.get(0);
+		java.util.Set<WorldPoint> expected = new java.util.HashSet<>();
+		for (int[] xy : site.points)
+		{
+			expected.add(new WorldPoint(xy[0], xy[1], site.plane));
+		}
+		SwingUtilities.invokeAndWait(() ->
+		{
+			FakeRouter paths = new FakeRouter(true);
+			Pages guide = new Pages(data, itemManager, paths, opened::add, CONTEXT);
+			Section<?> sources = open(guide.page(new GuideData.Ref(false, data.itemForId(19677))), "Dropped by");
+			find(sources, IconTextField.class, new ArrayList<>()).get(0).setText("Moss giant");
+			click(label(sources, "Locations (1)"));
+			assertTrue(paths.routed.isEmpty());
+			click(label(sources, "Route"));
+			assertEquals(List.of(expected), paths.routed);
+		});
+	}
+
+	@Test
+	public void batchTotalsAndShoppingListUseTheChosenQuantity() throws Exception
+	{
+		SwingUtilities.invokeAndWait(() ->
+		{
+			FakeContext context = new FakeContext();
+			context.prices.put(2353, 100L);
+			context.prices.put(1119, 1000L);
+			Pages guide = new Pages(data, itemManager, router, opened::add, context);
+			JPanel plate = guide.page(new GuideData.Ref(false, data.itemForId(1119)));
+			Section<?> recipe = open(plate, "Made by");
+			click(label(recipe, "Plan batch"));
+			JTextField field = find(recipe, JTextField.class, new ArrayList<>()).get(0);
+			field.setText("20");
+			field.postActionEvent();
+			String text = String.join("|", texts(recipe, new ArrayList<>()));
+			assertTrue(text, text.contains("100 × Steel bar") && text.contains("Tool · Hammer"));
+			assertTrue(text, text.contains("3,750 xp") && text.contains("Profit +9,600 gp"));
+			assertTrue(text, text.contains("GE proceeds 19,600 gp"));
+			click(label(recipe, "Add materials to list"));
+			click(label(recipe, "How to make"));
+			assertTrue(texts(recipe, new ArrayList<>()).contains("200 × Coal"));
+			JComponent tools = guide.planners(new java.util.HashSet<>());
+			label(tools, "Steel bar");
+			JTextField quantity = find(tools, JTextField.class, new ArrayList<>()).get(0);
+			assertEquals("100", quantity.getText());
+			quantity.setText("9");
+			quantity.postActionEvent();
+			assertEquals("9", find(tools, JTextField.class, new ArrayList<>()).get(0).getText());
+			click(label(tools, "Remove"));
+			assertTrue(String.join("|", texts(tools, new ArrayList<>())).contains("Add items from"));
+			click(label(tools, "Undo"));
+			quantity = find(tools, JTextField.class, new ArrayList<>()).get(0);
+			assertEquals("9", quantity.getText());
+			quantity.setText("4");
+			click(label(tools, "Got it"));
+			assertEquals("5", find(tools, JTextField.class, new ArrayList<>()).get(0).getText());
+			assertTrue(String.join("|", texts(tools, new ArrayList<>())).contains("GE estimate 500 gp"));
+
+			find(recipe, JComboBox.class, new ArrayList<>()).get(0).setSelectedItem("Smithing XP to gain");
+			field.setText("5000");
+			assertFalse(texts(recipe, new ArrayList<>()).contains("Add materials to list"));
+			field.postActionEvent();
+			text = String.join("|", texts(recipe, new ArrayList<>()));
+			assertTrue(text, text.contains("135 × Steel bar") && text.contains("5,062.5 xp"));
+			JPanel back = guide.page(new GuideData.Ref(false, data.itemForId(1119)), guide.group());
+			assertTrue(String.join("|", texts(back, new ArrayList<>())).contains("135 × Steel bar"));
+		});
+	}
+
+	@Test
+	public void shoppingOnlyChecksOffStockAndKeepsMissingQuotesSeparate()
+	{
+		Planning plan = new Planning(data, new FakeContext(), opened::add);
+		int bucket = data.itemForId(1925);
+		plan.shopping.put(bucket, 9L);
+		plan.shopping.put(data.itemForId(4151), 2L);
+		String quote = ((JLabel) plan.basketCost()).getText();
+		assertTrue(quote, quote.contains("GE subtotal 3,000,000 gp") && quote.contains("1 unpriced"));
+		plan.checkOff(lumbridge(plan.shopping).available);
+		assertEquals(Long.valueOf(6), plan.shopping.get(bucket));
+		plan.undo();
+		assertEquals(Long.valueOf(9), plan.shopping.get(bucket));
+		assertFalse(plan.canUndo());
+	}
+
+	@Test
+	public void partialBatchesAndShoppingPricesRespectTheirUnits()
+	{
+		GuideData.Recipe nails = java.util.Arrays.stream(data.recipes)
+			.filter(r -> "Bronze nails".equals(data.items[r.outputItem()].name) && r.output[1] == 15)
+			.findFirst().orElseThrow();
+		assertEquals(1, Planning.makes(nails, 15));
+		assertEquals(2, Planning.makes(nails, 16));
+		assertEquals(27, Planning.makes(187.5, 5000));
+		assertEquals(100, Planning.makes(0.29, 29));
+		assertEquals(java.util.Map.of(data.itemForId(2349), 2L), Planning.materials(nails, 2));
+		assertEquals(1000, Planning.positive("1,000"));
+		assertEquals(0, Planning.positive("1,2"));
+		assertEquals(0, Planning.positive("-1"));
+		Shopping axes = Shopping.stops(data, java.util.Map.of(data.itemForId(1353), 3L), Access.NONE, true)
+			.stream().filter(s -> s.shop.name.startsWith("Bob's Brilliant Axes")).findFirst().orElseThrow();
+		assertEquals("~612 gp", axes.total());
+		Shopping onyx = Shopping.stops(data, java.util.Map.of(data.itemForId(6571), 1L), Access.NONE, true)
+			.stream().filter(s -> s.shop.name.startsWith("TzHaar-Hur-Lek")).findFirst().orElseThrow();
+		assertEquals("300,000 Tokkul", onyx.total());
+	}
+
+	@Test
+	public void shopCoverageAndBuyerComparisonUseStockAndAccountPrices()
+	{
+		java.util.Map<Integer, Long> wanted = new java.util.LinkedHashMap<>();
+		for (int id : new int[]{952, 590, 1925})
+		{
+			wanted.put(data.itemForId(id), 1L);
+		}
+		Shopping store = lumbridge(wanted);
+		assertEquals(3, store.covered);
+		assertEquals("6 gp", store.total());
+		wanted.put(data.itemForId(1925), 9L);
+		store = lumbridge(wanted);
+		assertEquals(2, store.covered);
+		assertTrue(store.lines.contains("Bucket × 3 of 9 · ~6 gp"));
+		FakeContext context = new FakeContext();
+		context.prices.put(1127, 40000L);
+		context.prices.put(561, 100L);
+		Pages guide = new Pages(data, itemManager, router, opened::add, context);
+		JPanel page = guide.page(new GuideData.Ref(false, data.itemForId(1127)));
+		String offers = String.join("|", texts(open(page, "Sell to"), new ArrayList<>()));
+		assertTrue(offers, offers.contains("GE 39,200 gp") && offers.contains("High alch 38,900 gp"));
+		assertTrue(offers, offers.contains("Pays 39,000 gp") && offers.contains("Pays 26,000 gp"));
+	}
+
+	private static Shopping lumbridge(java.util.Map<Integer, Long> wanted)
+	{
+		return Shopping.stops(data, wanted, Access.NONE, false).stream()
+			.filter(s -> "Lumbridge General Store".equals(s.shop.name)).findFirst().orElseThrow();
+	}
+
+	@Test
+	public void dropCalculatorUsesAllRollsAndAcceptsEitherInput() throws Exception
+	{
+		SwingUtilities.invokeAndWait(() ->
+		{
+			GuideData.Drop drop = new GuideData.Drop();
+			drop.rarity = 0.5;
+			drop.rolls = 2;
+			Section.Input state = new Section.Input();
+			JComponent odds = Planning.odds(drop, true, 120, state);
+			click(label(odds, "Calculate"));
+			JTextField field = find(odds, JTextField.class, new ArrayList<>()).get(0);
+			field.setText("1");
+			assertTrue(String.join("|", texts(odds, new ArrayList<>())).contains("75.00%"));
+			find(odds, JComboBox.class, new ArrayList<>()).get(0).setSelectedIndex(1);
+			assertTrue(String.join("|", texts(odds, new ArrayList<>())).contains("2 kills"));
+			assertTrue(String.join("|", texts(Planning.odds(drop, true, 120, state.copy()), new ArrayList<>())).contains("2 kills"));
+			field.setText("100");
+			assertTrue(String.join("|", texts(odds, new ArrayList<>())).contains("Enter"));
+		});
+	}
+
+	@Test
 	public void membersRowsFadeOnlyForFreePlayers()
 	{
 		CONTEXT.members = false;
@@ -888,6 +1130,86 @@ public class PagesTest
 	}
 
 	@Test
+	public void dropChanceCountsEveryRollAndKeepsThePerRollSort()
+	{
+		JPanel mace = pages.page(new GuideData.Ref(false, data.itemForId(1432)));
+		Section<?> sources = open(mace, "Dropped by");
+		JComboBox<?> sort = find(sources, JComboBox.class, new ArrayList<>()).get(0);
+		// Amoxliatl rolls 2/58 twice. Adamant dragon rolls 7/110 once.
+		String byTry = String.join("|", texts(sources, new ArrayList<>()));
+		assertTrue(byTry, byTry.contains("Amoxliatl") && byTry.indexOf("Amoxliatl") < byTry.indexOf("Adamant dragon"));
+		sort.setSelectedItem("By rarity per roll");
+		String byRoll = String.join("|", texts(sources, new ArrayList<>()));
+		assertTrue(byRoll, byRoll.contains("Adamant dragon") && byRoll.indexOf("Adamant dragon") < byRoll.indexOf("Amoxliatl"));
+	}
+
+	@Test
+	public void moneyMakersFilterLevelsAndDistinguishUncertainAndWildernessShops() throws Exception
+	{
+		SwingUtilities.invokeAndWait(() ->
+		{
+			FakeContext context = new FakeContext();
+			context.access = Access.load("q=WANTED;s=FLETCHING:1;v=");
+			context.prices.putAll(java.util.Map.of(52, 5L, 1511, 39L, 1521, 87L, 6629, 500L, 1333, 9000L));
+			Pages guide = new Pages(data, itemManager, router, opened::add, context);
+			JComponent list = guide.moneyMakers(new java.util.HashSet<>());
+			List<JComboBox> choices = find(list, JComboBox.class, new ArrayList<>());
+			assertFalse(choices.get(1).isVisible());
+			String shops = String.join("|", texts(list, new ArrayList<>()));
+			assertTrue(shops, shops.contains("Can't check: White Knight rank"));
+			choices.get(0).setSelectedIndex(MoneyMakers.Mode.RECIPES.ordinal());
+			assertTrue(choices.get(1).isVisible());
+			String all = String.join("|", texts(list, new ArrayList<>()));
+			assertTrue(all, all.contains("15 made") && all.contains("30 made") && all.contains("+2.4 gp"));
+			choices.get(1).setSelectedIndex(1);
+			String filtered = String.join("|", texts(list, new ArrayList<>()));
+			assertTrue(filtered, filtered.contains("15 made") && !filtered.contains("30 made"));
+			choices.get(0).setSelectedIndex(MoneyMakers.Mode.GE_SHOP.ordinal());
+			assertFalse(choices.get(1).isVisible());
+			assertTrue(choices.get(2).isVisible());
+			assertTrue(texts(list, new ArrayList<>()).contains("Wilderness"));
+			assertTrue(String.join("|", texts(list, new ArrayList<>())).contains("9 units · +29,592 gp total"));
+			choices.get(2).setSelectedItem("Avoid Wilderness");
+			assertFalse(texts(list, new ArrayList<>()).contains("Wilderness"));
+			JComponent again = guide.moneyMakers(new java.util.HashSet<>());
+			assertEquals("Avoid Wilderness", find(again, JComboBox.class, new ArrayList<>()).get(2).getSelectedItem());
+			assertFalse(texts(again, new ArrayList<>()).contains("Wilderness"));
+		});
+	}
+
+	@Test
+	public void moneyBudgetAndOrderApplyAcrossModesAndSurviveBack() throws Exception
+	{
+		SwingUtilities.invokeAndWait(() ->
+		{
+			FakeContext context = new FakeContext();
+			context.prices.putAll(java.util.Map.of(1641, 1000L, 1333, 9000L, 52, 5L, 1511, 39L, 1521, 87L));
+			Pages guide = new Pages(data, itemManager, router, opened::add, context);
+			JComponent list = guide.moneyMakers(new java.util.HashSet<>());
+			List<JComboBox> choices = find(list, JComboBox.class, new ArrayList<>());
+			choices.get(0).setSelectedIndex(MoneyMakers.Mode.GE_SHOP.ordinal());
+			choices.get(3).setSelectedItem("Lowest cost");
+			String all = String.join("|", texts(list, new ArrayList<>()));
+			assertTrue(all, all.contains("Start 1,000 gp") && all.indexOf("Start 1,000 gp") < all.indexOf("Start 9,000 gp"));
+			JTextField budget = find(list, JTextField.class, new ArrayList<>()).get(0);
+			budget.setText("1,000");
+			String limited = String.join("|", texts(list, new ArrayList<>()));
+			assertTrue(limited, limited.contains("Ruby ring") && !limited.contains("Rune scimitar"));
+			budget.setText("1,00");
+			assertTrue(String.join("|", texts(list, new ArrayList<>())).contains("clear Max gp"));
+			budget.setText("39");
+			assertTrue(String.join("|", texts(list, new ArrayList<>())).contains("No deals within"));
+			choices.get(0).setSelectedIndex(MoneyMakers.Mode.RECIPES.ordinal());
+			JComponent back = guide.moneyMakers(new java.util.HashSet<>());
+			assertEquals("Lowest cost", find(back, JComboBox.class, new ArrayList<>()).get(3).getSelectedItem());
+			String recipes = String.join("|", texts(back, new ArrayList<>()));
+			assertTrue(recipes, recipes.contains("15 made") && !recipes.contains("30 made"));
+			find(back, JTextField.class, new ArrayList<>()).get(0).setText("");
+			assertTrue(String.join("|", texts(back, new ArrayList<>())).contains("30 made"));
+		});
+	}
+
+	@Test
 	public void moneyMakersLoadThenListTheBestAndKeepTheirMode()
 	{
 		// Only the steel axe (and the whip) has a price: three shops sell axes for 200 against 206 after tax.
@@ -914,19 +1236,19 @@ public class PagesTest
 			assertTrue(opened.get(before).npc);
 			assertEquals((int) shop.owner, opened.get(before).index);
 
-			// Another mode loads its own prices; nothing priced alchs for more than it costs.
+			// Another mode loads its own prices. The rune has no quote, so the profit cannot be checked.
 			CONTEXT.later.clear();
 			find(list, JComboBox.class, new ArrayList<>()).get(0).setSelectedIndex(1);
 			assertTrue(String.join("|", texts(list, new ArrayList<>())).contains("Loading prices…"));
 			new ArrayList<>(CONTEXT.later).forEach(Runnable::run);
-			assertTrue(String.join("|", texts(list, new ArrayList<>())).contains("Nothing makes a profit this way"));
+			assertTrue(String.join("|", texts(list, new ArrayList<>())).contains("Nature rune price unknown"));
 
 			// Built again (Back to the start page), it keeps the mode, and prices it already has show at once.
 			CONTEXT.later.clear();
 			JComponent again = pages.moneyMakers(closed);
 			assertEquals(1, find(again, JComboBox.class, new ArrayList<>()).get(0).getSelectedIndex());
 			String shown = String.join("|", texts(again, new ArrayList<>()));
-			assertTrue(shown, shown.contains("Nothing makes a profit this way") && !shown.contains("Loading"));
+			assertTrue(shown, shown.contains("Nature rune price unknown") && !shown.contains("Loading"));
 			find(again, JComboBox.class, new ArrayList<>()).get(0).setSelectedIndex(0);
 			shown = String.join("|", texts(again, new ArrayList<>()));
 			assertEquals(shown, 3, shown.split("Steel axe\\|\\+6 gp\\|", -1).length - 1);
@@ -969,7 +1291,8 @@ public class PagesTest
 				assertTrue(text, text.contains("profit per item"));
 
 				// The filter offers shops only in the ways that have them.
-				javax.swing.JTextField box = find(list, javax.swing.JTextField.class, new ArrayList<>()).get(0);
+				IconTextField filter = find(list, IconTextField.class, new ArrayList<>()).get(0);
+				JTextField box = find(filter, JTextField.class, new ArrayList<>()).get(0);
 				assertEquals("Filter items or shops", box.getClientProperty("JTextField.placeholderText"));
 				find(list, JComboBox.class, new ArrayList<>()).get(0).setSelectedIndex(MoneyMakers.Mode.GE_ALCH.ordinal());
 				assertEquals("Filter items", box.getClientProperty("JTextField.placeholderText"));
@@ -1022,7 +1345,7 @@ public class PagesTest
 				continue;
 			}
 			// The page's other drop-downs (a Dropped by sort) don't count: the Shops section has none.
-			List<String> texts = texts(page, new ArrayList<>());
+			List<String> texts = texts(section(page, "Shops"), new ArrayList<>());
 			assertTrue(texts.toString(), texts.contains("Clear path"));
 			assertFalse(texts.contains("Path to closest"));
 			assertTrue(find(section(page, "Shops"), JComboBox.class, new ArrayList<>()).isEmpty());
@@ -1048,7 +1371,7 @@ public class PagesTest
 			IconTextField search = find(panel, IconTextField.class, new ArrayList<>()).get(0);
 			Ui.Flat back = button(panel, "Back");
 			Ui.Flat forward = button(panel, "Forward");
-			Ui.Flat home = button(panel, "Start page: bookmarks, recent and Money makers");
+			Ui.Flat home = button(panel, "Home · Bookmarks, Money makers, Planning tools and Recent");
 			assertFalse(back.isEnabled() || forward.isEnabled() || home.isEnabled());
 			assertTrue(texts(panel, new ArrayList<>()).contains("Field Guide"));
 

@@ -71,6 +71,40 @@ public class GuideDataTest
 	}
 
 	@Test
+	public void groundPickupsHaveCoordinatesAndKeepVariantsSeparate()
+	{
+		int pages = 0;
+		int sites = 0;
+		for (GuideData.Item item : data.items)
+		{
+			if (item.locations == null)
+			{
+				continue;
+			}
+			pages++;
+			assertNull(item.version);
+			assertEquals(1, item.ids.length);
+			for (GuideData.Location site : item.locations)
+			{
+				sites++;
+				assertTrue(site.hasPoints());
+				assertNotNull(site.name);
+				assertNotNull(site.region);
+				assertNull(site.spawns);
+				assertNull(site.dropVersions);
+			}
+		}
+		assertEquals(99, pages);
+		assertEquals(733, sites);
+		GuideData.Location manor = Arrays.stream(data.items[item(952)].locations)
+			.filter(l -> "Near Draynor Manor".equals(l.name)).findFirst().orElseThrow();
+		assertEquals("Misthalin", manor.region);
+		assertEquals(Integer.valueOf(0), manor.plane);
+		assertArrayEquals(new int[]{3120, 3359}, manor.points[0]);
+		assertNull(data.items[item(1965)].locations); // Cabbage fields are not loose-item pickups.
+	}
+
+	@Test
 	public void npcsWithoutGameIdsCarryTheWikiPicture()
 	{
 		GuideData.Npc kebbit = data.npcs[npcNamed("Razor-backed kebbit")];

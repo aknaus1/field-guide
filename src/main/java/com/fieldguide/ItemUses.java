@@ -172,7 +172,7 @@ final class ItemUses
 	{
 		long rune = settings.nature ? Math.max(0, nature) : 0;
 		long gain = highAlch - settings.sale(ge) - rune;
-		if (ge <= 0 || gain < settings.min)
+		if (ge <= 0 || settings.nature && nature <= 0 || gain < settings.min)
 		{
 			return null;
 		}
@@ -281,7 +281,7 @@ final class ItemUses
 	}
 
 	/** The slot a pool is keyed by: two-handed weapons rank with the rest. */
-	private static String slotKey(Equipment eq)
+	static String slotKey(Equipment eq)
 	{
 		return "2h".equals(eq.slot) ? "weapon" : Ui.text(eq.slot);
 	}
@@ -306,7 +306,12 @@ final class ItemUses
 		return pool;
 	}
 
-	private static double[] bonuses(Equipment eq)
+	static String bonusName(int index)
+	{
+		return BONUSES[index];
+	}
+
+	static double[] bonuses(Equipment eq)
 	{
 		double[] b = new double[BONUSES.length];
 		for (int i = 0; i < 5; i++)
