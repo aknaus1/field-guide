@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Set;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import org.junit.Test;
 
@@ -178,6 +179,34 @@ public class SectionTest
 			Section<String> again = new Section<>("Money makers", null, 5, () -> rows, JLabel::new, "None")
 				.filter(r -> r, true, "Filter").keep(view).refill();
 			assertTrue(labels(again).containsAll(List.of("4 of 12", "r1", "r10", "r11", "r12")));
+		});
+	}
+
+	@Test
+	public void directPageJumpValidatesInputAndKeepsTheChosenPage() throws Exception
+	{
+		SwingUtilities.invokeAndWait(() ->
+		{
+			Section.View view = new Section.View();
+			Section<String> list = new Section<>("Results", null, 1, () -> List.of("A", "B", "C", "D"),
+				JLabel::new, "").keep(view).refill();
+			click(FieldGuidePanelTest.find(list, JLabel.class).stream()
+				.filter(label -> "Page 1 of 4".equals(label.getText())).findFirst().orElseThrow());
+			JTextField number = FieldGuidePanelTest.find(list, JTextField.class).get(0);
+			for (String invalid : List.of("x", "0", "5", "99999999999999"))
+			{
+				number.setText(invalid);
+				number.postActionEvent();
+				assertEquals(0, view.page);
+				assertTrue(labels(list).contains("A"));
+			}
+			number.setText("4");
+			number.postActionEvent();
+			assertTrue(FieldGuidePanelTest.find(list, JTextField.class).isEmpty());
+			assertEquals(3, view.page);
+			assertTrue(labels(list).containsAll(List.of("D", "Page 4 of 4")));
+			click(pagerButton(list, "Prev"));
+			assertTrue(labels(list).containsAll(List.of("C", "Page 3 of 4")));
 		});
 	}
 

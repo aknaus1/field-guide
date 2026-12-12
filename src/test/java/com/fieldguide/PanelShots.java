@@ -27,6 +27,7 @@ import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JTextField;
 import javax.swing.JViewport;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingUtilities;
@@ -224,7 +225,7 @@ public class PanelShots
 				shot(panel, fight[1] + "-stats-" + fight[0].toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("-$", ""), report);
 			}
 			panel.open(new GuideData.Ref(true, npc(data, "Angry bear")));
-			find(panel, JComboBox.class).get(0).setSelectedIndex(1);
+			find(open(panel, "Combat stats"), JComboBox.class).get(0).setSelectedIndex(1);
 			shot(panel, "48-stats-angry-bear-level-40", report);
 			panel.open(new GuideData.Ref(true, npc(data, "Vorkath")));
 			close(panel, "Combat stats");
@@ -240,13 +241,14 @@ public class PanelShots
 			panel.open(new GuideData.Ref(false, data.itemForId(2347)));
 			// Shops narrowed by region and sorted by travel time; one section is open at a time.
 			open(panel, "Shops");
-			JComboBox<?> region = find(panel, JComboBox.class).get(1);
+			JComboBox<?> region = find(open(panel, "Shops"), JComboBox.class).get(1);
 			region.setSelectedIndex(1);
-			find(panel, JComboBox.class).get(0).setSelectedIndex(1);
+			find(open(panel, "Shops"), JComboBox.class).get(0).setSelectedIndex(1);
 			shot(panel, "09-hammer-filtered", report);
 			find(open(panel, "Used in"), IconTextField.class).get(0).setText("arrow");
 			shot(panel, "12-hammer-used-in-filtered", report);
 			recipeShots(panel, data, context, report);
+			planningShots(panel, data, report);
 		});
 		Files.write(OUT.resolve("layout.txt"), report.toString().getBytes(StandardCharsets.UTF_8));
 	}
@@ -316,13 +318,19 @@ public class PanelShots
 			// Money makers, at made-up prices, in each mode.
 			close(panel, "Recent");
 			open(panel, Pages.MONEY_MAKERS);
-			JComboBox<?> mode = find(panel, JComboBox.class).get(0);
+			JComboBox<?> mode = find(open(panel, Pages.MONEY_MAKERS), JComboBox.class).get(0);
 			for (int m = 0; m < mode.getItemCount(); m++)
 			{
 				mode.setSelectedIndex(m);
 				shot(panel, (50 + m) + "-money-makers-" + MoneyMakers.Mode.values()[m].name().toLowerCase(Locale.ROOT)
 					.replace('_', '-'), report);
 			}
+			Section<?> money = open(panel, Pages.MONEY_MAKERS);
+			find(money, JComboBox.class).get(3).setSelectedItem("Lowest cost");
+			find(money, JTextField.class).get(0).setText("1,000");
+			shot(panel, "80-starting-cost", report);
+			find(panel, IconTextField.class).get(0).setText("Vorkath post-quest");
+			shot(panel, "81-save-search", report);
 		});
 		Files.write(OUT.resolve("layout-bookmarks.txt"), report.toString().getBytes(StandardCharsets.UTF_8));
 	}
@@ -402,10 +410,93 @@ public class PanelShots
 		panel.open(new GuideData.Ref(false, data.itemForId(377)));
 		open(panel, "Gathering");
 		shot(panel, "18-raw-lobster-needs", report);
+		panel.open(new GuideData.Ref(false, data.itemForId(2434)));
+		open(panel, "Other versions");
+		shot(panel, "82-dose-costs", report);
+		panel.open(new GuideData.Ref(false, data.itemForId(313)));
+		Section<?> uses = open(panel, "Gathering uses");
+		find(uses, IconTextField.class).get(0).setText("leaping trout");
+		shot(panel, "83-gathering-uses", report);
 		context.access = Access.NONE;
 	}
 
-	/** Opens the section with this title, as a click on its header does. */
+	private static void planningShots(FieldGuidePanel panel, GuideData data, StringBuilder report)
+	{
+		panel.open(new GuideData.Ref(false, data.itemForId(1127)));
+		open(panel, "Sell to");
+		shot(panel, "60-sell", report);
+		panel.open(new GuideData.Ref(false, data.itemForId(1119)));
+		Section<?> made = open(panel, "Made by");
+		press(made, "Plan batch");
+		JTextField count = find(made, JTextField.class).get(0);
+		count.setText("20");
+		count.postActionEvent();
+		press(made, "How to make");
+		shot(panel, "61-batch", report);
+		find(made, JComboBox.class).get(0).setSelectedItem("Smithing XP to gain");
+		count.setText("5000");
+		count.postActionEvent();
+		shot(panel, "70-xp-target", report);
+		panel.open(new GuideData.Ref(false, data.itemForId(11286)));
+		press(open(panel, "Dropped by"), "Calculate");
+		shot(panel, "62-odds", report);
+		for (int id : new int[]{590, 1925, 952})
+		{
+			panel.open(new GuideData.Ref(false, data.itemForId(id)));
+			press(panel, "Add to shopping list");
+		}
+		open(panel, "Spawns");
+		shot(panel, "63-spawns", report);
+		Ui.Flat home = find(panel, Ui.Flat.class).get(2);
+		home.dispatchEvent(new MouseEvent(home, MouseEvent.MOUSE_CLICKED, 0, 0, 5, 5, 1, false, MouseEvent.BUTTON1));
+		Section<?> tools = open(panel, Pages.PLANNERS);
+		shot(panel, "64-shopping", report);
+		find(tools, JComboBox.class).get(0).setSelectedIndex(1);
+		shot(panel, "65-skills", report);
+		panel.open(new GuideData.Ref(false, data.itemForId(1333)));
+		open(panel, "Used in");
+		shot(panel, "66-variants", report);
+		Section<?> bonuses = open(panel, "Equipment bonuses");
+		press(bonuses, "Compare gear");
+		IconTextField gear = find(bonuses, IconTextField.class).get(0);
+		gear.setText("Dragon scimitar");
+		find(gear, JTextField.class).get(0).postActionEvent();
+		shot(panel, "71-compare-gear", report);
+		panel.open(new GuideData.Ref(false, data.itemForId(11849)));
+		Section<?> spend = open(panel, "Spend currency");
+		find(spend, JTextField.class).get(0).setText("40");
+		shot(panel, "72-budget", report);
+		panel.open(new GuideData.Ref(false, data.itemForId(19677)));
+		Section<?> sources = open(panel, "Dropped by");
+		find(sources, IconTextField.class).get(0).setText("Moss giant");
+		press(sources, "Locations (1)");
+		shot(panel, "73-drop-locations", report);
+		panel.open(new GuideData.Ref(false, data.itemForId(1351)));
+		Section<?> goblins = open(panel, "Dropped by");
+		find(goblins, IconTextField.class).get(0).setText("Goblin Drop table 2");
+		List<GuideData.Location> sites = Pages.dropLocations(data.npcs[npc(data, "Goblin")], "Drop table 2");
+		press(goblins, "Locations (" + sites.size() + ")");
+		JComboBox<?> pick = find(goblins, JComboBox.class).stream().filter(c -> c.getItemCount() == sites.size())
+			.findFirst().orElseThrow();
+		for (int i = 0; i < sites.size(); i++)
+		{
+			if ("Underground Pass".equals(sites.get(i).name))
+			{
+				pick.setSelectedIndex(i);
+			}
+		}
+		shot(panel, "75-same-named-sites", report);
+		find(panel, IconTextField.class).get(0).setText("dragon");
+		find(panel, JComboBox.class).get(0).setSelectedItem("NPCs");
+		shot(panel, "74-search-types", report);
+	}
+
+	private static void press(Component parent, String text)
+	{
+		JLabel label = find(parent, JLabel.class).stream().filter(l -> text.equals(l.getText())).findFirst().orElseThrow();
+		label.dispatchEvent(new MouseEvent(label, MouseEvent.MOUSE_CLICKED, 0, 0, 5, 5, 1, false, MouseEvent.BUTTON1));
+	}
+
 	/** Closes a section by its title, as a click on its header does, unless it is closed already. */
 	private static void close(Component panel, String title)
 	{

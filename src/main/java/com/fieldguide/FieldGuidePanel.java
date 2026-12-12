@@ -1,9 +1,12 @@
 package com.fieldguide;
 
 import com.fieldguide.GuideData.Ref;
+import com.fieldguide.GuideData.Scope;
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Dimension;
+import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Point;
 import java.awt.Rectangle;
@@ -13,6 +16,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -42,24 +46,29 @@ final class FieldGuidePanel extends PluginPanel
 	private final IconTextField search = Ui.search("Search items and NPCs", 30, this::onSearch);
 	private final JLabel back = new Ui.Flat(null, Ui.BACK, "Back", this::back);
 	private final JLabel forward = new Ui.Flat(null, Ui.FORWARD, "Forward", this::forward);
-	private final JLabel home = new Ui.Flat(null, Ui.HOME, "Start page: bookmarks, recent and Money makers", this::home);
+	private final JLabel home = new Ui.Flat(null, Ui.HOME, "Home · Bookmarks, Money makers, Planning tools and Recent", this::home);
+	private final JPanel top = new JPanel(new BorderLayout(4, 3));
+	private final List<Section<?>> sections = new ArrayList<>();
+	private JComboBox<String> jump;
 	private final Body body = new Body();
 	private final JScrollPane scroll = new JScrollPane(body);
-	/** The pages visited, oldest first; the start page (opened with Home) has a null ref. */
+	/** Pages and searches that led to a page, oldest first. */
 	private final List<Visit> history = new ArrayList<>();
 	/** The start page before the first page opened, at position -1. */
 	private final Visit first = new Visit(null);
 	/** The start page's sections the user closed, so they stay closed when it is built again. */
 	private final Set<String> closedOnStart = new HashSet<>();
+	private final Section.View bookmarkView = new Section.View();
 	private int position = -1;
 	/** The page at {@code position}, kept while search results cover it so its travel times aren't asked again. */
 	private JComponent page;
-	/** The visit whose page is showing (not covered by search results), which keeps how far down it was. */
+	/** The visit on screen, including a search in progress before it is added to history. */
 	private Visit showing;
-	/** Set while opening a page empties the search box, so that doesn't count as a search. */
+	/** Set while navigating history changes the search box. */
 	private boolean opening;
-	/** The search results shown, so Enter can open the first. */
+	private Section<Ref> results;
 	private List<Ref> hits = List.of();
+	private final List<Ui.Row> visibleHits = new ArrayList<>();
 	private GuideData data;
 	private Pages pages;
 
@@ -68,6 +77,7 @@ final class FieldGuidePanel extends PluginPanel
 		super(false);
 		// Money makers starts closed: opening it is what asks for its prices.
 		closedOnStart.add(Pages.MONEY_MAKERS);
+		closedOnStart.add(Pages.PLANNERS);
 		this.itemManager = itemManager;
 		this.router = router;
 		this.context = context;
@@ -76,12 +86,13 @@ final class FieldGuidePanel extends PluginPanel
 
 		// The clear button empties the box, which shows the open page again (or the start page); keep typing there.
 		search.addClearListener(search::requestFocusInWindow);
-		// Enter opens the first result; Escape empties the box, which shows the page under the results again.
+		// The search field keeps focus as the selection moves across pages.
+		search.setToolTipText("Up and Down select a result, Enter opens it, Escape clears the search");
 		search.addActionListener(e ->
 		{
-			if (!search.getText().trim().isEmpty() && !hits.isEmpty())
+			if (hasSelection())
 			{
-				open(hits.get(0));
+				open(hits.get(showing.selected));
 			}
 		});
 		search.addKeyListener(new KeyAdapter()
@@ -92,6 +103,12 @@ final class FieldGuidePanel extends PluginPanel
 				if (e.getKeyCode() == KeyEvent.VK_ESCAPE && !search.getText().isEmpty())
 				{
 					search.setText("");
+					e.consume();
+				}
+				else if (hasSelection() && (e.getKeyCode() == KeyEvent.VK_DOWN || e.getKeyCode() == KeyEvent.VK_UP))
+				{
+					moveSelection(e.getKeyCode() == KeyEvent.VK_DOWN ? 1 : -1);
+					e.consume();
 				}
 			}
 		});
@@ -101,7 +118,6 @@ final class FieldGuidePanel extends PluginPanel
 		buttons.add(forward);
 		buttons.add(home);
 
-		JPanel top = new JPanel(new BorderLayout(4, 0));
 		top.setOpaque(false);
 		top.setBorder(new EmptyBorder(4, 3, 4, 3));
 		top.add(buttons, BorderLayout.WEST);
@@ -125,6 +141,7 @@ final class FieldGuidePanel extends PluginPanel
 	{
 		this.data = data;
 		pages = new Pages(data, itemManager, router, this::open, context);
+		pages.onViewList(this::viewList);
 		refresh();
 	}
 
@@ -146,10 +163,12 @@ final class FieldGuidePanel extends PluginPanel
 			return;
 		}
 		page = null;
-		// The same page built again, after a level or setting changed: stay where the player was reading. A page
-		// keeps its own place; search results are built again from their top, so they go back to it here.
-		int y = scroll.getViewport().getViewPosition().y;
-		if (search.getText().isEmpty() && position >= 0)
+		if (results != null)
+		{
+			router.forget();
+			showResults(showing);
+		}
+		else if (search.getText().isEmpty() && position >= 0)
 		{
 			go(position);
 		}
@@ -157,25 +176,28 @@ final class FieldGuidePanel extends PluginPanel
 		{
 			onSearch();
 		}
-		if (showing == null)
-		{
-			scrollTo(y);
-		}
 	}
 
 	/** As {@link #refresh()}; given the skills whose levels changed, only if the open page checked one of them. */
 	void refresh(Set<String> skills)
 	{
-		if (skills == null || pages != null && !atStart() && pages.checked(skills))
+		if (skills == null || pages != null && (atStart()
+			? !closedOnStart.contains(Pages.PLANNERS) || !closedOnStart.contains(Pages.MONEY_MAKERS)
+			: pages.checked(skills)))
 		{
 			refresh();
 		}
 	}
 
-	/** Builds the start page again if it is showing, after the bookmarks changed elsewhere. */
+	/** Rebuilds Home or the search ribbons after a bookmark change, including a RuneLite profile switch. */
 	void refreshStart()
 	{
-		if (pages != null && atStart() && search.getText().isEmpty())
+		if (results != null)
+		{
+			// The results can also cover a page whose header now needs a different ribbon.
+			refresh();
+		}
+		else if (pages != null && atStart() && search.getText().isEmpty())
 		{
 			show(start(), visit(position));
 		}
@@ -198,6 +220,11 @@ final class FieldGuidePanel extends PluginPanel
 		while (history.size() > position + 1)
 		{
 			history.remove(history.size() - 1);
+		}
+		// Keep one search per lookup, never one entry per keystroke.
+		if (results != null && showing != visit(position))
+		{
+			history.add(showing);
 		}
 		history.add(new Visit(ref));
 		go(history.size() - 1);
@@ -234,6 +261,22 @@ final class FieldGuidePanel extends PluginPanel
 		}
 	}
 
+	/** Treat the shopping list as a Home visit so Back returns to the item that added the supplies. */
+	private void viewList()
+	{
+		pages.showShoppingList();
+		closedOnStart.remove(Pages.PLANNERS);
+		push(null);
+		for (Section<?> section : sections)
+		{
+			if (Pages.PLANNERS.equals(section.title()))
+			{
+				section.jump();
+				break;
+			}
+		}
+	}
+
 	private Visit visit(int at)
 	{
 		return at < 0 ? first : history.get(at);
@@ -242,10 +285,10 @@ final class FieldGuidePanel extends PluginPanel
 	/** Whether the current visit is the start page. */
 	private boolean atStart()
 	{
-		return visit(position).ref == null;
+		return visit(position).query == null && visit(position).ref == null;
 	}
 
-	/** Shows the page at {@code to} in the history (-1: the start page, back from the first), emptying the search box. */
+	/** Shows the page or search at {@code to} in the history (-1: the initial start page). */
 	private void go(int to)
 	{
 		if (to < -1 || to >= history.size() || pages == null)
@@ -261,22 +304,32 @@ final class FieldGuidePanel extends PluginPanel
 		position = to;
 		// Travel times still on their way are for the page being replaced; the new page asks again.
 		router.forget();
+		page = null;
 		Visit visit = visit(to);
-		page = visit.ref == null ? null : pages.page(visit.ref, visit.group);
-		if (page != null)
-		{
-			visit.group = pages.group();
-		}
 		opening = true;
-		search.setText("");
+		search.setText(visit.query == null ? "" : visit.query);
 		opening = false;
 		updateButtons();
+		if (visit.query != null)
+		{
+			showResults(visit);
+			return;
+		}
 		showPageOrStart();
 	}
 
 	private void showPageOrStart()
 	{
-		show(page != null ? page : start(), visit(position));
+		Visit visit = visit(position);
+		results = null;
+		visibleHits.clear();
+		hits = List.of();
+		if (page == null && visit.ref != null)
+		{
+			page = pages.page(visit.ref, visit.group);
+			visit.group = pages.group();
+		}
+		show(page != null ? page : start(), visit);
 	}
 
 	/** Scrolls to {@code y} once the new content is laid out, no further than its end. */
@@ -308,26 +361,101 @@ final class FieldGuidePanel extends PluginPanel
 		{
 			return;
 		}
-		updateButtons();
-		String query = search.getText().trim();
-		if (query.isEmpty())
+		// A restored search sits directly after its underlying page. Editing it starts a new search over
+		// that same page. Clearing it returns there and leaves the original search available via Forward.
+		if (visit(position).query != null)
 		{
-			if (page == null && position >= 0)
-			{
-				go(position);
-			}
-			else
-			{
-				showPageOrStart();
-			}
+			position--;
+		}
+		updateButtons();
+		if (search.getText().trim().isEmpty())
+		{
+			showPageOrStart();
 			return;
 		}
-		hits = data.search(query, RESULTS);
-		show(new Section<>(hits.size() == RESULTS ? "First " + RESULTS + " results" : "Results", null,
-			context.rowsPerPage(), () -> hits, this::result, "No items or NPCs match \"" + query + "\"").refill(), null);
+		Visit query = new Visit(null);
+		query.query = search.getText();
+		if (results != null)
+		{
+			query.scope = showing.scope;
+		}
+		showResults(query);
 	}
 
-	private JComponent result(Ref hit)
+	private void showResults(Visit visit)
+	{
+		hits = data.search(visit.query, RESULTS + 1, visit.scope);
+		boolean truncated = hits.size() > RESULTS;
+		if (truncated)
+		{
+			hits = hits.subList(0, RESULTS);
+		}
+		visibleHits.clear();
+		int size = context.rowsPerPage();
+		JComboBox<String> scope = Ui.combo("Limit search results by type", "All results", "Items", "NPCs", "Drop sources");
+		scope.setSelectedIndex(visit.scope.ordinal());
+		scope.addActionListener(e ->
+		{
+			visit.scope = Scope.values()[scope.getSelectedIndex()];
+			visit.selected = 0;
+			scroll.getViewport().setViewPosition(new Point());
+			showResults(visit);
+		});
+		results = new Section<>(truncated ? "First " + RESULTS + " results" : "Results", null,
+			size, () -> hits, hit ->
+			{
+				int index = hits.indexOf(hit);
+				if (index % size == 0)
+				{
+					visibleHits.clear();
+					// Clicking Next or Prev starts at the first result on the new page.
+					if (visit.selected / size != index / size)
+					{
+						visit.selected = index;
+					}
+				}
+				Ui.Row row = result(hit, false);
+				row.select(visit.selected == index);
+				visibleHits.add(row);
+				return row;
+			}, "No matches for \"" + visit.query.trim() + "\"");
+		results.controls(scope);
+		fillResults(visit.selected);
+		show(results, visit);
+	}
+
+	private void fillResults(int selected)
+	{
+		Section.View view = new Section.View();
+		view.page = selected / context.rowsPerPage();
+		results.keep(view).refill();
+	}
+
+	private boolean hasSelection()
+	{
+		return results != null && results.isOpen() && !hits.isEmpty();
+	}
+
+	private void moveSelection(int by)
+	{
+		int old = showing.selected;
+		int next = Math.max(0, Math.min(old + by, hits.size() - 1));
+		int size = context.rowsPerPage();
+		showing.selected = next;
+		if (old / size != next / size)
+		{
+			fillResults(next);
+		}
+		else
+		{
+			visibleHits.get(old % size).select(false);
+		}
+		Ui.Row row = visibleHits.get(next % size);
+		row.select(true);
+		SwingUtilities.invokeLater(() -> row.scrollRectToVisible(new Rectangle(row.getSize())));
+	}
+
+	private Ui.Row result(Ref hit, boolean recent)
 	{
 		JLabel name;
 		String kind;
@@ -336,12 +464,24 @@ final class FieldGuidePanel extends PluginPanel
 		{
 			GuideData.Npc npc = data.npcs[hit.index];
 			name = Ui.star(Ui.label(npc.label(), Color.WHITE, false), Pages.starred(context, npc.members));
-			Integer combat = null;
-			for (GuideData.Version version : npc.versions == null ? new GuideData.Version[0] : npc.versions)
+			GuideData.Version matched = hit.version;
+			Integer combat = matched == null ? null : matched.combat;
+			if (matched == null && npc.versions != null)
 			{
-				combat = combat == null ? version.combat : combat;
+				for (GuideData.Version version : npc.versions)
+				{
+					if (version.combat != null)
+					{
+						combat = version.combat;
+						break;
+					}
+				}
 			}
 			kind = npc.isOther() ? "Drop source" : combat != null ? "NPC · combat " + combat : "NPC";
+			if (matched != null)
+			{
+				kind += " · " + matched.name;
+			}
 			icon = npc.isOther() ? Ui.noIcon() : context.npcIcon(npc);
 		}
 		else
@@ -351,15 +491,54 @@ final class FieldGuidePanel extends PluginPanel
 			kind = item.stub == 1 ? "Item (no Wiki page)" : "Item";
 			icon = item.iconId() < 0 ? Ui.noIcon() : Ui.itemIcon(itemManager, item.iconId());
 		}
+		JComponent action = rowAction(hit, recent);
+		int width = Ui.INNER - 52 - (action == null ? 0 : action.getPreferredSize().width + 4);
 		JPanel center = Ui.list(1);
-		center.add(name);
-		center.add(Ui.label(kind, Ui.DIM, true));
-		return Ui.row(icon, center, null).click(() -> open(hit));
+		center.add(Ui.wrapName(name, width));
+		center.add(Ui.wrapName(Ui.label(kind, Ui.DIM, true), width));
+		return Ui.row(icon, center, action).click(() ->
+		{
+			if (results != null)
+			{
+				showing.selected = hits.indexOf(hit);
+			}
+			open(hit);
+		});
+	}
+
+	/** The small button has its own click, so managing a list never opens the page or adds a recent lookup. */
+	private JComponent rowAction(Ref hit, boolean recent)
+	{
+		Bookmarks marks = context.bookmarks();
+		if (marks == null)
+		{
+			return null;
+		}
+		JPanel side = new JPanel(new GridBagLayout());
+		side.setOpaque(false);
+		if (recent)
+		{
+			side.add(new Ui.Flat("×", null, "Remove from Recent", () ->
+			{
+				marks.forget(hit);
+				refreshStart();
+			}));
+		}
+		else
+		{
+			boolean marked = marks.bookmarked(hit);
+			side.add(new Ui.Flat(null, marked ? Ui.BOOKMARKED : Ui.BOOKMARK,
+				marked ? "Remove bookmark" : "Bookmark this page", () ->
+				{
+					marks.toggle(hit);
+					refreshStart();
+				}));
+		}
+		return side;
 	}
 
 	/**
-	 * The start page: what the panel does and how old its data is, the bookmarked and recent pages, then Money
-	 * makers.
+	 * The start page keeps the tools above the long Recent list and shortens the introduction after the first lookup.
 	 */
 	private JComponent start()
 	{
@@ -368,25 +547,30 @@ final class FieldGuidePanel extends PluginPanel
 		JLabel title = Ui.label("Field Guide", Color.WHITE, false);
 		title.setFont(FontManager.getRunescapeBoldFont());
 		text.add(title);
-		text.add(Ui.wrapped("Search for an item or NPC above, or right-click one in the game and choose Lookup.",
-			Ui.TEXT, Ui.WIDTH - 24));
 		Bookmarks marks = context.bookmarks();
 		List<Ref> marked = marks == null ? List.of() : marks.bookmarks();
+		List<Ref> recent = marks == null ? List.of() : marks.recent();
+		if (marked.isEmpty() && recent.isEmpty())
+		{
+			text.add(Ui.wrapped("Search for an item or NPC above, or right-click one in the game and choose Lookup.",
+				Ui.TEXT, Ui.WIDTH - 24));
+		}
 		if (marks != null && marked.isEmpty())
 		{
 			text.add(Ui.wrapped("Bookmark a page with the ribbon in its header to keep it here.", Ui.TEXT,
 				Ui.WIDTH - 24));
 		}
-		text.add(Ui.wrapped("Shops, recipes, drops, stats and locations from the OSRS Wiki"
+		text.add(Ui.wrapped("OSRS Wiki snapshot"
 			+ (data.generated != null && data.generated.length() >= 10 ? ", as of " + data.generated.substring(0, 10) : "")
 			+ ".", Ui.DIM, Ui.WIDTH - 24));
 		start.add(Ui.card(text));
-		List<Ref> recent = marks == null ? List.of() : marks.recent();
 		if (!marked.isEmpty())
 		{
-			start.add(new Section<>("Bookmarks", null, context.rowsPerPage(), () -> marked, this::result, "")
-				.filter(this::label, false, "Filter bookmarks").remember(closedOnStart).refill());
+			start.add(new Section<>("Bookmarks", null, context.rowsPerPage(), () -> marked, r -> result(r, false), "")
+				.filter(this::label, false, "Filter bookmarks").remember(closedOnStart).keep(bookmarkView).refill());
 		}
+		start.add(pages.moneyMakers(closedOnStart));
+		start.add(pages.planners(closedOnStart));
 		if (!recent.isEmpty())
 		{
 			JLabel clear = Ui.link("Clear", Ui.TEXT, true, () ->
@@ -395,21 +579,64 @@ final class FieldGuidePanel extends PluginPanel
 				show(start(), visit(position));
 			});
 			clear.setToolTipText("Forget these pages");
-			start.add(new Section<>("Recent", null, Bookmarks.MAX_RECENT, () -> recent, this::result, "")
+			start.add(new Section<>("Recent", null, Bookmarks.MAX_RECENT, () -> recent, r -> result(r, true), "")
 				.extra(Ui.line(Ui.label("The last pages you opened", Ui.DIM, true), clear)).remember(closedOnStart).refill());
 		}
-		start.add(pages.moneyMakers(closedOnStart));
 		return start;
 	}
 
 	private String label(Ref ref)
 	{
-		return ref.npc ? data.npcs[ref.index].label() : data.items[ref.index].label();
+		return ref.npc ? data.npcs[ref.index].label() + (ref.version == null ? "" : " " + ref.version.name)
+			: data.items[ref.index].label();
 	}
 
 	private static JComponent message(String text)
 	{
 		return Ui.card(Ui.wrapped(Ui.esc(text), Ui.DIM, Ui.WIDTH - 24));
+	}
+
+	/** Keep destinations available above long pages. Only direct sections belong here, in display order. */
+	private void destinations(JComponent content, Visit visit)
+	{
+		if (jump != null)
+		{
+			top.remove(jump);
+			jump = null;
+		}
+		sections.clear();
+		for (Component child : content.getComponents())
+		{
+			if (child instanceof Section && child.isVisible())
+			{
+				sections.add((Section<?>) child);
+			}
+		}
+		if (visit != null && visit.ref != null && sections.size() >= 3)
+		{
+			List<String> names = new ArrayList<>(List.of("Jump to section…", "Top of page"));
+			sections.forEach(section -> names.add(section.title()));
+			jump = Ui.combo("Open a section and scroll to it", names.toArray(new String[0]));
+			jump.addActionListener(e ->
+			{
+				int index = jump.getSelectedIndex();
+				if (index == 1)
+				{
+					scroll.getViewport().setViewPosition(new Point());
+				}
+				else if (index > 1)
+				{
+					sections.get(index - 2).jump();
+				}
+				if (index > 0)
+				{
+					jump.setSelectedIndex(0);
+				}
+			});
+			top.add(jump, BorderLayout.SOUTH);
+		}
+		top.revalidate();
+		top.repaint();
 	}
 
 	/**
@@ -423,6 +650,7 @@ final class FieldGuidePanel extends PluginPanel
 			showing.y = scroll.getViewport().getViewPosition().y;
 		}
 		showing = visit;
+		destinations(content, visit);
 		body.removeAll();
 		body.add(content, BorderLayout.NORTH);
 		body.revalidate();
@@ -439,6 +667,10 @@ final class FieldGuidePanel extends PluginPanel
 	{
 		/** The item or NPC; null for the start page. */
 		private final Ref ref;
+		/** For a search, its exact input and selected row across all pages. */
+		private String query;
+		private Scope scope = Scope.ALL;
+		private int selected;
 		/** How its sections were left (open, page, filter, drop-downs); null until it is first built. */
 		private Section.Group group;
 		/** How far down it was scrolled. */

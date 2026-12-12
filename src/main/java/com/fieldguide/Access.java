@@ -1,7 +1,6 @@
 package com.fieldguide;
 
 import com.fieldguide.GuideData.Req;
-import com.fieldguide.GuideData.Shop;
 import com.fieldguide.GuideData.Stock;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -169,6 +168,12 @@ final class Access
 		return title(name).toUpperCase(Locale.ROOT);
 	}
 
+	/** The account's real level, or null while the skill hasn't been read. */
+	Integer level(String skill)
+	{
+		return skills.get(skillKey(skill));
+	}
+
 	/** Adds the skills a requirement (and every part of it) checks a level of. */
 	static void skills(GuideData data, int index, Set<String> into)
 	{
@@ -282,7 +287,7 @@ final class Access
 		for (Object[] row : !known || rows == null ? new Object[0][] : rows)
 		{
 			String skill = title((String) row[0]);
-			Integer level = skills.get(skillKey(skill));
+			Integer level = level(skill);
 			int needed = ((Number) row[1]).intValue();
 			if (level != null && needed > level)
 			{
@@ -323,6 +328,18 @@ final class Access
 			this.reason = reason;
 			this.discounted = discounted;
 		}
+
+		/** Membership is checked live, independently of saved quest and skill progress. */
+		Offer forMembership(Boolean member, int members)
+		{
+			if (members == 0 || Boolean.TRUE.equals(member) || member == null && status == Status.LOCKED)
+			{
+				return this;
+			}
+			Status required = member == null ? Status.UNKNOWN : Status.LOCKED;
+			String need = status == required ? reason + "; membership" : "membership";
+			return new Offer(required, price, currency, need, false);
+		}
 	}
 
 	/**
@@ -332,35 +349,40 @@ final class Access
 	Offer selling(GuideData data, int shop, int pay, int currency)
 	{
 		List<String> missing = new ArrayList<>();
-		boolean unsure = false;
+		boolean locked = shopLocked(data, shop, missing);
+		return missing.isEmpty() ? new Offer(Status.OPEN, pay, currency, null, false)
+			: new Offer(locked ? Status.LOCKED : Status.UNKNOWN, pay, currency, String.join("; ", missing), false);
+	}
+
+	/** Every shop requirement is mandatory. A known failure decides access even if another is unknown. */
+	private boolean shopLocked(GuideData data, int shop, List<String> missing)
+	{
+		boolean locked = false;
 		for (int req : data.shops[shop].req)
 		{
 			Boolean answer = meets(data, req);
 			if (!Boolean.TRUE.equals(answer))
 			{
 				missing.add(missing(data, req));
-				unsure |= answer == null;
+				locked |= Boolean.FALSE.equals(answer);
 			}
 		}
-		return missing.isEmpty() ? new Offer(Status.OPEN, pay, currency, null, false)
-			: new Offer(unsure ? Status.UNKNOWN : Status.LOCKED, pay, currency, String.join("; ", missing), false);
+		return locked;
+	}
+
+	/** A planned purchase requires access to the shop, the item and the selected currency. */
+	Offer offer(GuideData data, Stock stock, Boolean member)
+	{
+		Offer offer = offer(data, stock);
+		int currency = offer.currency < 0 ? 0 : data.items[offer.currency].members;
+		return offer.forMembership(member, data.shops[stock.shop].members | data.items[stock.item].members | currency);
 	}
 
 	/** The row's offer for this player. */
 	Offer offer(GuideData data, Stock stock)
 	{
-		Shop shop = data.shops[stock.shop];
 		List<String> missing = new ArrayList<>();
-		boolean unsure = false;
-		for (int req : shop.req)
-		{
-			Boolean answer = meets(data, req);
-			if (!Boolean.TRUE.equals(answer))
-			{
-				missing.add(missing(data, req));
-				unsure |= answer == null;
-			}
-		}
+		boolean locked = shopLocked(data, stock.shop, missing);
 		int[][] offers = stock.offers.length == 0 ? new int[][]{{stock.price, stock.currency, -1}} : stock.offers;
 		int[] best = null;
 		int highest = 0;
@@ -392,12 +414,13 @@ final class Access
 		{
 			// The cheapest requirement isn't always the easiest; show the first, as the Wiki lists them.
 			missing.add(rowOrder.isEmpty() ? "" : rowOrder.get(0));
-			unsure |= rowUnsure;
+			// Prices are alternatives: this row alone locks only when every price is ruled out.
+			locked |= !rowUnsure;
 		}
 		if (!missing.isEmpty())
 		{
 			int[] shown = best != null ? best : offers[0];
-			return new Offer(unsure ? Status.UNKNOWN : Status.LOCKED, shown[0], shown[1], String.join("; ", missing),
+			return new Offer(locked ? Status.LOCKED : Status.UNKNOWN, shown[0], shown[1], String.join("; ", missing),
 				false);
 		}
 		boolean discounted = best[0] < highest;

@@ -148,6 +148,18 @@ final class Ui
 		return wrap(esc(text), width);
 	}
 
+	/** Keeps variant names visible, leaving space for an item icon and a members star. */
+	static JLabel wrapName(JLabel label, int width)
+	{
+		if (label.getPreferredSize().width > width)
+		{
+			int icon = label.getIcon() == null ? 0 : label.getIcon().getIconWidth() + label.getIconTextGap();
+			Insets insets = label.getInsets();
+			label.setText(wrappedText(label.getText(), Math.max(1, width - icon - insets.left - insets.right)));
+		}
+		return label;
+	}
+
 	private static String wrap(String html, int width)
 	{
 		// Swing's HTML counts a CSS pixel as 1.3 screen pixels.
@@ -313,7 +325,14 @@ final class Ui
 		{
 			super(new BorderLayout(4, 0));
 			setBackground(ROW);
-			setBorder(new EmptyBorder(4, 5, 4, 5));
+			select(false);
+		}
+
+		/** The search result Enter will open. Its marker stays visible while hovering another result. */
+		void select(boolean selected)
+		{
+			setBorder(selected ? new CompoundBorder(new LineBorder(ACCENT), new EmptyBorder(3, 4, 3, 4))
+				: new EmptyBorder(4, 5, 4, 5));
 		}
 
 		Row fade(boolean fade)
@@ -345,7 +364,8 @@ final class Ui
 				return;
 			}
 			Graphics2D g2 = (Graphics2D) g.create();
-			g2.setComposite(AlphaComposite.SrcOver.derive(0.4f));
+			// Keep the star and small prices readable on a free account.
+			g2.setComposite(AlphaComposite.SrcOver.derive(0.8f));
 			g2.setColor(getBackground());
 			g2.fillRect(0, 0, getWidth(), getHeight());
 			super.paint(g2);

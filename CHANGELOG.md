@@ -5,6 +5,44 @@ what the Plugin Hub shows.
 
 ## Unreleased
 
+## 0.1.1 (in progress)
+
+- **Money makers:** check membership before choosing shops on either side of a trade.
+- **Shopping:** keep unverified members' offers out of confirmed quantities, totals and currency budgets.
+- **Search:** prefer exact NPC variant names over partial matches.
+- **Drop locations:** distinguish same-named sites and route to the selected one.
+- **Navigation:** jump to a page by number and manage bookmarks and individual recent lookups from the lists.
+- **Saved lookups:** keep the NPC variant selected in search when reopening a bookmark or recent lookup.
+- **Other versions:** compare items on the same Wiki page, including GE cost per dose for potions.
+- **Gathering uses:** look up tools and bait to see their methods, products and requirements.
+- **Skill browser:** find methods by tool and see unmet secondary skill levels.
+- **Recipes:** count coin fees at face value in cost and profit calculations.
+- **Shopping list:** show individual costs and keep uncertain offers out of confirmed totals.
+- **Money makers:** filter by starting budget or recipe tool and sort by profit, starting cost or name.
+- **Shops:** give long locations and prices separate lines so both stay readable.
+- **Navigation:** jump to sections, narrow search by result type and open the shopping list from an item or batch.
+- **Back:** keep gear comparisons, currency budgets, batch targets, drop odds and chosen drop locations.
+- **Compare gear:** find another item for the same slot and compare its equipment bonuses.
+- **Spend currency:** browse shop rewards and filter them by the amount of currency you have.
+- **Drop locations:** see and route to the locations listed for a specific drop table.
+- **Planning:** calculate batches by XP, estimate GE shopping costs and check off quantities with Undo.
+- **Money makers:** avoid Wilderness shops, see estimated returns across profitable units and skip unpriced alchs
+  when counting nature runes. Uses also waits for a rune price.
+- **Search and navigation:** search by page and variant, pick results with the arrow keys and Enter, and return
+  to the same results and bookmark filters with Back.
+- **Panel:** bring Money makers higher on Home, wrap long names and deal prices, and keep members rows legible.
+- **Routing:** Path to closest follows the current region and text filters across all matching pages.
+- **Money makers:** compare recipe profits per output, show batch totals and filter by level. Prefer accessible
+  stores with slower price drops on ties and flag Wilderness destinations.
+- **Shop access:** a known missing requirement blocks a shop even when another requirement is unknown.
+- **Drops:** sort sources by chance per attempt and calculate odds for a chosen number of attempts or target chance.
+- **Sell to:** compare shop offers for items you own with GE and high alch proceeds.
+- **Batch calculator:** plan whole makes, materials, tools, XP and GE totals from a recipe.
+- **Shopping list:** add items and recipe materials, then compare shop coverage, costs and travel times.
+- **Skill browser:** browse recipes and gathering methods by skill, current level and upcoming unlocks.
+- **Spawns:** show static ground item locations and routes from the bundled Wiki snapshot.
+- Document planning, version comparisons, budgets, gathering, navigation and pickup data, and add offline renders.
+
 ## 0.1.0 (released 2026-12-02)
 
 First release.

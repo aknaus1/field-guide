@@ -2,6 +2,7 @@ package com.fieldguide;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import com.fieldguide.GuideData.Ref;
 import com.google.gson.Gson;
@@ -87,6 +88,44 @@ public class BookmarksTest
 		assertEquals(newestFirst.subList(0, Bookmarks.MAX_RECENT), ids(read.recent()));
 		assertTrue(read.bookmarked(want.get(3)));
 		assertFalse(read.bookmarked(item(1)));
+	}
+
+	@Test
+	public void independentNpcVariantsSurviveReloadAndKeepTheirOriginalPageKeys()
+	{
+		Bookmarks marks = bookmarks();
+		Ref after = data.search("vorkath post-quest", 1).get(0);
+		Ref quest = data.search("vorkath dragon slayer ii", 1).get(0);
+		marks.toggle(after);
+		marks.visit(after);
+		marks.visit(quest);
+		assertEquals(marks.key(after), config.get(Bookmarks.BOOKMARKS).split("\n")[0]);
+		Bookmarks read = bookmarks();
+		assertEquals(1, read.recent().size());
+		assertEquals("Dragon Slayer II", read.recent().get(0).version.name);
+		assertEquals("Post-quest", read.bookmarks().get(0).version.name);
+		assertTrue(read.bookmarked(quest));
+		assertFalse(read.toggle(quest));
+		assertTrue(read.bookmarks().isEmpty());
+
+		// A saved page still opens with the default version when the old variant disappears.
+		config.put(Bookmarks.BOOKMARKS, marks.key(after) + "\nvariant\tRenamed");
+		Ref fallback = bookmarks().bookmarks().get(0);
+		assertEquals(after.index, fallback.index);
+		assertNull(fallback.version);
+	}
+
+	@Test
+	public void forgetOnlyRemovesTheChosenRecentLookup()
+	{
+		Bookmarks marks = bookmarks();
+		marks.toggle(item(2));
+		marks.visit(item(1));
+		marks.visit(item(2));
+		marks.visit(item(3));
+		marks.forget(item(2));
+		assertEquals(List.of("i3", "i1"), ids(bookmarks().recent()));
+		assertTrue(bookmarks().bookmarked(item(2)));
 	}
 
 	@Test

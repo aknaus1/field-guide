@@ -367,6 +367,44 @@ def fixture():
     }
 
 
+class PickupTest(unittest.TestCase):
+    def test_loose_items_only_and_landmarks_stay_local(self):
+        raw = fixture()
+        site = {"page_name": "Coins", "page_name_sub": "Coins", "coordinates": ["3094,3849,qty:5,respawn:50",
+                "3094,3849", "3106, 3849"], "plane": 0, "leagueregion": ["wilderness"], "members": ""}
+        raw["locline"].extend([site, site, dict(site, plane=1), dict(site, mapid=1),
+                               dict(site, page_name_sub="Coins#Other"), dict(site, plane=4),
+                               dict(site, leagueregion=["wilderness&asgarnia"]),
+                               dict(site, page_name="Rune scimitar", page_name_sub="Rune scimitar")])
+        snapshot, stats = wiki_data.build(raw, "2026-11-24T12:00:00Z")
+        items = {i["p"]: i for i in snapshot["items"]}
+        self.assertNotIn("loc", items["Rune scimitar"])
+        self.assertEqual(3, stats.kept["item pickups"])
+        sites = items["Coins"]["loc"]
+        self.assertEqual({"name": "Near Lava Maze", "region": "Wilderness", "map": 0, "pl": 0,
+                          "pts": [[3094, 3849], [3106, 3849]], "m": 1}, sites[0])
+        self.assertEqual("3094, 3849 · Plane 1", sites[1]["name"])
+        self.assertEqual("3094, 3849 · Plane 0", sites[2]["name"])
+        self.assertEqual([], wiki_data.check(snapshot))
+        sites[0]["pts"] = []
+        self.assertTrue(any("pickup" in p for p in wiki_data.check(snapshot)))
+
+    def test_ambiguous_item_page_is_skipped(self):
+        raw = fixture()
+        raw["infobox_item"].append(dict(raw["infobox_item"][0], version_anchor="Other", item_id=["999"]))
+        raw["locline"].append({"page_name": "Coins", "plane": 0, "coordinates": ["3200,3200"],
+                               "leagueregion": ["misthalin"]})
+        snapshot, stats = wiki_data.build(raw, "2026-11-24T12:00:00Z")
+        self.assertEqual(0, stats.kept["item pickups"])
+        self.assertFalse(any("loc" in item for item in snapshot["items"]))
+
+    def test_rejects_partial_or_ambiguous_coordinates_and_distant_landmarks(self):
+        for coords in (None, [], ["123,456"] * 100, ["1,2", "unknown"], ["0,1"], ["1,16384"], ["1,2,plane:2"]):
+            self.assertEqual([], wiki_data.pickup_points(coords))
+        self.assertEqual("100, 200 · Plane 0", wiki_data.pickup_name(
+            {(100, 200): "Castle"}, [[100, 200], [113, 200]], 0))
+
+
 class SnapshotShapeTest(unittest.TestCase):
     def setUp(self):
         self.snapshot, self.stats = wiki_data.build(fixture(), "2026-11-24T12:00:00Z")

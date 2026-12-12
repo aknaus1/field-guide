@@ -43,6 +43,7 @@ import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import net.runelite.api.coords.WorldPoint;
@@ -152,6 +153,7 @@ final class Pages
 	private static final int SETTLE_MS = 150;
 	/** The Money makers section's title, which the start page also uses to keep it closed. */
 	static final String MONEY_MAKERS = "Money makers";
+	static final String PLANNERS = "Planning tools";
 
 	private final GuideData data;
 	private final ItemManager itemManager;
@@ -159,6 +161,14 @@ final class Pages
 	private final Consumer<Ref> open;
 	private final Context context;
 	private final ItemUses uses;
+	private final Planning planning;
+	private final SkillBrowser browser;
+	private final EquipmentCompare compare;
+	private final CurrencyShops currencyShops;
+	private final ItemVersions versions;
+	private final GatheringUses gatheringUses;
+	private final Section.View shoppingView = new Section.View();
+	private final Section.View stopsView = new Section.View();
 	/** The sections of the page being built, and which are open. */
 	private Section.Group group = new Section.Group();
 	/** The last page asked for: built again for the same visit, it keeps its open sections. */
@@ -167,6 +177,8 @@ final class Pages
 	private final Map<Integer, Long> gePrices = new HashMap<>();
 	/** Money makers: the mode last picked, where its list was left, and the GE prices it got, by game id. */
 	private int moneyMode;
+	private int moneyOrder;
+	private String moneyBudget = "";
 	/** Counts Money makers loads, so only the latest one's answer fills the list. */
 	private int moneyLoads;
 	private final Section.View moneyView = new Section.View();
@@ -182,6 +194,12 @@ final class Pages
 		this.open = open;
 		this.context = context;
 		uses = new ItemUses(data);
+		planning = new Planning(data, context, open);
+		browser = new SkillBrowser(data, context, open, this::prices);
+		compare = new EquipmentCompare(data, context, open);
+		currencyShops = new CurrencyShops(data, context, open);
+		versions = new ItemVersions(data, context, open);
+		gatheringUses = new GatheringUses(data, context, open);
 	}
 
 	/** A page with its top section open; the same visit built again (a setting changed) keeps its open sections. */
@@ -326,6 +344,7 @@ final class Pages
 				price.setToolTipText(p > 0 ? "Grand Exchange guide price" : "No Grand Exchange price known");
 			});
 		}
+		page.add(planning.addItem(index));
 		JComponent summary = uses(item, index);
 		if (summary != null)
 		{
@@ -333,10 +352,17 @@ final class Pages
 		}
 		if (item.equipment != null)
 		{
-			page.add(fixed("Equipment bonuses", () -> equipment(item.equipment)));
+			page.add(fixed("Equipment bonuses", () -> equipment(index)));
 		}
+		currencyShops.stock(index).forEach(this::checks);
+		page.add(currencyShops.panel(index, group));
+		page.add(versions.panel(index, group));
 		page.add(shops(index));
+		page.add(buyers(index));
+		page.add(locations(item.locations == null ? new Location[0] : item.locations, true));
 		page.add(gathering(data.itemGathering[index], true));
+		gatheringUses.methods(index).forEach(g -> levelsShort(g.skillRows, context.access()));
+		page.add(gatheringUses.panel(index, group));
 		page.add(recipes("Made by", data.itemMadeBy[index], -1, "No recipe makes this"));
 		page.add(recipes("Used in", data.itemUsedIn[index], index, "Not used in any recipe"));
 		page.add(droppedBy(index));
@@ -400,8 +426,9 @@ final class Pages
 		return label;
 	}
 
-	private JComponent equipment(Equipment eq)
+	private JComponent equipment(int index)
 	{
+		Equipment eq = data.items[index].equipment;
 		JPanel table = Ui.list(1);
 		table.add(Ui.tableRow(Ui.DIM, "", "Attack", "Defence"));
 		for (int i = 0; i < COMBAT_TYPES.length; i++)
@@ -437,6 +464,7 @@ final class Pages
 		{
 			box.add(Ui.pairs(1, other));
 		}
+		box.add(compare.panel(index, group.input("compare", index)));
 		return box;
 	}
 
@@ -532,8 +560,25 @@ final class Pages
 			return rows;
 		}, r -> shopRow(r, ge[0]), "No shops sell this")
 			.filter(r -> r.shop.name + " " + r.place.label + " " + Ui.text(r.place.region), false, "Filter shops")
-			.controls(sort, region)
-			.extra(routeAll(points, all.size() > 1));
+			.controls(sort, region);
+		if (!points.isEmpty())
+		{
+			routeAll(section, all.size() > 1, rows ->
+			{
+				Set<WorldPoint> available = new HashSet<>();
+				Set<WorldPoint> uncertain = new HashSet<>();
+				for (ShopRow row : rows)
+				{
+					Access.Status status = offers.get(row).status;
+					if (row.point != null && status != Access.Status.LOCKED
+						&& !(row.shop.members == 1 && Boolean.FALSE.equals(context.members())))
+					{
+						(status == Access.Status.OPEN ? available : uncertain).add(row.point);
+					}
+				}
+				return available.isEmpty() ? uncertain : available;
+			});
+		}
 		if (sort != null)
 		{
 			// Travel times answer one by one: the rows sort again once they pause, not once per answer.
@@ -582,8 +627,9 @@ final class Pages
 		JPanel center = Ui.list(2);
 		JComponent east = row.point != null ? route(row.point, row.trip)
 			: router.canMeasure() ? Ui.label("not on map", Ui.MUTED, true) : null;
-		center.add(Ui.line(star(Ui.label(row.shop.name, Color.WHITE, false), row.shop.members), east));
-		JLabel price = Ui.cap(price(row.stock), 130);
+		center.add(Ui.line(Ui.wrapName(star(Ui.label(row.shop.name, Color.WHITE, false), row.shop.members),
+			Ui.INNER - 16 - (east == null ? 0 : 62)), east));
+		JLabel price = price(row.stock);
 		String full = row.place.label + (row.place.region != null && !row.place.region.equals(row.place.label)
 			? ", " + row.place.region : "");
 		JLabel where = Ui.label(full, Ui.DIM, true);
@@ -593,7 +639,15 @@ final class Pages
 			where = Ui.label(row.place.label, Ui.DIM, true);
 			where.setToolTipText(full);
 		}
-		center.add(Ui.line(where, price));
+		if (where.getPreferredSize().width + price.getPreferredSize().width > Ui.INNER - 16)
+		{
+			center.add(Ui.wrapName(Ui.label(full, Ui.DIM, true), Ui.INNER - 16));
+			center.add(Ui.wrapName(price, Ui.INNER - 16));
+		}
+		else
+		{
+			center.add(Ui.line(where, price));
+		}
 		JLabel flip = flip(row.stock, ge);
 		if (flip != null)
 		{
@@ -607,7 +661,7 @@ final class Pages
 		String notes = currency(row.stock)[1];
 		if (!notes.isEmpty())
 		{
-			center.add(Ui.label(notes, Ui.DIM, true));
+			center.add(Ui.wrapName(Ui.label(notes, Ui.DIM, true), Ui.INNER - 16));
 		}
 		Ui.Row line = Ui.row(null, center, null).fade(fade(row.shop.members));
 		return row.shop.owner == null ? line : line.click(() -> open.accept(new Ref(true, row.shop.owner)));
@@ -682,8 +736,12 @@ final class Pages
 	 */
 	private JLabel access(Stock stock)
 	{
+		return access(context.access().offer(data, stock));
+	}
+
+	private JLabel access(Access.Offer offer)
+	{
 		Access access = context.access();
-		Access.Offer offer = access.offer(data, stock);
 		String text;
 		Color color;
 		if (offer.status == Access.Status.LOCKED)
@@ -719,6 +777,82 @@ final class Pages
 		int split = stock.notes.indexOf("; ");
 		return split < 0 ? new String[]{stock.notes, ""}
 			: new String[]{stock.notes.substring(0, split), stock.notes.substring(split + 2)};
+	}
+
+	/** Shops that buy this item even when buying it elsewhere to resell wouldn't pay. */
+	private JComponent buyers(int index)
+	{
+		Item item = data.items[index];
+		List<Selling.Sale> sales = new Selling(data, context.access(), context.members(), false, false).sales(index);
+		for (Selling.Sale sale : sales)
+		{
+			for (int req : data.shops[sale.shop].req)
+			{
+				Access.skills(data, req, checked);
+			}
+		}
+		JPanel summary = Ui.list(2);
+		Section<Selling.Sale> list = section("Sell to", () -> sales, sale -> buyer(item, sale), "No coin offers")
+			.folded().filter(s -> data.shops[s.shop].name, false, "Filter buyers").extra(summary);
+		list.onOpen(() ->
+		{
+			summary.add(Ui.label("First sale at default stock", Ui.DIM, true));
+			Profit settings = context.profit().selling(item);
+			if (Margin.priceable(item))
+			{
+				JLabel ge = Ui.label("GE proceeds…", Ui.DIM, true);
+				summary.add(ge);
+				context.gePrice(item.iconId(), price ->
+				{
+					ge.setText(price > 0 ? "GE " + Ui.num(settings.sale(price)) + " gp" : "GE price unknown");
+					ge.setToolTipText(settings.taxNote());
+				});
+			}
+			if (context.alchProfit() && item.highAlch != null && item.highAlch > 0)
+			{
+				JLabel alch = Ui.label("High alch " + Ui.num(item.highAlch) + " gp", Ui.DIM, true);
+				summary.add(alch);
+				if (settings.nature)
+				{
+					alch.setText("Checking nature rune price…");
+					context.gePrice(MoneyMakers.NATURE_RUNE, rune -> alch.setText(rune > 0
+						? "High alch " + Ui.num(item.highAlch - rune) + " gp after rune" : "Nature rune price unknown"));
+				}
+			}
+		});
+		return list.refill();
+	}
+
+	private JComponent buyer(Item item, Selling.Sale sale)
+	{
+		Shop shop = data.shops[sale.shop];
+		JPanel lines = Ui.list(2);
+		lines.add(shopName(shop));
+		lines.add(Ui.label((sale.estimated ? "Estimated " : "Pays ") + Ui.num(sale.pay) + " gp",
+			sale.locked() ? Ui.DIM : Margin.PROFIT, true));
+		long next = Selling.payAt(sale.pay, item.value, sale.delta, 1);
+		lines.add(Ui.label(sale.delta > 0 && item.value != null ? "Next sale " + Ui.num(next) + " gp"
+			: "Price change unknown", Ui.DIM, true));
+		JLabel need = access(sale.offer);
+		if (need != null)
+		{
+			lines.add(need);
+		}
+		for (Place place : shop.places)
+		{
+			WorldPoint point = place.hasPoint() ? new WorldPoint(place.x, place.y, place.plane) : null;
+			lines.add(Ui.line(Ui.wrapName(Ui.label(place.label, Ui.DIM, true), Ui.INNER - 78),
+				point == null ? null : route(point, router.canMeasure() ? new Trip(point, null) : null)));
+		}
+		return Ui.row(null, lines, null).fade(fade(shop.members));
+	}
+
+	private JLabel shopName(Shop shop)
+	{
+		String title = shop.name + (Selling.wilderness(shop) ? " (Wilderness)" : "");
+		JLabel name = shop.owner == null ? Ui.label(title, Color.WHITE, false)
+			: Ui.link(title, Ui.ACCENT, false, () -> open.accept(new Ref(true, shop.owner)));
+		return Ui.wrapName(star(name, shop.members), Ui.INNER - 28);
 	}
 
 	/** Recipes that make the page's item ({@code usedIn} below 0) or use the item {@code usedIn}. */
@@ -783,8 +917,8 @@ final class Pages
 		if (usedIn >= 0)
 		{
 			String name = data.items[out].label();
-			center.add(star(Ui.label(recipe.output[1] == 1 ? name : Ui.qty(recipe.output[1]) + " × " + name,
-				Color.WHITE, false), recipe.members));
+			center.add(Ui.wrapName(star(Ui.label(recipe.output[1] == 1 ? name : Ui.qty(recipe.output[1]) + " × " + name,
+				Color.WHITE, false), recipe.members), width - 4));
 		}
 		List<String> facts = new ArrayList<>();
 		if (usedIn < 0 && recipe.output[1] != 1)
@@ -839,6 +973,7 @@ final class Pages
 		}
 		if (!parts.isEmpty())
 		{
+			parts.forEach(part -> Ui.wrapName(part, width - 6));
 			center.add(Ui.flow(parts, width));
 		}
 		if (context.recipeProfit())
@@ -849,12 +984,13 @@ final class Pages
 		{
 			star((JLabel) center.getComponent(0), recipe.members);
 		}
+		center.add(planning.batch(recipe, width - 6, group.input("batch", recipe)));
 		Ui.Row row = Ui.row(icon, center, null).fade(fade(recipe.members));
 		return usedIn < 0 ? row : row.click(() -> open.accept(new Ref(false, out)));
 	}
 
 	/** "Fishing 40 · 90 xp (boostable)" from a [skill, level, xp, boostable] row; "?" for an unknown number. */
-	private static String skillText(Object[] skill)
+	static String skillText(Object[] skill)
 	{
 		double level = ((Number) skill[1]).doubleValue();
 		double xp = ((Number) skill[2]).doubleValue();
@@ -1050,7 +1186,7 @@ final class Pages
 		Trip trip = points.isEmpty() || !router.canMeasure() ? null
 			: trips.computeIfAbsent(g, k -> new Trip(points, null));
 		center.add(Ui.line(Ui.wrapped(Ui.esc(String.join(DOT, facts)), center.getComponentCount() == 0 ? Ui.TEXT
-			: Ui.DIM, width - (points.isEmpty() ? 0 : 40)), points.isEmpty() ? null : route(points, trip)));
+			: Ui.DIM, width - (points.isEmpty() ? 0 : 62)), points.isEmpty() ? null : route(points, trip)));
 		JLabel needs = levelNeeds(g.skillRows, width);
 		if (needs != null)
 		{
@@ -1111,16 +1247,20 @@ final class Pages
 	private JComponent droppedBy(int item)
 	{
 		List<Drop> all = Arrays.stream(data.itemDrops[item]).mapToObj(r -> data.drops[r]).collect(Collectors.toList());
-		JComboBox<String> sort = Ui.combo("Sort by rarity or by name", "By rarity", "By name");
+		JComboBox<String> sort = Ui.combo("Chance of at least one drop in a kill or try, counting every roll on this row",
+			"By chance per try", "By rarity per roll", "By name");
 		Comparator<Drop> byName = Comparator.comparing(d -> data.npcs[d.npc].name);
 		// Rarer last, and rarities that aren't one number after every number.
 		Comparator<Drop> byRarity = Comparator.comparingDouble((Drop d) -> d.rarity < 0 ? 2 : -d.rarity);
+		Comparator<Drop> byChance = Comparator.comparingDouble((Drop d) -> d.rarity == 1 ? -1
+			: DropOdds.applies(d.rarity, d.rolls) ? -DropOdds.chance(d.rarity, d.rolls, 1) : 2);
 		// Sorted once per choice, not at every filter keystroke and page turn (Coins has 2,000 sources).
 		Map<Integer, List<Drop>> sorted = new HashMap<>();
 		Section<Drop> section = section("Dropped by", () -> sorted.computeIfAbsent(sort.getSelectedIndex(), choice ->
 		{
 			List<Drop> rows = new ArrayList<>(all);
-			rows.sort(choice == 0 ? byRarity.thenComparing(byName) : byName.thenComparing(byRarity));
+			rows.sort(choice == 0 ? byChance.thenComparing(byName) : choice == 1 ? byRarity.thenComparing(byName)
+				: byName.thenComparing(byRarity));
 			return rows;
 		}), d -> dropRow(d, true), "Nothing drops this")
 			.filter(d -> data.npcs[d.npc].label() + " " + d.version + " " + d.notes, false, "Filter sources")
@@ -1180,6 +1320,11 @@ final class Pages
 		east.add(Ui.cap(Ui.right(rarity), 76));
 		east.add(Ui.cap(Ui.right(Ui.label("× " + Ui.dropQty(drop.quantityLow, drop.quantityHigh), Ui.DIM, true)),
 			76));
+		int width = Ui.INNER - 20 - (showSource ? 0 : 40) - east.getPreferredSize().width;
+		for (Component part : center.getComponents())
+		{
+			Ui.wrapName((JLabel) part, width);
+		}
 		if (odds != null)
 		{
 			String brief = DropOdds.brief(drop.rarity, drop.rolls, rough);
@@ -1191,9 +1336,79 @@ final class Pages
 			}
 			kills.setToolTipText(odds);
 			center.add(kills);
+			center.add(Planning.odds(drop, DropOdds.killed(data.npcs[drop.npc], drop.notes), width,
+				group.input("odds", drop)));
+		}
+		if (showSource && !drop.version.isEmpty())
+		{
+			List<Location> places = dropLocations(data.npcs[drop.npc], drop.version);
+			if (!places.isEmpty())
+			{
+				Section.Input state = group.input("locations", drop);
+				center.add(Planning.expand("Locations (" + places.size() + ")", state, () -> dropSites(places, width, state)));
+			}
 		}
 		return Ui.row(showSource ? null : Ui.itemIcon(itemManager, data.items[drop.item].iconId()), center, east)
 			.fade(fade(members)).click(() -> open.accept(showSource ? new Ref(true, drop.npc) : new Ref(false, drop.item)));
+	}
+
+	/** Only an explicit version tag ties a location to this particular drop table. */
+	static List<Location> dropLocations(Npc npc, String version)
+	{
+		if (npc.locations == null || version.isEmpty())
+		{
+			return List.of();
+		}
+		return Arrays.stream(npc.locations).filter(l -> l.dropVersions != null
+			&& Arrays.stream(l.dropVersions.split(",")).anyMatch(tag -> tag.trim().equals(version)))
+			.collect(Collectors.toList());
+	}
+
+	/** Keep routes scoped to the selected location, especially where other sites are in the Wilderness. */
+	private JComponent dropSites(List<Location> places, int width, Section.Input state)
+	{
+		JPanel box = Ui.list(2);
+		// Swing selects equal strings by their first index. Number each site even when coordinates are missing.
+		String[] names = new String[places.size()];
+		for (int i = 0; i < places.size(); i++)
+		{
+			Location site = places.get(i);
+			String name = site.name == null ? "Unnamed location" : site.name;
+			names[i] = places.size() == 1 ? name : (i + 1) + ". " + name;
+		}
+		JComboBox<String> pick = Ui.ownClick(Ui.combo("Choose a location for this drop table", names));
+		pick.setSelectedIndex(state.choice);
+		JPanel detail = Ui.list(2);
+		Map<Location, Trip> trips = new HashMap<>();
+		Runnable show = () ->
+		{
+			int selected = pick.getSelectedIndex();
+			state.choice = selected;
+			Location site = places.get(selected);
+			detail.removeAll();
+			String region = site.region == null ? "" : DOT + site.region;
+			String point = places.size() > 1 && site.hasPoints() ? DOT + site.points[0][0] + ", " + site.points[0][1] : "";
+			String text = names[selected] + region + point + (site.members == 1 ? DOT + "Members" : "");
+			detail.add(Ui.wrapped(Ui.esc(text), region.contains("Wilderness") ? Ui.LOSS : Ui.TEXT, width));
+			Set<WorldPoint> target = points(site);
+			if (!target.isEmpty() && router.canRoute())
+			{
+				Trip trip = router.canMeasure() ? trips.computeIfAbsent(site, key -> new Trip(target, null)) : null;
+				detail.add(Ui.line(new Ui.Flat("Route", null, "Route to this location", () -> router.route(target)),
+					trip == null ? null : route(target, trip)));
+			}
+			detail.revalidate();
+			detail.repaint();
+			Section.resizeRows(box);
+		};
+		if (places.size() > 1)
+		{
+			pick.addActionListener(e -> show.run());
+			box.add(pick);
+		}
+		box.add(detail);
+		show.run();
+		return box;
 	}
 
 	// NPC page
@@ -1227,7 +1442,7 @@ final class Pages
 		page.add(gathering(data.npcGathering[index], false));
 		if (!npc.isOther())
 		{
-			page.add(locations(npc.locations == null ? new Location[0] : npc.locations));
+			page.add(locations(npc.locations == null ? new Location[0] : npc.locations, false));
 		}
 		page.add(drops(index));
 		if (!npc.isOther())
@@ -1252,6 +1467,10 @@ final class Pages
 	{
 		JComboBox<String> pick = fought.length < 2 ? null : Ui.combo("Show another version's stats",
 			Arrays.stream(fought).map(v -> v.name == null || v.name.isEmpty() ? "Default" : v.name).toArray(String[]::new));
+		if (pick != null && shown.version != null)
+		{
+			pick.setSelectedItem(shown.version.name);
+		}
 		Supplier<Version> chosen = () -> fought[pick == null ? 0 : Math.max(0, pick.getSelectedIndex())];
 		Section<Version> section = new Section<>("Combat stats", group, 1,
 			() -> List.of(chosen.get()), CombatStats::details, "");
@@ -1284,26 +1503,41 @@ final class Pages
 		return table;
 	}
 
-	private JComponent locations(Location[] locations)
+	private JComponent locations(Location[] locations, boolean pickup)
 	{
 		List<Location> all = Arrays.asList(locations);
 		// Travel times only for rows that have been on screen, asked once each.
 		Map<Location, Trip> trips = new HashMap<>();
-		Set<WorldPoint> points = all.stream().flatMap(l -> points(l).stream()).collect(Collectors.toSet());
-		return section("Locations", () -> all, l -> locationRow(l, trips), "No known locations")
-			.filter(l -> Ui.text(l.name) + " " + Ui.text(l.region) + " " + Ui.text(l.dropVersions), false, "Filter locations")
-			.extra(routeAll(points, all.size() > 1))
-			.refill();
+		Section<Location> list = section(pickup ? "Spawns" : "Locations", () -> all,
+			l -> locationRow(l, trips, pickup), "No known locations")
+			.filter(l -> Ui.text(l.name) + " " + Ui.text(l.region) + " " + Ui.text(l.dropVersions), false, "Filter locations");
+		if (pickup)
+		{
+			list.folded().extra(Ui.wrapped("“Near” marks a nearby landmark. Hover for coordinates. "
+				+ "Access and availability aren't checked.", Ui.DIM, Ui.INNER - 8));
+		}
+		if (all.stream().anyMatch(Location::hasPoints))
+		{
+			routeAll(list, all.size() > 1, rows -> rows.stream().flatMap(l -> points(l).stream()).collect(Collectors.toSet()));
+		}
+		return list.refill();
 	}
 
-	private JComponent locationRow(Location location, Map<Location, Trip> trips)
+	private JComponent locationRow(Location location, Map<Location, Trip> trips, boolean pickup)
 	{
 		Set<WorldPoint> points = points(location);
 		Trip trip = points.isEmpty() || !router.canMeasure() ? null
 			: trips.computeIfAbsent(location, l -> new Trip(points, null));
 		JPanel center = Ui.list(2);
-		center.add(star(Ui.label(location.name == null ? "Unnamed location" : location.name, Color.WHITE, false),
-			location.members));
+		JLabel name = Ui.wrapName(star(Ui.label(location.name == null ? "Unnamed location" : location.name, Color.WHITE, false),
+			location.members), Ui.INNER - 16);
+		if (pickup && location.hasPoints())
+		{
+			name.setToolTipText(Ui.tip(Arrays.stream(location.points).limit(3).map(p -> p[0] + ", " + p[1])
+				.collect(Collectors.joining(" / ")) + (points.size() > 3 ? " and " + (points.size() - 3) + " more" : "")
+				+ DOT + "Plane " + location.plane));
+		}
+		center.add(name);
 		List<String> facts = new ArrayList<>();
 		if (location.spawns != null)
 		{
@@ -1354,6 +1588,10 @@ final class Pages
 		// Rows without a version apply to every version, so they show under each.
 		JComboBox<String> filter = versions.size() > 1
 			? Ui.combo("Drop table version", versions.toArray(new String[0])) : null;
+		if (filter != null && shown.version != null)
+		{
+			filter.setSelectedItem(shown.version.name);
+		}
 		Section<Drop> section = section("Drops", () ->
 		{
 			Object version = filter == null ? null : filter.getSelectedItem();
@@ -1458,6 +1696,190 @@ final class Pages
 		return Ui.cap(label, Ui.INNER - 16);
 	}
 
+	void onViewList(Runnable action)
+	{
+		planning.viewList = action;
+	}
+
+	void showShoppingList()
+	{
+		planning.browsingSkills = false;
+		shoppingView.page = 0;
+		stopsView.page = 0;
+		stopsView.filter = "";
+	}
+
+	JComponent planners(Set<String> closed)
+	{
+		JComboBox<String> mode = Ui.combo("Choose a planning tool", "Shopping list", "Skill browser");
+		mode.setSelectedIndex(planning.browsingSkills ? 1 : 0);
+		Section<Boolean> tools = new Section<>(PLANNERS, null, 1, () -> List.of(planning.browsingSkills),
+			skills -> skills ? browser.panel() : shopping(), "");
+		mode.addActionListener(e ->
+		{
+			planning.browsingSkills = mode.getSelectedIndex() == 1;
+			tools.refill();
+		});
+		return tools.noCount().controls(mode).remember(closed).refill();
+	}
+
+	private JComponent shopping()
+	{
+		JPanel body = Ui.list(4);
+		showShopping(body);
+		return body;
+	}
+
+	private void showShopping(JPanel body)
+	{
+		body.removeAll();
+		Map<Integer, Long> wanted = planning.shopping;
+		if (planning.canUndo())
+		{
+			body.add(Ui.line(Ui.label("List updated", Ui.DIM, true),
+				Ui.link("Undo", Ui.ACCENT, true, () ->
+				{
+					planning.undo();
+					showShoppingList();
+					showShopping(body);
+				})));
+		}
+		if (wanted.isEmpty())
+		{
+			body.add(Ui.wrapped("Add items from a lookup or use Plan batch on a recipe. "
+				+ "The list lasts until Field Guide stops.", Ui.DIM, Ui.INNER - 16));
+		}
+		else
+		{
+			body.add(planning.basketCost());
+			body.add(new Section<Integer>("Items", null, context.rowsPerPage(),
+				() -> new ArrayList<>(wanted.keySet()), i -> shoppingItem(i, body), "").keep(shoppingView).refill());
+			body.add(stops(new HashMap<>(wanted), body));
+		}
+		body.revalidate();
+		body.repaint();
+	}
+
+	private JComponent shoppingItem(int item, JPanel body)
+	{
+		JPanel lines = Ui.list(3);
+		lines.add(Ui.line(planning.itemLink(item, "", Ui.INNER - 83),
+			Ui.link("Remove", Ui.DIM, true, () ->
+			{
+				planning.edit(list -> list.remove(item));
+				stopsView.page = 0;
+				showShopping(body);
+			})));
+		JTextField field = Planning.input(Long.toString(planning.shopping.get(item)), "Quantity to buy");
+		JLabel invalid = Ui.label("", Ui.ACCENT, true);
+		Runnable save = () ->
+		{
+			int quantity = Planning.positive(field.getText());
+			if (quantity > 0)
+			{
+				planning.edit(list -> list.put(item, (long) quantity));
+				stopsView.page = 0;
+				showShopping(body);
+			}
+			else
+			{
+				invalid.setText("Enter a positive whole number");
+			}
+		};
+		field.addActionListener(e -> save.run());
+		JPanel buttons = new JPanel(new GridLayout(1, 2, 4, 0));
+		buttons.setOpaque(false);
+		buttons.add(new Ui.Flat("Set", null, "Apply quantity", save));
+		buttons.add(new Ui.Flat("Got it", null, "Subtract the quantity you entered from your list", () ->
+		{
+			int quantity = Planning.positive(field.getText());
+			if (quantity == 0)
+			{
+				invalid.setText("Enter a positive whole number");
+				return;
+			}
+			planning.checkOff(Map.of(item, (long) quantity));
+			stopsView.page = 0;
+			showShopping(body);
+		}));
+		lines.add(Ui.line(field, buttons));
+		lines.add(invalid);
+		return Ui.row(null, lines, null);
+	}
+
+	private JComponent stops(Map<Integer, Long> wanted, JPanel body)
+	{
+		List<Shopping> matches = Shopping.stops(data, wanted, context.access(), context.members());
+		Map<Shopping, Trip> travel = new HashMap<>();
+		Map<Shopping, Set<WorldPoint>> places = new HashMap<>();
+		for (Shopping stop : matches)
+		{
+			Set<WorldPoint> points = Arrays.stream(stop.shop.places).filter(Place::hasPoint)
+				.map(p -> new WorldPoint(p.x, p.y, p.plane)).collect(Collectors.toSet());
+			if (!points.isEmpty())
+			{
+				places.put(stop, points);
+			}
+		}
+		Comparator<Shopping> order = Comparator.comparingInt((Shopping stop) -> -stop.covered)
+			.thenComparingDouble(stop -> -stop.coverage)
+			.thenComparing(stop -> stop.unavailable).thenComparing(stop -> stop.uncertain)
+			.thenComparingInt(stop -> travel.containsKey(stop) ? travel.get(stop).ticks() : Integer.MAX_VALUE)
+			.thenComparing(stop -> stop.shop.name);
+		Section<Shopping> list = new Section<>("Shop matches", null, context.rowsPerPage(),
+			() -> matches.stream().sorted(order).collect(Collectors.toList()),
+			stop -> stopRow(stop, wanted.size(), places.get(stop), travel.get(stop), body), "No shops stock these items");
+		list.keep(stopsView).filter(stop -> stop.shop.name, false, "Filter shops")
+			.extra(Ui.wrapped("Full items first, then partial stock, access and time. ~ marks estimates. "
+				+ "Actual prices and stock may vary.", Ui.DIM, Ui.INNER - 20));
+		if (router.canMeasure())
+		{
+			Timer settle = new Timer(SETTLE_MS, e ->
+			{
+				if (list.getParent() == body && SwingUtilities.getAncestorOfClass(FieldGuidePanel.class, list) != null)
+				{
+					list.refill();
+				}
+			});
+			settle.setRepeats(false);
+			places.forEach((stop, points) -> travel.put(stop, new Trip(points, settle::restart)));
+		}
+		if (router.installed() && !places.isEmpty())
+		{
+			Ui.Flat clear = new Ui.Flat("Clear path", null, "Remove the current route", router::clear);
+			clear.setEnabled(router.canRoute());
+			list.extra(clear);
+		}
+		return list.refill();
+	}
+
+	private JComponent stopRow(Shopping stop, int size, Set<WorldPoint> points, Trip trip, JPanel body)
+	{
+		JPanel lines = Ui.list(2);
+		lines.add(shopName(stop.shop));
+		lines.add(Ui.line(Ui.label(stop.covered + " of " + size + " covered", Ui.TEXT, true),
+			points == null ? null : route(points, trip)));
+		if (!stop.costs.isEmpty())
+		{
+			lines.add(Ui.wrapped(Ui.esc(stop.total()), Ui.ACCENT, Ui.INNER - 32));
+		}
+		for (String line : stop.lines)
+		{
+			lines.add(Ui.wrapped(Ui.esc(line), Ui.DIM, Ui.INNER - 32));
+		}
+		if (!stop.available.isEmpty())
+		{
+			String title = stop.uncertain || stop.unavailable ? "Check off confirmed items" : "Check off these quantities";
+			lines.add(new Ui.Flat(title, null, "Subtract these quantities from the list only. No in-game actions.", () ->
+			{
+				planning.checkOff(stop.available);
+				showShoppingList();
+				showShopping(body);
+			}));
+		}
+		return Ui.row(null, lines, null).fade(fade(stop.shop.members));
+	}
+
 	// Money makers
 
 	/**
@@ -1470,31 +1892,121 @@ final class Pages
 		JComboBox<String> pick = Ui.combo("What to buy, and where to sell it",
 			Arrays.stream(modes).map(m -> m.label).toArray(String[]::new));
 		pick.setSelectedIndex(moneyMode);
+		JComboBox<String> only = Ui.combo("Hide recipes above your known real levels. Boosts and quests are ignored",
+			"All recipes", "Only levels I have");
+		only.setVisible(modes[moneyMode] == MoneyMakers.Mode.RECIPES && context.access().known);
+		JComboBox<String> area = Ui.combo("Exclude shops marked Wilderness before choosing where to buy and sell",
+			"All shops", "Avoid Wilderness");
+		area.setVisible(modes[moneyMode].shops);
+		JComboBox<String> sort = Ui.combo("Sort deals by profit per item, lowest starting cost or item name",
+			"Profit first", "Lowest cost", "Item name");
+		sort.setSelectedIndex(moneyOrder);
+		JTextField budget = Planning.input(moneyBudget,
+			"Maximum cost for one purchase or make, excluding tools. Clear for all deals.");
+		JLabel max = Ui.label("Max gp", Ui.TEXT, true);
+		max.setToolTipText(budget.getToolTipText());
 		JLabel about = Ui.label(about(modes[moneyMode]), Ui.DIM, true);
+		List<MoneyMakers.Deal> all = new ArrayList<>();
 		List<MoneyMakers.Deal> deals = new ArrayList<>();
 		Section<MoneyMakers.Deal> section = new Section<>(MONEY_MAKERS, null, context.rowsPerPage(), () -> deals,
 			this::deal, LOADING)
 			.filter(d -> data.items[d.item].label() + " " + d.where, true, filterHint(modes[moneyMode]))
-			.controls(pick).extra(about).remember(closed).keep(moneyView).pending();
+			.keep(moneyView).controls(pick).controls(only).controls(area)
+			.extra(Ui.line(sort, Ui.line(max, budget))).extra(about).remember(closed).pending();
+		Runnable filter = () ->
+		{
+			deals.clear();
+			String amount = budget.getText().trim();
+			long limit = amount.isEmpty() ? Long.MAX_VALUE : Planning.positive(amount);
+			if (limit == 0 && !"0".equals(amount))
+			{
+				section.empty("Enter 0 to 2,147,483,647 gp or clear Max gp");
+				return;
+			}
+			boolean levels = only.isVisible() && only.getSelectedIndex() == 1;
+			boolean tooCostly = false;
+			for (MoneyMakers.Deal deal : all)
+			{
+				if (!levels || !deal.locked)
+				{
+					if (deal.start <= limit)
+					{
+						deals.add(deal);
+					}
+					else
+					{
+						tooCostly = true;
+					}
+				}
+			}
+			// The source is already ranked by profit, which breaks ties in both alternative orders.
+			if (sort.getSelectedIndex() == 1)
+			{
+				deals.sort(Comparator.comparingLong(d -> d.start));
+			}
+			else if (sort.getSelectedIndex() == 2)
+			{
+				deals.sort(Comparator.comparing(d -> data.items[d.item].label(), String.CASE_INSENSITIVE_ORDER));
+			}
+			int min = context.profit().min;
+			boolean missing = modes[pick.getSelectedIndex()].needsRune(context.profit())
+				&& moneyPrices.getOrDefault(MoneyMakers.NATURE_RUNE, 0L) <= 0;
+			section.empty(missing ? "Nature rune price unknown" : tooCostly ? "No deals within this starting budget"
+				: levels && !all.isEmpty() ? "These recipes need higher levels"
+				: "Nothing makes " + (min > 1 ? Ui.num(min) + " gp" : "a profit") + " this way at today's prices");
+		};
+		Runnable refilter = () ->
+		{
+			filter.run();
+			section.firstPage();
+		};
+		only.addActionListener(e -> refilter.run());
+		sort.addActionListener(e ->
+		{
+			moneyOrder = sort.getSelectedIndex();
+			refilter.run();
+		});
+		budget.getDocument().addDocumentListener(Ui.onChange(() ->
+		{
+			moneyBudget = budget.getText();
+			refilter.run();
+		}));
+		Runnable calculate = () ->
+		{
+			MoneyMakers.Mode mode = modes[pick.getSelectedIndex()];
+			all.clear();
+			all.addAll(MoneyMakers.deals(data, mode, i -> moneyPrices.getOrDefault(data.items[i].iconId(), 0L),
+				context.profit(), context.access(), context.members(), context.hideLocked(), area.getSelectedIndex() == 1));
+			filter.run();
+		};
+		area.addActionListener(e ->
+		{
+			calculate.run();
+			section.firstPage();
+		});
 		Runnable load = () ->
 		{
 			MoneyMakers.Mode mode = modes[pick.getSelectedIndex()];
-			int[] ids = MoneyMakers.priced(data, mode);
+			int[] ids = MoneyMakers.priced(data, mode, context.profit());
+			area.setEnabled(false);
+			only.setEnabled(false);
+			budget.setEnabled(false);
+			sort.setEnabled(false);
 			int ticket = ++moneyLoads;
 			Consumer<Map<Integer, Long>> fill = prices ->
 			{
-				moneyPrices.putAll(prices);
 				// An answer to an older load (another mode, or a start page since rebuilt) is dropped.
 				if (ticket != moneyLoads)
 				{
 					return;
 				}
-				Profit settings = context.profit();
-				deals.clear();
-				deals.addAll(MoneyMakers.deals(data, mode, i -> moneyPrices.getOrDefault(data.items[i].iconId(), 0L),
-					settings, context.access(), context.hideLocked()));
-				section.empty("Nothing makes " + (settings.min > 1 ? Ui.num(settings.min) + " gp" : "a profit")
-					+ " this way at today's prices").loaded().refill();
+				moneyPrices.putAll(prices);
+				area.setEnabled(true);
+				only.setEnabled(true);
+				budget.setEnabled(true);
+				sort.setEnabled(true);
+				calculate.run();
+				section.loaded().refill();
 			};
 			// Prices already in from an earlier look show at once, rather than "Loading prices…" again; fresh
 			// ones still come and refill the list.
@@ -1502,12 +2014,18 @@ final class Pages
 			{
 				fill.accept(Map.of());
 			}
-			context.gePrices(ids, fill);
+			if (ids.length > 0)
+			{
+				context.gePrices(ids, fill);
+			}
 		};
 		pick.addActionListener(e ->
 		{
 			moneyMode = pick.getSelectedIndex();
+			only.setVisible(modes[moneyMode] == MoneyMakers.Mode.RECIPES && context.access().known);
+			area.setVisible(modes[moneyMode].shops);
 			about.setText(about(modes[moneyMode]));
+			all.clear();
 			deals.clear();
 			section.hint(filterHint(modes[moneyMode])).empty(LOADING).pending().firstPage();
 			load.run();
@@ -1518,13 +2036,14 @@ final class Pages
 	/** The line under the Money makers drop-down: what the picked way does, and that its profits are per item. */
 	private static String about(MoneyMakers.Mode mode)
 	{
-		return Ui.wrappedText(mode.tip + "; profit per item", Ui.INNER - 2 * Ui.PAD);
+		return Ui.wrappedText(mode.tip + (mode.shops ? "; profit per item at default stock" : "; profit per item"),
+			Ui.INNER - 2 * Ui.PAD);
 	}
 
 	/** What the Money makers filter box offers to match: the alch and recipe ways have no shops to name. */
 	private static String filterHint(MoneyMakers.Mode mode)
 	{
-		return mode.shops ? "Filter items or shops" : "Filter items";
+		return mode.shops ? "Filter items or shops" : mode == MoneyMakers.Mode.RECIPES ? "Filter items or tools" : "Filter items";
 	}
 
 	/** A Money makers row: the item, where to buy and sell it, and the profit on one. A click opens the item. */
@@ -1533,9 +2052,10 @@ final class Pages
 		Item item = data.items[deal.item];
 		String tip = Ui.tip(deal.tip);
 		JLabel name = star(Ui.label(item.label(), Color.WHITE, false), item.members);
-		JComponent where = where(deal);
+		JComponent where = where(deal, tip);
 		// Muted while locked, so a deal the player can't do yet doesn't look like one they can.
-		JLabel gain = Ui.label("+" + Ui.num(deal.each) + " gp", deal.locked ? Ui.MUTED : Margin.PROFIT, true);
+		JLabel gain = Ui.label("+" + Ui.qty(deal.each) + " gp",
+			deal.locked || deal.check != null ? Ui.MUTED : Margin.PROFIT, true);
 		JLabel icon = Ui.itemIcon(itemManager, item.iconId());
 		// The whole row explains itself on hover, not only its second line.
 		for (JComponent part : new JComponent[]{name, where, gain, icon})
@@ -1545,67 +2065,65 @@ final class Pages
 				part.setToolTipText(tip);
 			}
 		}
-		// A long name wraps beside the profit rather than losing its end; the profit stays on its first line.
+		// Only share the first line when both fit. Large profits can leave too little room for a single word.
 		int width = Ui.INNER - 52 - gain.getPreferredSize().width - 6;
+		JPanel center = Ui.list(2);
 		if (name.getPreferredSize().width > width)
 		{
-			// The members star sits after the text, so the text wraps short of it.
-			name.setText(Ui.wrappedText(item.label(), width
-				- (name.getIcon() == null ? 0 : name.getIcon().getIconWidth() + name.getIconTextGap())));
-			gain.setVerticalAlignment(JLabel.TOP);
+			center.add(Ui.wrapName(name, Ui.INNER - 52));
+			center.add(gain);
 		}
-		// The profit shares the name's line, so where to buy and sell has the row's whole width.
-		JPanel center = Ui.list(2);
-		center.add(Ui.line(name, gain));
+		else
+		{
+			center.add(Ui.line(name, gain));
+		}
 		center.add(where);
 		if (deal.needs != null)
 		{
 			center.add(Ui.wrapped(Ui.esc("Needs " + deal.needs), Ui.ACCENT, Ui.INNER - 52));
 		}
+		if (deal.check != null)
+		{
+			String check = context.access().known ? "Can't check: " : "Log in to check: ";
+			center.add(Ui.wrapped(Ui.esc(check + deal.check), Ui.DIM, Ui.INNER - 52));
+		}
 		return Ui.row(icon, center, null).fade(fade(item.members))
 			.click(() -> open.accept(new Ref(false, deal.item)));
 	}
 
-	/**
-	 * A deal's second line, each shop it names a link to that shop's keeper (for a shop that buys, the item page
-	 * doesn't list it); the rest plain. A long line loses its end.
-	 */
-	private JComponent where(MoneyMakers.Deal deal)
+	/** Give each linked shop and the price comparison its own line so neither can squeeze the other out. */
+	private JComponent where(MoneyMakers.Deal deal, String tip)
 	{
 		Color color = deal.locked ? Ui.MUTED : Ui.DIM;
-		List<JLabel> parts = new ArrayList<>();
-		String rest = deal.where;
-		for (int s : deal.shops)
+		JPanel lines = Ui.list(1);
+		int width = Ui.INNER - 52;
+		for (int i = 0; i < deal.shops.length; i++)
 		{
-			Shop shop = data.shops[s];
-			int at = rest.indexOf(shop.name);
-			if (at < 0)
+			Shop shop = data.shops[deal.shops[i]];
+			String label = (i == 0 ? "" : "→ ") + shop.name;
+			JLabel name = shop.owner == null ? Ui.label(label, color, true)
+				: Ui.link(label, deal.locked ? Ui.DIM : Ui.ACCENT, true, () -> open.accept(new Ref(true, shop.owner)));
+			name.setToolTipText(tip);
+			lines.add(Ui.wrapName(name, width));
+			if (Selling.wilderness(shop))
 			{
-				continue;
+				lines.add(Ui.label("Wilderness", Ui.LOSS, true));
 			}
-			if (at > 0)
-			{
-				parts.add(Ui.label(rest.substring(0, at), color, true));
-			}
-			parts.add(shop.owner == null ? Ui.label(shop.name, color, true)
-				: Ui.link(shop.name, color, true, () -> open.accept(new Ref(true, shop.owner))));
-			rest = rest.substring(at + shop.name.length());
 		}
-		if (!rest.isEmpty())
+		JLabel prices = Ui.wrapName(Ui.label(deal.prices, color, true), width);
+		prices.setToolTipText(tip);
+		lines.add(prices);
+		if (moneyOrder == 1 || !moneyBudget.trim().isEmpty())
 		{
-			parts.add(Ui.label(rest, color, true));
+			lines.add(Ui.wrapName(Ui.label("Start " + Ui.num(deal.start) + " gp", Ui.TEXT, true), width));
 		}
-		// Each part but the last keeps its width, up to most of what is left, so the last one is what gets cut.
-		JComponent line = parts.get(parts.size() - 1);
-		for (int i = parts.size() - 2; i >= 0; i--)
+		if (deal.batch != null)
 		{
-			JPanel pair = new JPanel(new BorderLayout());
-			pair.setOpaque(false);
-			pair.add(Ui.cap(parts.get(i), (Ui.INNER - 52) * 2 / 3), BorderLayout.WEST);
-			pair.add(line, BorderLayout.CENTER);
-			line = pair;
+			JLabel batch = Ui.wrapName(Ui.label(deal.batch, color, true), width);
+			batch.setToolTipText(tip);
+			lines.add(batch);
 		}
-		return line;
+		return lines;
 	}
 
 	// Routing
@@ -1617,22 +2135,28 @@ final class Pages
 	}
 
 	/**
-	 * "Path to closest" (every place at once, the cheapest wins; only for {@code many} places, as one place's row sets
-	 * its own route) and "Clear path"; null if there's nothing to route or no route plugin. Logged out they show,
-	 * greyed, so the feature can be found.
+	 * Keep Path to closest in sync with filters across pages. Send a copy so a subsequent keystroke can't
+	 * change a route that is still being processed. A single place has its own route and needs only Clear path.
 	 */
-	private JComponent routeAll(Set<WorldPoint> points, boolean many)
+	private <T> void routeAll(Section<T> section, boolean many, Function<List<T>, Set<WorldPoint>> targets)
 	{
-		if (points.isEmpty() || !router.installed())
+		if (!router.installed())
 		{
-			return null;
+			return;
 		}
+		Set<WorldPoint> points = new HashSet<>();
 		boolean ready = router.canRoute();
 		JPanel line = new JPanel(new GridLayout(1, 2, 4, 0));
 		line.setOpaque(false);
 		Ui.Flat closest = new Ui.Flat("Path to closest", null,
-			ready ? "Show the way to whichever of these places is quickest to reach" : "Log in to show the way",
-			() -> router.route(points));
+			ready ? "Route to the closest match across all pages, preferring open shops" : "Log in to show the way",
+			() -> router.route(new HashSet<>(points)));
+		section.onMatches(matches ->
+		{
+			points.clear();
+			points.addAll(targets.apply(matches));
+			closest.setEnabled(ready && !points.isEmpty());
+		});
 		Ui.Flat clear = new Ui.Flat("Clear path", null, ready ? "Remove the path from the map" : "Log in to show the way",
 			router::clear);
 		for (Ui.Flat button : many ? new Ui.Flat[]{closest, clear} : new Ui.Flat[]{clear})
@@ -1640,7 +2164,7 @@ final class Pages
 			button.setEnabled(ready);
 			line.add(button);
 		}
-		return line;
+		section.extra(line);
 	}
 
 	/** One target's travel time from Shortest Path, asked when the trip is made; a failed one can be asked again. */
@@ -1805,7 +2329,8 @@ final class Pages
 		JPanel titles = Ui.list(2);
 		titles.add(title(name, members, Ui.INNER - 12 - (icon == null ? 0 : icon.getPreferredSize().width + 6)
 			- (buttons.getComponentCount() == 0 ? 0 : buttons.getPreferredSize().width + 6)));
-		titles.add(Ui.label(subtitle, Ui.DIM, true));
+		titles.add(Ui.wrapName(Ui.label(subtitle, Ui.DIM, true), Ui.INNER - 16 - (icon == null ? 0 : icon.getPreferredSize().width + 6)
+			- (buttons.getComponentCount() == 0 ? 0 : buttons.getPreferredSize().width + 6)));
 		top.add(titles, BorderLayout.CENTER);
 		JPanel card = Ui.list(6);
 		card.add(top);
@@ -1827,12 +2352,7 @@ final class Pages
 	{
 		JLabel title = star(Ui.label(name, Color.WHITE, false), members);
 		title.setFont(FontManager.getRunescapeBoldFont());
-		int room = width - (title.getIcon() == null ? 0 : title.getIcon().getIconWidth() + title.getIconTextGap());
-		if (title.getPreferredSize().width > width)
-		{
-			title.setText(Ui.wrappedText(name, room));
-		}
-		return title;
+		return Ui.wrapName(title, width);
 	}
 
 	/** Shows on the header's bookmark button whether the page is bookmarked. */
